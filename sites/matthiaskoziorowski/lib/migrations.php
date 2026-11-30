@@ -121,6 +121,16 @@ function run_migrations(PDO $pdo): void
         }
     }
 
+    // SEO & Suche: Titel und Beschreibung je Seite (Deutsch und Englisch), Vorschaubild, Profile, KI-Kurzbeschreibung – nur leere Felder
+    if (!in_array('seo_v2', $applied, true)) {
+        $applied[] = 'seo_v2';
+        try {
+            migrate_seo_v2($pdo);
+        } catch (Throwable $e) {
+            error_log('seo_v2: ' . $e->getMessage());
+        }
+    }
+
     // Englische Seiten liegen unter /en/: Seitenverzeichnis, Cache und Suchdateien neu schreiben
     if (!in_array('en_folder_v1', $applied, true)) {
         $applied[] = 'en_folder_v1';
@@ -282,5 +292,45 @@ function migrate_photos_v2(PDO $pdo): void
                 $pdo->prepare('UPDATE ar_settings SET data = ?, updated_at = ? WHERE grp = ?')->execute([$json, time(), $grp]);
             }
         }
+    }
+}
+
+/** SEO-Texte ergänzen: leere Felder füllen, frühere Standardtexte der Startseite aktualisieren, eigene Texte bleiben. */
+function migrate_seo_v2(PDO $pdo): void
+{
+    require_once __DIR__ . '/seo_defaults.php';
+    $st = $pdo->prepare("SELECT data FROM ar_settings WHERE grp = 'seo'");
+    $st->execute();
+    $raw = $st->fetchColumn();
+    $d = $raw === false ? [] : (json_decode((string)$raw, true) ?: []);
+    foreach (seo_old_home() as $k => $olds) {
+        if (isset($d[$k]) && in_array(trim((string)$d[$k]), $olds, true)) {
+            unset($d[$k]); // wird unten mit dem neuen Text gefüllt
+        }
+    }
+    foreach (seo_fill_values() as $k => $v) {
+        if (trim((string)($d[$k] ?? '')) === '') {
+            $d[$k] = $v;
+        }
+    }
+    // Vorschaubild beim Teilen (1200 × 630)
+    if (trim((string)($d['og_image'] ?? '')) === '') {
+        $up = AR_ROOT . '/uploads';
+        if (!is_dir($up)) {
+            @mkdir($up, 0755, true);
+        }
+        $src = AR_ROOT . '/seed-assets/og-share.jpg';
+        if (!is_file($up . '/mk-og-share.jpg') && is_file($src)) {
+            @copy($src, $up . '/mk-og-share.jpg');
+        }
+        if (is_file($up . '/mk-og-share.jpg')) {
+            $d['og_image'] = 'mk-og-share.jpg';
+        }
+    }
+    $json = json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    if ($raw === false) {
+        $pdo->prepare("INSERT INTO ar_settings (grp, data, updated_at, updated_by) VALUES ('seo', ?, ?, 'migration')")->execute([$json, time()]);
+    } else {
+        $pdo->prepare("UPDATE ar_settings SET data = ?, updated_at = ? WHERE grp = 'seo'")->execute([$json, time()]);
     }
 }

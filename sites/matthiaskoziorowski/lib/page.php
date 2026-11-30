@@ -166,14 +166,14 @@ $noindex = (bool)$seo['noindex'];
 // Titel je Seite
 $navLabels = ['home' => 'Home', 'vita' => 'Vita', 'presse' => 'Presse', 'repertoire' => 'Repertoire', 'auftritte' => 'Auftritte', 'media' => 'Media', 'kontakt' => 'Kontakt'];
 $pageName = $route === 'home' ? '' : ($isLegal ? tr($route === 'impressum' ? 'Impressum' : 'Datenschutzerklärung') : ($route === 'notfound' ? tr('Seite nicht gefunden') : tr($navLabels[$route] ?? '')));
-$pageTitle = $pageName !== '' ? $pageName . ' – ' . trim($site['first'] . ' ' . $site['last']) : (string)$seo['title'];
+[$seoTitleKey, $seoDescKey] = seo_keys($route);
+$pageTitle = trim((string)($seo[$seoTitleKey] ?? '')) !== '' ? trim((string)$seo[$seoTitleKey]) : ($pageName !== '' ? $pageName . ' – ' . trim($site['first'] . ' ' . $site['last']) : (string)$seo['title']);
 
 if ($isLegal) {
     $legalBody = legal_html((string)setting('legal')[$route]);
 }
 
-$metaKey = 'meta_' . $route;
-$metaDesc = $route === 'home' ? (string)$seo['description'] : (trim((string)($pages[$metaKey] ?? '')) !== '' ? trim((string)$pages[$metaKey]) : (string)$seo['description']);
+$metaDesc = trim((string)($seo[$seoDescKey] ?? '')) !== '' ? trim((string)$seo[$seoDescKey]) : (string)$seo['description'];
 $jsonld = ($seo['jsonld'] && $route === 'home') ? build_jsonld($seo, $site, array_column($social, 'url'), $upcoming) : '';
 
 $tpl = $isLegal ? 'legal' : $route;

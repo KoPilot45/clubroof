@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/legal_defaults.php';
+require_once __DIR__ . '/seo_defaults.php';
 
 /**
  * Datenmodell: jede Eingabemaske im Admin entsteht aus diesen Definitionen.
@@ -230,13 +231,6 @@ function schema(): array
             f('text', 'ev_past', 'Auftritte: Link zu vergangenen Terminen', ['max' => 60, 'default' => 'Vergangene Auftritte ansehen', 'dict' => true]),
             f('text', 'media_title', 'Media: Titel', ['max' => 60, 'default' => 'Media & Galerie']),
             f('text', 'media_intro', 'Media: Einleitung', ['max' => 200, 'default' => 'Hörproben und Fotos.']),
-            f('section', '', 'Beschreibung für Suchmaschinen je Seite'),
-            f('textarea', 'meta_vita', 'Vita', ['max' => 170, 'rows' => 2, 'default' => 'Vita von Matthias Koziorowski: Ausbildung, Engagements, Gastspiele und Konzerte des deutschen Tenors aus Essen.']),
-            f('textarea', 'meta_presse', 'Presse', ['max' => 170, 'rows' => 2, 'default' => 'Pressestimmen zu Matthias Koziorowski: Rezensionen aus Frankfurter Allgemeine, Opernwelt, Der Standard und weiteren.']),
-            f('textarea', 'meta_repertoire', 'Repertoire', ['max' => 170, 'rows' => 2, 'default' => 'Repertoire des Tenors Matthias Koziorowski: Oper, Operette, Partien in Vorbereitung sowie Konzert und Oratorium.']),
-            f('textarea', 'meta_auftritte', 'Auftritte', ['max' => 170, 'rows' => 2, 'default' => 'Kommende Auftritte von Matthias Koziorowski: Termine, Orte und Programme im Kalender.']),
-            f('textarea', 'meta_media', 'Media & Galerie', ['max' => 170, 'rows' => 2, 'default' => 'Videos, Hörproben und Fotos von Matthias Koziorowski.']),
-            f('textarea', 'meta_kontakt', 'Kontakt', ['max' => 170, 'rows' => 2, 'default' => 'Kontakt zu Matthias Koziorowski: Management, Agenturen und Kontaktformular.']),
             f('image', 'contact_photo', 'Kontakt: Bildband oben (breit)'),
             f('text', 'contact_photo_alt', 'Kontakt: Bildbeschreibung (Alt-Text)', ['max' => 160]),
             f('text', 'contact_title', 'Kontakt: Titel', ['max' => 60, 'default' => 'Kontakt']),
@@ -309,9 +303,8 @@ function schema(): array
         'fields' => [
             f('section', '', 'Sichtbarkeit'),
             f('bool', 'noindex', 'Seite für Suchmaschinen sperren (noindex)', ['hint' => 'Sinnvoll, solange die Seite noch nicht öffentlich sein soll.']),
-            f('section', '', 'Titel & Beschreibung'),
-            f('text', 'title', 'Seitentitel', ['max' => 70, 'ideal' => [40, 60], 'default' => 'Matthias Koziorowski – Deutscher Tenor']),
-            f('textarea', 'description', 'Beschreibung (Meta-Description)', ['max' => 170, 'ideal' => [120, 160], 'rows' => 3, 'default' => 'Matthias Koziorowski, deutscher Tenor aus Essen: Vita, Repertoire, Auftritte, Pressestimmen und Kontakt.']),
+            ...seo_page_fields(),
+            f('section', '', 'Vorschaubild'),
             f('image', 'og_image', 'Vorschaubild beim Teilen (1200 × 630 px)', ['hint' => 'Leer = Bühnenfoto aus dem Hero.']),
             f('section', '', 'Person: strukturierte Daten für Google (Schema.org)', ['adv' => true]),
             f('bool', 'jsonld', 'Strukturierte Daten ausgeben', ['default' => true]),

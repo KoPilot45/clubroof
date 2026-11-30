@@ -346,6 +346,15 @@ function build_jsonld(array $seo, array $site, array $socialUrls, array $events)
         'homeLocation' => $seo['location'] ? ['@type' => 'Place', 'address' => ['@type' => 'PostalAddress', 'addressLocality' => $seo['location'], 'addressCountry' => strtoupper((string)$seo['country'])]] : '',
         'sameAs' => $same, 'knowsAbout' => lines_of((string)$seo['knows_about']),
     ];
+    // Aus der Vita: Geburtsdatum und -ort („27.06.1986 in Essen“) sowie die Hochschule
+    $vitaD = setting('vita');
+    if (preg_match('~^(\d{1,2})\.(\d{1,2})\.(\d{4})\s+in\s+(.+)$~u', trim((string)($vitaD['born'] ?? '')), $bm)) {
+        $person['birthDate'] = sprintf('%04d-%02d-%02d', $bm[3], $bm[2], $bm[1]);
+        $person['birthPlace'] = ['@type' => 'Place', 'name' => trim($bm[4])];
+    }
+    if (stripos((string)($vitaD['education'] ?? ''), 'Folkwang') !== false) {
+        $person['alumniOf'] = ['@type' => 'CollegeOrUniversity', 'name' => 'Folkwang Universität der Künste', 'url' => 'https://www.folkwang-uni.de/'];
+    }
     $graph = [
         $person,
         ['@type' => 'WebSite', '@id' => abs_url('/#website'), 'url' => abs_url(current_lang() === 'en' ? '/en/' : '/'), 'name' => $seo['title'], 'inLanguage' => current_lang(), 'publisher' => ['@id' => $pid]],
