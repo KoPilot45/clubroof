@@ -110,7 +110,7 @@ function view_home(array $user): void
     }
     echo '<p class="hint">Unübersetzte Felder zeigen auf der englischen Seite den deutschen Text. Alle Übersetzungen pflegst du in der <a href="' . a('p=translate') . '">Übersetzungstabelle</a>. <a href="' . AR_BASE . '/en/" target="_blank" rel="noopener">Englische Seite ansehen ↗</a></p></section>';
 
-    echo '</div><div class="dash-col">';
+    ob_start(); // rechte Spalte zwischenspeichern, Besuche wandern in die linke
 
     // Verbindungen
     require_once dirname(__DIR__) . '/lib/http.php';
@@ -162,7 +162,8 @@ function view_home(array $user): void
     }
     echo '<p class="hint"><a href="' . a('p=sessions') . '">Geräte verwalten</a>' . ($isOwner ? ' · <a href="' . a('p=users') . '">Zugänge</a>' : '') . '</p></section>';
 
-    // Besuche
+    // Besuche (links)
+    ob_start();
     $max = max(1, max($st['days']));
     echo '<section class="card" id="besuche"><h2>Besuche <span class="score">letzte 30 Tage</span></h2><div class="stats"><div><strong>' . $st['today'] . '</strong><small>heute</small></div><div><strong>' . $thisWeek . '</strong><small>7 Tage</small></div><div><strong>' . $st['total'] . '</strong><small>30 Tage</small></div><div><strong>' . $st['hits'] . '</strong><small>Aufrufe (30 Tage)</small></div></div><div class="bars" role="img" aria-label="Besuche pro Tag">';
     foreach ($st['days'] as $day => $n) {
@@ -192,7 +193,9 @@ function view_home(array $user): void
     echo $st['refs'] ? '</ul>' : '';
     echo '</div></div><p class="hint">Ein Gerät zählt höchstens einmal pro Stunde als Besuch. Gespeichert werden nur Stunde, Seite, Gerätetyp und verweisende Domain – ohne Cookies und ohne IP-Adresse. Bots und „Do Not Track“ werden nicht gezählt. <a href="' . a('p=stats') . '">Alle Auswertungen →</a></p></section>';
 
-    echo '</div></div>';
+    $besuche = ob_get_clean();
+    $rechts = ob_get_clean();
+    echo $besuche . '</div><div class="dash-col">' . $rechts . '</div></div>';
 
     // 5. Technik (eingeklappt)
     $tech = dash_tech();

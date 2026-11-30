@@ -888,3 +888,28 @@ input[type=text],input[type=email],input[type=url],input[type=number],input[type
 .act-main .btn{flex:1 1 auto;min-width:0;white-space:nowrap;padding:8px 6px;font-size:11.5px;letter-spacing:.02em;justify-content:center;overflow:hidden}
 .act-main .btn svg{display:none}
 }
+ul.plain.conn li{padding:8px 0 8px 24px;position:relative}
+ul.plain.conn .dotc{left:2px;top:15px}
+
+/* Mobil: kompaktere Übersicht, größere Tippflächen, Galerie zweispaltig */
+@media (max-width:640px){
+h1{font-size:32px;margin-bottom:10px}
+.lead,.page-intro,main>p.hint{font-size:15px}
+.quick{flex-wrap:nowrap;overflow-x:auto;gap:8px;margin-right:-16px;padding:0 16px 4px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.quick::-webkit-scrollbar{display:none}
+.quick .btn,.quick form{flex:none;white-space:nowrap}
+.alerts{gap:6px}
+.alert{font-size:14px;line-height:1.35;padding:9px 12px;gap:8px}
+.alert .al-i{width:20px;height:20px;font-size:13px}
+.btn.small{min-height:40px}
+.side a,.side a.top,.ng>summary{min-height:44px}
+.rows.cards .row .r-act .btn{min-height:40px}
+.ibtn-edit{width:42px;min-width:42px;height:42px}
+#rows[data-coll=gallery]{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#rows[data-coll=gallery] .row>.thumb{height:120px}
+#rows[data-coll=gallery] .r-main{padding:8px 10px 2px}
+#rows[data-coll=gallery] .r-main strong{font-size:13px}
+#rows[data-coll=gallery] .r-main small{display:none}
+#rows[data-coll=gallery] .r-act{padding:6px 10px 10px;gap:6px}
+.kpis{gap:8px}
+}
