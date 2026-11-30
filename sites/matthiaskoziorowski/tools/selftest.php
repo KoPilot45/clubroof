@@ -60,7 +60,7 @@ ok(!str_contains($html['/kontakt/'], 'regine.dierse@kulturkontor.de'), 'Kontakt:
 ok(str_contains($html['/vita/'], 'klaudiataday.com') && str_contains($html['/vita/'], 'Seither arbeitet der junge Tenor'), 'Vita: neuer Text und Fotonachweis');
 ok(substr_count($html['/'], 'class="q on"') + substr_count($html['/'], 'class="q"') === 3, 'Startseite: drei Favoriten im Zitat-Slider');
 ok(str_contains($html['/'], 'hero-quote') && !str_contains($html['/'], 'Kommende Auftritte</h2><a class="link" href="/auftritte/">Alle Auftritte</a></div>' . "\n" . '    <p class="empty"'), 'Startseite: Hero-Zitat und Termine');
-ok(str_contains($html['/auftritte/'], 'class="cal"') && str_contains($html['/auftritte/'], 'class="ev-m"'), 'Auftritte: Monatskalender mit Terminen des Monats');
+ok(str_contains($html['/auftritte/'], 'data-tls') && str_contains($html['/auftritte/'], 'class="tls-dot') && str_contains($html['/auftritte/'], 'class="tls-card"'), 'Auftritte: Zeitstrahl mit Terminpunkten und Karte');
 $r = get($base . '/auftritte/?m=2027-01');
 ok($r['code'] === 200 && str_contains($r['body'], 'Januar 2027'), 'Auftritte: Monat per Adresse wählbar');
 $r = get($base . '/auftritte/?vergangene=1');
