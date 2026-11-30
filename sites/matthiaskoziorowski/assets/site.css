@@ -308,7 +308,7 @@ p{margin:0 0 1em}
   .hero::after{background:linear-gradient(180deg,rgba(14,13,12,.4) 0%,rgba(14,13,12,.78) 55%,var(--ink) 100%)}
   .hero-in{padding-top:150px}
   .hero-quote{font-size:22px}
-  .hero-next{position:static;text-align:left;padding:0 var(--pad) 40px;position:relative;z-index:2}
+  .hero-next{position:relative;right:auto;bottom:auto;text-align:left;padding:0 var(--pad) 40px;z-index:2}
   .about,.vita,.direct,.vita-cols,.next-grid{flex-direction:column;gap:32px}
   .about-h,.vita-side,.direct-a,.next-card{width:100%}
   .about-b{padding-top:0}
@@ -325,7 +325,7 @@ p{margin:0 0 1em}
   .ag{grid-template-columns:1fr}
   .fm-r{grid-template-columns:1fr}
   .vid{flex-direction:column}
-  .vid-list{width:100%} .vid-main{height:240px} .vid-cap{font-size:20px}
+  .vid-list{width:100%} .vid-main{flex:none;width:100%;height:56vw;max-height:300px;min-height:200px} .vid-cap{font-size:20px}
   .lb-in{padding:56px 8px}
   .gal{column-count:2}
   .ft-g{grid-template-columns:1fr;gap:36px}

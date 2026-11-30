@@ -66,6 +66,41 @@ function run_migrations(PDO $pdo): void
         $applied[] = 'vita_text_v1';
     }
 
+    // Impressum und Datenschutz (Stand 30.11.2026): nur ersetzen, solange noch der alte Vorlagentext mit Platzhaltern steht
+    if (!in_array('legal_v2', $applied, true)) {
+        try {
+            require_once __DIR__ . '/legal_defaults.php';
+            $row = $pdo->query("SELECT data FROM ar_settings WHERE grp = 'legal'")->fetchColumn();
+            if ($row !== false) {
+                $d = json_decode((string)$row, true);
+                $d = is_array($d) ? $d : [];
+                $de = legal_defaults();
+                $en = legal_defaults_en();
+                $old = ['impressum' => ['[Falls vorhanden', '[Die Berufsbezeichnung'], 'datenschutz' => ['[Datum eintragen]', '[Aufsichtsbehörde prüfen']];
+                $oldEn = ['impressum' => 'Third-party content', 'datenschutz' => 'Controller: Matthias Koziorowski'];
+                $ch = false;
+                foreach (['impressum', 'datenschutz'] as $k) {
+                    $cur = (string)($d[$k] ?? '');
+                    if ($cur === '' || array_filter($old[$k], fn($m) => str_contains($cur, $m))) {
+                        $d[$k] = $de[$k];
+                        $ch = true;
+                    }
+                    $curEn = (string)($d[$k . '_en'] ?? '');
+                    if ($curEn === '' || (str_contains($curEn, $oldEn[$k]) && strlen($curEn) < 1500 && !str_contains($curEn, 'Lukas'))) {
+                        $d[$k . '_en'] = $en[$k];
+                        $ch = true;
+                    }
+                }
+                if ($ch) {
+                    $pdo->prepare("UPDATE ar_settings SET data = ?, updated_at = ? WHERE grp = 'legal'")->execute([json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), time()]);
+                }
+            }
+        } catch (Throwable $e) {
+            error_log('legal_v2: ' . $e->getMessage());
+        }
+        $applied[] = 'legal_v2';
+    }
+
     // Englische Seiten liegen unter /en/: Seitenverzeichnis, Cache und Suchdateien neu schreiben
     if (!in_array('en_folder_v1', $applied, true)) {
         $applied[] = 'en_folder_v1';

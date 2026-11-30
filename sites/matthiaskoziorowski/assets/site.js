@@ -194,6 +194,14 @@
         if (th && it.getAttribute('data-img')) th.src = it.getAttribute('data-img');
         if (allowed('youtube')) {
           playVideo(box, it.getAttribute('data-id'), it.getAttribute('data-title'), true);
+          // Auf dem Handy liegt der Player über der Liste: in den sichtbaren Bereich holen, sonst läuft das Video unbemerkt
+          var stg = $('[data-stage]', box);
+          if (stg) {
+            var rr = stg.getBoundingClientRect();
+            if (rr.top < 60 || rr.bottom > window.innerHeight) {
+              stg.scrollIntoView({ behavior: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+            }
+          }
           send('video', it.getAttribute('data-id').toLowerCase());
         }
       });
