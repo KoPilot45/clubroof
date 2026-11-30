@@ -43,12 +43,12 @@ $list = $past ? events_past() : $monthEvents;
   </div>
 <?php endif; ?>
 <?php if (!$past): ?>
-  <div class="ev-wrap">
+  <div class="ev-wrap" id="kalender">
     <div class="cal" role="group" aria-label="<?= e($mname . ' ' . $y) ?>">
       <div class="cal-nav">
-<?php if ($canPrev): ?><a href="<?= e($base . $sep . 'm=' . $prev) ?>" aria-label="<?= e(tr('Zurück')) ?>">←</a><?php else: ?><span aria-hidden="true">←</span><?php endif; ?>
+<?php if ($canPrev): ?><a href="<?= e($base . $sep . 'm=' . $prev . '#kalender') ?>" aria-label="<?= e(tr('Zurück')) ?>">←</a><?php else: ?><span aria-hidden="true">←</span><?php endif; ?>
         <strong><?= e($mname . ' ' . $y) ?></strong>
-<?php if ($canNext): ?><a href="<?= e($base . $sep . 'm=' . $next) ?>" aria-label="<?= e(tr('Weiter')) ?>">→</a><?php else: ?><span aria-hidden="true">→</span><?php endif; ?>
+<?php if ($canNext): ?><a href="<?= e($base . $sep . 'm=' . $next . '#kalender') ?>" aria-label="<?= e(tr('Weiter')) ?>">→</a><?php else: ?><span aria-hidden="true">→</span><?php endif; ?>
       </div>
       <div class="cal-g cal-wd" aria-hidden="true"><?php foreach (weekday_short() as $w): ?><span><?= e($w) ?></span><?php endforeach; ?></div>
       <div class="cal-g">

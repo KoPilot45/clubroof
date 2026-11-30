@@ -53,21 +53,28 @@
   $$('[data-tabs]').forEach(function (box) {
     var tabs = $$('[role=tab]', box), panels = $$('[role=tabpanel]', box);
     if (!tabs.length) return;
-    var select = function (t, focus) {
+    var select = function (t, focus, animate) {
       tabs.forEach(function (x, i) {
         var on = x === t;
         x.setAttribute('aria-selected', on ? 'true' : 'false');
         x.tabIndex = on ? 0 : -1;
         panels[i].hidden = !on;
+        if (on && animate) {
+          // Wechsel mit Effekt: Liste blendet ein, die Zeilen laufen gestaffelt nach
+          $$('tr', panels[i]).forEach(function (r, n) { r.style.setProperty('--i', Math.min(n, 18)); });
+          panels[i].classList.toggle('tab-in', false);
+          void panels[i].offsetWidth;
+          panels[i].classList.toggle('tab-in', true);
+        }
       });
       if (focus) t.focus();
       try { history.replaceState(null, '', '#' + t.id.replace('tab-', '')); } catch (e) { /* ignorieren */ }
     };
     tabs.forEach(function (t, i) {
-      t.addEventListener('click', function () { select(t, false); });
+      t.addEventListener('click', function () { if (t.getAttribute('aria-selected') !== 'true') select(t, false, true); });
       t.addEventListener('keydown', function (e) {
         var n = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : -1;
-        if (n >= 0) { e.preventDefault(); select(tabs[(n + tabs.length) % tabs.length], true); }
+        if (n >= 0) { e.preventDefault(); select(tabs[(n + tabs.length) % tabs.length], true, true); }
       });
     });
     var h = location.hash.replace('#', ''), start = tabs.filter(function (t) { return t.id === 'tab-' + h; })[0] || tabs[0];

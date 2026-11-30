@@ -69,12 +69,12 @@ $L = current_lang();
     <div class="sec-h"><h2><?= e($home['events_title']) ?></h2><a class="link" href="<?= e(lang_url($L, 'auftritte')) ?>"><?= e($home['events_more']) ?></a></div>
 <?php if ($nextEvent): $days = (int)floor(((int)$nextEvent['_start'] - strtotime('today')) / 86400); ?>
     <div class="next-grid">
-      <div class="next-card">
+      <a class="next-card" href="<?= e(lang_url($L, 'auftritte')) ?>">
         <div class="next-top"><span><?= e($hero['next_label']) ?></span><span><?= $L === 'en' ? ($days <= 0 ? 'today' : 'in ' . $days . ($days === 1 ? ' day' : ' days')) : ($days <= 0 ? 'heute' : 'in ' . $days . ($days === 1 ? ' Tag' : ' Tagen')) ?></span></div>
         <div class="next-d"><b><?= e(date('j', (int)$nextEvent['_start'])) ?></b><span><?= e(month_names()[(int)date('n', (int)$nextEvent['_start']) - 1] . ' ' . date('Y', (int)$nextEvent['_start'])) ?></span></div>
         <div class="next-t"><?= e(event_title($nextEvent)) ?></div>
         <div class="next-w"><?= e((string)$nextEvent['location']) ?><small><?= e(event_time_range($nextEvent)) ?></small></div>
-      </div>
+      </a>
       <div class="ev-s">
 <?php foreach (array_slice($upcoming, 1, 3) as $ev): ?>
         <a href="<?= e(lang_url($L, 'auftritte')) ?>">
