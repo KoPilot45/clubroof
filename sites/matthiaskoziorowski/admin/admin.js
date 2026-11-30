@@ -1211,4 +1211,43 @@
       setTimeout(function () { document.documentElement.classList.remove('printing'); }, 500);
     });
   }
+
+  // ---- Mediathek: Fokus-Punkt je Bild ----
+  var fdlg = $('#fdlg');
+  if (fdlg && fdlg.showModal) {
+    var fimg = $('#fdlg-img'), fdot = $('#fdlg-dot'), fpick = $('#fdlg-pick'), fin = $('#fdlg-focus'), fname = $('#fdlg-name');
+    var fprev = $$('[data-prev]', fdlg);
+    var fshow = function (v) {
+      var p = (v || '50,50').split(',');
+      var x = parseFloat(p[0]), y = parseFloat(p[1]);
+      if (isNaN(x) || isNaN(y)) { x = 50; y = 50; }
+      // Der Punkt liegt auf dem sichtbaren Bild (nicht auf dem Rand des Rahmens)
+      var r = fimg.getBoundingClientRect(), pr = fpick.getBoundingClientRect();
+      fdot.style.left = (r.left - pr.left + r.width * x / 100) + 'px';
+      fdot.style.top = (r.top - pr.top + r.height * y / 100) + 'px';
+      fprev.forEach(function (im) { im.style.objectPosition = x + '% ' + y + '%'; });
+    };
+    $$('.mfocus').forEach(function (b) {
+      b.addEventListener('click', function () {
+        fname.value = b.getAttribute('data-name');
+        fin.value = b.getAttribute('data-focus') || '';
+        fimg.src = b.getAttribute('data-src');
+        fprev.forEach(function (im) { im.src = b.getAttribute('data-src'); });
+        fdlg.showModal();
+        var go = function () { fshow(fin.value); };
+        if (fimg.complete) { go(); } else { fimg.onload = go; }
+      });
+    });
+    fpick.addEventListener('click', function (e) {
+      var r = fimg.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) { return; }
+      var x = Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100));
+      var y = Math.max(0, Math.min(100, (e.clientY - r.top) / r.height * 100));
+      fin.value = x.toFixed(1) + ',' + y.toFixed(1);
+      fshow(fin.value);
+    });
+    $('#fdlg-reset').addEventListener('click', function () { fin.value = ''; fshow(''); });
+    $('#fdlg-close').addEventListener('click', function () { fdlg.close(); });
+    window.addEventListener('resize', function () { if (fdlg.open) { fshow(fin.value); } });
+  }
 })();

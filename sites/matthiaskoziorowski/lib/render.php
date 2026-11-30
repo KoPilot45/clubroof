@@ -86,6 +86,41 @@ function focus_pos(string $f): string
     return preg_match('~^(\d{1,3}(?:\.\d)?),(\d{1,3}(?:\.\d)?)$~', $f, $m) ? $m[1] . '% ' . $m[2] . '%' : '50% 50%';
 }
 
+function focus_valid(string $f): bool
+{
+    return (bool)preg_match('~^\d{1,3}(?:\.\d)?,\d{1,3}(?:\.\d)?$~', $f);
+}
+
+/** Fokuspunkte je Bilddatei aus der Mediathek: Dateiname => „x,y“. */
+function image_focus_map(bool $reset = false): array
+{
+    static $m = null;
+    if ($m === null || $reset) {
+        if ($reset) {
+            settings_rows(true);
+        }
+        $raw = settings_rows()['_focus']['data'] ?? null;
+        $m = json_arr(is_string($raw) ? $raw : null) ?? [];
+    }
+    return $m;
+}
+
+/** Fokuspunkt eines Bildes in der Mediathek setzen (leer = entfernen). */
+function image_focus_set(string $name, string $focus, string $who): void
+{
+    $m = image_focus_map(true);
+    if (focus_valid($focus)) {
+        $m[$name] = $focus;
+    } else {
+        unset($m[$name]);
+    }
+    save_setting('_focus', $m, $who);
+    image_focus_map(true);
+    if (function_exists('clear_page_cache')) {
+        clear_page_cache();
+    }
+}
+
 /** *kursiv*, **GROSS**, ==Akzent== → HTML (alles andere wird maskiert). */
 function mk(string $s): string
 {
@@ -218,7 +253,9 @@ function pic(string $name, string $alt, string $class = '', string $sizes = '100
         return '';
     }
     $set = $name !== '' && str_ends_with($name, '.pdf') ? [] : img_width_set($name, [480, 720, 1080, 1440]);
-    $style = $focus !== '' ? ' style="object-position:' . e(focus_pos($focus)) . '"' : '';
+    // Fokuspunkt: zuerst der des Feldes (falls dort gesetzt), sonst der des Bildes in der Mediathek
+    $fo = focus_valid($focus) ? $focus : (string)(image_focus_map()[$name] ?? '');
+    $style = $fo !== '' && focus_valid($fo) ? ' style="object-position:' . e(focus_pos($fo)) . '"' : '';
     return '<img src="' . e($url) . '"' . (isset($set['srcset']) ? ' srcset="' . e($set['srcset']) . '" sizes="' . e($sizes) . '"' : '') . img_attrs($name)
         . ' alt="' . e($alt) . '"' . ($class !== '' ? ' class="' . e($class) . '"' : '') . $style . ($eager ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"') . '>';
 }

@@ -9,7 +9,7 @@ foreach ($allQ as $fq) { if (!empty($fq['favorite'])) { $featured = $fq; break; 
 $featured ??= $allQ[0] ?? null;
 if ($featured && upload_url((string)$pages['press_photo'])): ?>
   <div class="pl-feat rv">
-    <div class="pl-feat-p"><?= pic((string)$pages['press_photo'], (string)$pages['press_photo_alt'], '', '(max-width: 860px) 80vw, 300px') ?></div>
+    <div class="pl-feat-p"><?= pic((string)$pages['press_photo'], (string)$pages['press_photo_alt'], '', '(max-width: 860px) 80vw, 300px', false, (string)($pages['press_photo_focus'] ?? '')) ?></div>
     <div class="pl-feat-t">
       <div class="pl-feat-mark" aria-hidden="true"><?= current_lang() === 'en' ? '“' : '„' ?></div>
       <blockquote><?= e($featured['text']) ?></blockquote>

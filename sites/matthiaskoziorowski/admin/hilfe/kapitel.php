@@ -44,7 +44,7 @@ return [
             'tips' => ['Die Google-Bestätigung der alten Seite ist bereits eingetragen.'], 'open' => ['SEO öffnen', 'p=group&g=seo']],
         ['id' => 'impressum', 'title' => 'Impressum und Datenschutz', 'lead' => 'Vorlagen mit Angaben in [eckigen Klammern], die du prüfst und ersetzt. Keine Rechtsberatung.',
             'warn' => ['Bitte vor dem Start rechtlich prüfen lassen, besonders YouTube, Spotify und Google Kalender.'], 'open' => ['Texte öffnen', 'p=group&g=legal']],
-        ['id' => 'mediathek', 'title' => 'Mediathek', 'lead' => 'Alle hochgeladenen Bilder. Umbenennen und Ersetzen passt Verweise automatisch an.', 'open' => ['Mediathek öffnen', 'p=media']],
+        ['id' => 'mediathek', 'title' => 'Mediathek', 'lead' => 'Alle hochgeladenen Bilder. Umbenennen und Ersetzen passt Verweise automatisch an. Mit „Fokus“ legst du je Bild den wichtigsten Punkt (meist das Gesicht) fest, der beim Zuschneiden auf der Seite sichtbar bleibt.', 'open' => ['Mediathek öffnen', 'p=media']],
         ['id' => 'statistik', 'title' => 'Statistik', 'lead' => 'Besuche ohne Cookies und ohne Speicherung von IP-Adressen.', 'open' => ['Statistik öffnen', 'p=stats']],
     ]],
     ['id' => 'system', 'title' => 'System', 'icon' => 'gear', 'intro' => 'Zugänge, Sicherung und Technik.', 'articles' => [

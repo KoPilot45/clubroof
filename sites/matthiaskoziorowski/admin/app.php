@@ -557,6 +557,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $back(AR_BASE . '/admin/?p=media', $msg, $ok ? 'ok' : 'err');
         }
 
+        case 'media_focus': {
+            $nm = (string)($_POST['name'] ?? '');
+            if (!preg_match(MEDIA_RE, $nm) || !is_file(upload_dir() . '/' . $nm)) {
+                $back(AR_BASE . '/admin/?p=media', 'Datei nicht gefunden.', 'err');
+            }
+            $fo = (string)($_POST['focus'] ?? '');
+            image_focus_set($nm, $fo, $who);
+            audit($who, 'media_focus', $nm . ' ' . $fo);
+            $back(AR_BASE . '/admin/?p=media', focus_valid($fo) ? 'Fokus-Punkt für „' . $nm . '“ gespeichert.' : 'Fokus-Punkt für „' . $nm . '“ zurückgesetzt (Mitte).');
+        }
+
         case 'media_replace': {
             [$ok, $msg] = media_replace((string)($_POST['name'] ?? ''), $_FILES['file'] ?? []);
             if ($ok) {

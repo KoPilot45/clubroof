@@ -5,7 +5,7 @@ $L = current_lang();
 ?>
 <section class="hero" aria-label="<?= e(trim($site['first'] . ' ' . $site['last'])) ?>">
 <?php if (upload_url((string)$hero['photo'])): ?>
-  <div class="hero-photo"><?= pic((string)$hero['photo'], (string)$hero['photo_alt'], '', '(max-width: 860px) 100vw, 66vw', true) ?></div>
+  <div class="hero-photo"><?= pic((string)$hero['photo'], (string)$hero['photo_alt'], '', '(max-width: 860px) 100vw, 66vw', true, (string)($hero['photo_focus'] ?? '')) ?></div>
 <?php endif; ?>
   <div class="hero-fade"></div>
   <div class="wrap hero-in">
@@ -33,7 +33,7 @@ $L = current_lang();
       <a class="link" href="<?= e(lang_url($L, 'vita')) ?>"><?= e($home['about_link']) ?></a>
     </div>
 <?php if (upload_url((string)$home['about_photo'])): ?>
-    <figure class="about-ph rv"><?= pic((string)$home['about_photo'], (string)$home['about_photo_alt'], '', '(max-width: 860px) 80vw, 340px') ?></figure>
+    <figure class="about-ph rv"><?= pic((string)$home['about_photo'], (string)$home['about_photo_alt'], '', '(max-width: 860px) 80vw, 340px', false, (string)($home['about_photo_focus'] ?? '')) ?></figure>
 <?php endif; ?>
   </div>
 </section>

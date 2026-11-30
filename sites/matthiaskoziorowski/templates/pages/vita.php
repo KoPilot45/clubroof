@@ -4,7 +4,7 @@
   <div class="vita">
     <div class="vita-side">
 <?php if (upload_url((string)$vita['portrait'])): ?>
-      <?= pic((string)$vita['portrait'], (string)$vita['portrait_alt'], '', '(max-width: 860px) 100vw, 360px', true) ?>
+      <?= pic((string)$vita['portrait'], (string)$vita['portrait_alt'], '', '(max-width: 860px) 100vw, 360px', true, (string)($vita['portrait_focus'] ?? '')) ?>
 <?php endif; ?>
 <?php if (trim((string)$vita['credit']) !== ''): $cu = safe_url((string)$vita['credit_url']); ?>
       <div class="credit"><?= e(tr('Foto:')) ?> <?php if ($cu): ?><a href="<?= e($cu) ?>" target="_blank" rel="noopener noreferrer"><?= e($vita['credit']) ?></a><?php else: ?><?= e($vita['credit']) ?><?php endif; ?></div>
@@ -20,7 +20,7 @@
       <div class="vita-lead"><?= e($vita['lead']) ?></div>
 <?php if (upload_url((string)$vita['band_photo'])): ?>
       <div class="vita-blk"><h3><?= e(tr('Engagements')) ?></h3><?= paragraphs((string)$vita['engagements']) ?></div>
-      <figure class="vita-band rv"><?= pic((string)$vita['band_photo'], (string)$vita['band_photo_alt'], '', '(max-width: 860px) 100vw, 760px') ?></figure>
+      <figure class="vita-band rv"><?= pic((string)$vita['band_photo'], (string)$vita['band_photo_alt'], '', '(max-width: 860px) 100vw, 760px', false, (string)($vita['band_photo_focus'] ?? '')) ?></figure>
       <div class="vita-blk"><h3><?= e(tr('Gastspiele')) ?></h3><?= paragraphs((string)$vita['guest']) ?></div>
 <?php else: ?>
       <div class="vita-cols">

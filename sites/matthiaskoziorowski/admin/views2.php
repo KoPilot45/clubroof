@@ -49,15 +49,12 @@ function view_home(array $user): void
     $trend = $prevWeek > 0 ? (int)round(($thisWeek - $prevWeek) / $prevWeek * 100) : null;
     $trendTxt = $trend === null ? '' : ' · ' . ($trend >= 0 ? '↑ ' : '↓ ') . abs($trend) . ' % zur Vorwoche';
     $act = dash_activity(8);
-    $checks = readiness_checks();
-    $must = array_filter($checks, fn($c) => $c[0] === 'must');
-    $mustOk = count(array_filter($must, fn($c) => $c[1]));
     $tp = translation_progress();
     $pct = $tp['total'] ? (int)round($tp['done'] / $tp['total'] * 100) : 100;
     $drafts = open_drafts();
     $prev = dash_previous_login($user['email']);
 
-    echo '<div class="kpis" style="--n:' . ($isOwner ? 6 : 5) . '">';
+    echo '<div class="kpis" style="--n:' . ($isOwner ? 5 : 4) . '">';
     echo kpi('Besuche heute', (string)$st['today'], '7 Tage: ' . $thisWeek . e($trendTxt), '', a('p=stats'));
     if ($act) {
         echo kpi('Letzte Änderung', e(rel_time($act[0]['at'])), e(who_name($act[0]['who'])) . ' · ' . e($act[0]['text']), '', $act[0]['link']);
@@ -71,7 +68,6 @@ function view_home(array $user): void
     }
     echo kpi('Dein letzter Login', $prev ? e(rel_time($prev['at'])) : '–', $prev ? e(date('d.m.Y H:i', $prev['at'])) . ' · ' . e($prev['device'] ?: 'Gerät unbekannt') : 'Das ist deine erste erfasste Anmeldung', '', a('p=sessions'));
     echo kpi('Offene Entwürfe', (string)count($drafts), $drafts ? 'noch nicht öffentlich' : 'alles veröffentlicht', $drafts ? 'warn' : 'ok', $drafts ? '#entwuerfe' : '');
-    echo kpi('Startklar · Englisch', $mustOk . '/' . count($must), 'Pflichtpunkte · Englisch ' . $pct . ' %', $mustOk === count($must) ? 'ok' : 'warn', '#startklar');
     echo '</div>';
 
     site_map($user);
@@ -102,49 +98,6 @@ function view_home(array $user): void
         }
         echo '</ul><p><a class="btn small ghost" href="' . e(preview_url()) . '" target="_blank" rel="noopener">Vorschau ansehen ↗</a> <form method="post" action="' . a() . '" class="inline" data-confirm="Alle Entwürfe jetzt veröffentlichen?">' . csrf_field($user) . '<input type="hidden" name="action" value="publish_all"><button class="btn small">Alle veröffentlichen</button></form></p></section>';
     }
-
-    // Aufgaben: Startklar (nur Offenes, Erledigtes eingeklappt)
-    $open = array_filter($checks, fn($c) => !$c[1]);
-    $done = array_filter($checks, fn($c) => $c[1]);
-    echo '<section class="card" id="startklar"><h2>Startklar? <span class="score">' . $mustOk . ' von ' . count($must) . ' Pflichtpunkten</span></h2><div class="meter"><span style="width:' . (int)round($mustOk / max(1, count($must)) * 100) . '%"></span></div>';
-    if ($open) {
-        echo '<ul class="check">';
-        foreach ($open as [$lvl, $ok, $text, $link]) {
-            echo '<li class="' . ($lvl === 'must' ? 'bad' : 'meh') . '"><span class="mark" aria-hidden="true">' . ($lvl === 'must' ? '!' : '○') . '</span> <a href="' . e($link) . '">' . e($text) . '</a>' . ($lvl === 'nice' ? ' <small>(empfohlen)</small>' : '') . '</li>';
-        }
-        echo '</ul>';
-    } else {
-        echo '<p class="hint">Alles erledigt. Sehr gut.</p>';
-    }
-    if ($done) {
-        echo '<details class="fold"><summary>✓ ' . count($done) . ' erledigt</summary><ul class="check">';
-        foreach ($done as [$lvl, $ok, $text, $link]) {
-            echo '<li class="ok"><span class="mark" aria-hidden="true">✓</span> <a href="' . e($link) . '">' . e($text) . '</a></li>';
-        }
-        echo '</ul></details>';
-    }
-    echo '</section>';
-
-    // Aufgaben: Platzhalter, nach Bereich gruppiert und eingeklappt
-    $ph = find_placeholders();
-    $byArea = [];
-    foreach ($ph as $x) {
-        $byArea[$x['area']][] = $x;
-    }
-    echo '<section class="card"><h2>Platzhalter in Texten <span class="score">' . count($ph) . '</span></h2>';
-    if (!$ph) {
-        echo '<p class="hint">Keine Texte mit [eckigen Klammern] gefunden. Sehr gut.</p>';
-    } else {
-        echo '<p class="hint">Diese Stellen sind noch Platzhalter und sollten vor dem Start ersetzt oder gelöscht werden.</p>';
-        foreach ($byArea as $area => $list) {
-            echo '<details class="fold"><summary>' . e($area) . ' <span class="cnt">' . count($list) . '</span></summary><ul class="plain">';
-            foreach ($list as $x) {
-                echo '<li><a href="' . e($x['link']) . '">' . ($x['item'] !== '' ? e($x['item']) . ' · ' : '') . e($x['field']) . '</a> <code>' . e(mb_strimwidth($x['snippet'], 0, 50, '…')) . '</code></li>';
-            }
-            echo '</ul></details>';
-        }
-    }
-    echo '</section>';
 
     // Aufgaben: Englisch
     echo '<section class="card"><h2>Englische Fassung <span class="score">' . $pct . ' % übersetzt</span></h2><div class="meter"><span style="width:' . $pct . '%"></span></div>';
@@ -259,6 +212,7 @@ function view_media(array $user): void
     layout_start($user, 'Mediathek', 'media', true);
     $list = media_list();
     $use = media_usage();
+    $fmap = image_focus_map(true);
     $nImg = count(array_filter($list, fn($m) => $m['kind'] === 'image'));
     $nPdf = count($list) - $nImg;
     $nUnused = count(array_filter($list, fn($m) => !isset($use[$m['name']])));
@@ -286,7 +240,7 @@ function view_media(array $user): void
         $ext = (string)pathinfo($m['name'], PATHINFO_EXTENSION);
         echo '<figure class="mcard" data-kind="' . $m['kind'] . '" data-name="' . e($m['name']) . '" data-size="' . $m['size'] . '" data-time="' . $m['time'] . '" data-used="' . ($u ? '1' : '0') . '">';
         echo '<input type="checkbox" class="msel" name="names[]" value="' . e($m['name']) . '" form="mbulk" aria-label="' . e($m['name']) . ' auswählen"' . ($u ? ' disabled title="Wird verwendet"' : '') . '>';
-        echo '<a class="mthumb" href="' . e($m['url']) . '" target="_blank" rel="noopener" title="Datei öffnen">' . ($pdf ? '<span class="mpdf">' . aicon('doc', 34) . '<b>PDF</b></span>' : '<img src="' . e($m['url']) . '" alt="" loading="lazy">') . '</a>';
+        echo '<a class="mthumb" href="' . e($m['url']) . '" target="_blank" rel="noopener" title="Datei öffnen">' . ($pdf ? '<span class="mpdf">' . aicon('doc', 34) . '<b>PDF</b></span>' : '<img src="' . e($m['url']) . '" alt="" loading="lazy"' . (isset($fmap[$m['name']]) ? ' style="object-position:' . e(focus_pos($fmap[$m['name']])) . '"' : '') . '>') . '</a>';
         echo '<figcaption><form method="post" action="' . a() . '" class="mren">' . csrf_field($user) . '<input type="hidden" name="action" value="media_rename"><input type="hidden" name="name" value="' . e($m['name']) . '"><span class="mname"><input type="text" name="newname" value="' . e($base) . '" maxlength="60" aria-label="Dateiname von ' . e($m['name']) . '"><em>.' . e($ext) . '</em></span><button class="btn small ghost" title="Name speichern; Verweise werden angepasst">Umbenennen</button></form>';
         echo '<small>' . ($pdf ? 'PDF' : $m['w'] . ' × ' . $m['h'] . ' px') . ' · ' . kb($m['size']) . ' · ' . e(date('d.m.Y', $m['time'])) . '</small>';
         if ($u) {
@@ -295,13 +249,18 @@ function view_media(array $user): void
         } else {
             echo '<small class="unused">nicht verwendet</small>';
         }
-        echo '<div class="mact"><form method="post" action="' . a() . '" enctype="multipart/form-data" class="mrep" data-pdf="' . ($pdf ? '1' : '0') . '">' . csrf_field($user) . '<input type="hidden" name="action" value="media_replace"><input type="hidden" name="name" value="' . e($m['name']) . '"><label class="btn small ghost">Ersetzen<input type="file" name="file" accept="' . ($pdf ? 'application/pdf' : 'image/jpeg,image/png,image/webp,image/avif,.avif') . '" hidden></label></form>';
+        echo '<div class="mact">' . ($pdf ? '' : '<button type="button" class="btn small ghost mfocus" data-name="' . e($m['name']) . '" data-src="' . e($m['url']) . '" data-focus="' . e($fmap[$m['name']] ?? '') . '" title="Wichtigsten Bildpunkt festlegen: bleibt beim Zuschneiden sichtbar">Fokus' . (isset($fmap[$m['name']]) ? ' ●' : '') . '</button>') . '<form method="post" action="' . a() . '" enctype="multipart/form-data" class="mrep" data-pdf="' . ($pdf ? '1' : '0') . '">' . csrf_field($user) . '<input type="hidden" name="action" value="media_replace"><input type="hidden" name="name" value="' . e($m['name']) . '"><label class="btn small ghost">Ersetzen<input type="file" name="file" accept="' . ($pdf ? 'application/pdf' : 'image/jpeg,image/png,image/webp,image/avif,.avif') . '" hidden></label></form>';
         if (!$u) {
             echo '<form method="post" action="' . a() . '" class="inline" data-confirm="Datei endgültig löschen?">' . csrf_field($user) . '<input type="hidden" name="action" value="media_delete"><input type="hidden" name="name" value="' . e($m['name']) . '"><button class="btn small danger-o">Löschen</button></form>';
         }
         echo '</div></figcaption></figure>';
     }
     echo '</div>';
+    echo '<dialog id="fdlg" class="fdlg" aria-labelledby="fdlg-t"><form method="post" action="' . a() . '" id="fdlg-f">' . csrf_field($user) . '<input type="hidden" name="action" value="media_focus"><input type="hidden" name="name" id="fdlg-name"><input type="hidden" name="focus" id="fdlg-focus">'
+        . '<h2 id="fdlg-t">Fokus-Punkt festlegen</h2><p class="hint">Auf den wichtigsten Punkt des Bildes klicken, meist das Gesicht. Beim Zuschneiden auf der Seite (Hero, Bildbänder, Kacheln) bleibt dieser Punkt sichtbar. Gilt überall, wo das Bild nicht in der Seite selbst anders eingestellt wurde.</p>'
+        . '<div class="fd-body"><div class="fd-pick" id="fdlg-pick"><img id="fdlg-img" alt="" ><span class="fdot" id="fdlg-dot" aria-hidden="true"></span></div>'
+        . '<div class="fd-prev"><div class="fd-p"><span>Breites Band</span><div class="fd-c" style="width:340px;aspect-ratio:16/5"><img alt="" data-prev></div></div><div class="fd-p"><span>Hochformat</span><div class="fd-c" style="width:110px;aspect-ratio:3/4"><img alt="" data-prev></div></div><div class="fd-p"><span>Quadrat</span><div class="fd-c" style="width:130px;aspect-ratio:1/1"><img alt="" data-prev></div></div></div></div>'
+        . '<div class="actions"><button class="btn">Speichern</button> <button type="button" class="btn ghost" id="fdlg-reset">Zurücksetzen (Mitte)</button> <button type="button" class="btn ghost" id="fdlg-close">Abbrechen</button></div></form></dialog>';
     layout_end();
 }
 

@@ -6,7 +6,7 @@ $cats = repertoire_categories();
 <?php $band = upload_url((string)$pages['rep_photo']) !== ''; ?>
 <?php if ($band): ?>
 <section class="band">
-  <?= pic((string)$pages['rep_photo'], (string)$pages['rep_photo_alt'], 'band-img', '100vw', true, '50% 40%') ?>
+  <?= pic((string)$pages['rep_photo'], (string)$pages['rep_photo_alt'], 'band-img', '100vw', true, (string)($pages['rep_photo_focus'] ?? '')) ?>
   <div class="band-fade"></div>
   <div class="wrap band-in">
     <p class="eyebrow"><?= e($pages['rep_intro']) ?></p>

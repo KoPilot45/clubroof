@@ -39,7 +39,7 @@ $list = $past ? events_past() : $monthEvents;
       <div class="ev-hero-n"><?= e(event_title($nextEvent)) ?></div>
       <div class="ev-hero-w"><?= e(implode(' · ', array_filter([(string)$nextEvent['location'], event_time_range($nextEvent)]))) ?></div>
     </div>
-    <div class="ev-hero-p"><?= pic((string)$pages['ev_photo'], (string)$pages['ev_photo_alt'], '', '(max-width: 860px) 100vw, 480px', false, '45% 40%') ?></div>
+    <div class="ev-hero-p"><?= pic((string)$pages['ev_photo'], (string)$pages['ev_photo_alt'], '', '(max-width: 860px) 100vw, 480px', false, (string)($pages['ev_photo_focus'] ?? '')) ?></div>
   </div>
 <?php endif; ?>
 <?php if (!$past): ?>

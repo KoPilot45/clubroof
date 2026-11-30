@@ -5,7 +5,7 @@ $mail = trim((string)$contact['email']);
 <?php $band = upload_url((string)$pages['contact_photo']) !== ''; ?>
 <?php if ($band): ?>
 <section class="band">
-  <?= pic((string)$pages['contact_photo'], (string)$pages['contact_photo_alt'], 'band-img', '100vw', true, '50% 60%') ?>
+  <?= pic((string)$pages['contact_photo'], (string)$pages['contact_photo_alt'], 'band-img', '100vw', true, (string)($pages['contact_photo_focus'] ?? '')) ?>
   <div class="band-fade"></div>
   <div class="wrap band-in">
     <h1 class="pg-title"><?= e($pages['contact_title']) ?></h1>
