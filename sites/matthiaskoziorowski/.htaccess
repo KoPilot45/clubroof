@@ -5,6 +5,7 @@ ErrorDocument 404 /404.php
 
 <IfModule mod_rewrite.c>
 RewriteEngine On
+RewriteBase /
 # HTTPS erzwingen (Schleifenschutz: nicht bei Port 443 und nicht hinter einem HTTPS-Proxy)
 RewriteCond %{HTTPS} !=on
 RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
@@ -16,16 +17,16 @@ RewriteCond %{HTTP_HOST} ^matthiaskoziorowski\.de$ [NC]
 RewriteRule ^ https://www.matthiaskoziorowski.de%{REQUEST_URI} [L,R=301]
 # robots.txt/sitemap.xml/llms.txt (falls die Dateien fehlen)
 RewriteCond %{REQUEST_FILENAME} !-f
-RewriteRule ^robots\.txt$ robots.php [L]
+RewriteRule ^robots\.txt$ /robots.php [L]
 RewriteCond %{REQUEST_FILENAME} !-f
-RewriteRule ^sitemap\.xml$ sitemap.php [L]
+RewriteRule ^sitemap\.xml$ /sitemap.php [L]
 RewriteCond %{REQUEST_FILENAME} !-f
-RewriteRule ^llms\.txt$ llms.php [L]
+RewriteRule ^llms\.txt$ /llms.php [L]
 # Alle Adressen, die keine Datei oder kein Ordner sind, gehen an die Seite (sie kennt die Adressen und liefert sonst eine 404-Seite)
 RewriteCond %{REQUEST_URI} !^/(admin|lib|data|templates|tools|seed-assets|uploads|assets)(/|$)
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^ index.php [L]
+RewriteRule ^ /index.php [L]
 </IfModule>
 
 # Interne Ordner und Dateien sperren
