@@ -20,7 +20,7 @@ return [
     'db' => [
         'driver' => 'sqlite',
         'file'   => '__DBFILE__',
-        'host' => 'localhost', 'name' => '', 'user' => '', 'pass' => '',
+        'host' => 'localhost', 'port' => 3306, 'name' => '', 'user' => '', 'pass' => '',
         // Optional: verschlüsselte Datenbankverbindung. Pfad zur CA-Datei der Datenbank angeben, falls der Hoster TLS anbietet.
         // 'ssl_ca' => '/pfad/zur/ca.pem',
     ],

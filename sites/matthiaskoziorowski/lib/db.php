@@ -15,7 +15,7 @@ function db(): PDO
                 // Verschlüsselte Verbindung zur Datenbank (Zertifikat der Zertifizierungsstelle angeben)
                 $opts[PDO::MYSQL_ATTR_SSL_CA] = (string)$c['ssl_ca'];
             }
-            $pdo = new PDO('mysql:host=' . $c['host'] . ';dbname=' . $c['name'] . ';charset=utf8mb4', $c['user'], $c['pass'], $opts);
+            $pdo = new PDO('mysql:host=' . $c['host'] . ';port=' . (int)($c['port'] ?? 3306) . ';dbname=' . $c['name'] . ';charset=utf8mb4', $c['user'], $c['pass'], $opts);
         } else {
             $dir = AR_ROOT . '/data';
             if (!is_dir($dir)) {
