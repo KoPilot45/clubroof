@@ -190,20 +190,60 @@ p{margin:0 0 1em}
 .fm .ok{background:#e8efe2;color:#27401a} .fm .err{background:#f6e3e0;color:#6b1f14}
 
 /* Media */
-.media-ink{background:var(--ink);color:var(--on-ink);padding:calc(var(--hd) + 56px) 0 48px}
+.media-ink{background:var(--ink);color:var(--on-ink);padding:calc(var(--hd) + 56px) 0 56px}
 .vid{position:relative;display:flex;gap:28px;margin-top:34px;align-items:stretch}
 .vid-main{flex:1;min-width:0;height:420px;overflow:hidden;background:#000;position:relative}
-.vid-main img{width:100%;height:100%;object-fit:cover;opacity:.7}
+.vid-main .vid-thumb{width:100%;height:100%;object-fit:cover;opacity:.7}
+.vid-main iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vid-cap{position:absolute;left:24px;right:24px;bottom:18px;font-family:var(--serif);font-size:26px;line-height:1.2;text-shadow:0 1px 12px #000}
+.vid.loaded .vid-cap,.vid.loaded .vid-thumb{display:none}
 .vid-list{width:330px;flex:none}
-.vid-list h3{font-family:var(--sans);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);height:30px;display:flex;justify-content:space-between}
-.vid-scroll{display:grid;gap:14px;align-content:start;height:390px;overflow-y:auto;padding-right:10px}
-.vid-it{display:flex;gap:14px;align-items:center;padding:12px;border:1px solid #3a3731;font-size:14px;line-height:1.35}
-.vid-it img{width:92px;height:62px;object-fit:cover;flex:none}
+.vid-list h3{font-family:var(--sans);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);height:30px;display:flex;justify-content:space-between;margin:0}
+.vid-scroll{display:grid;gap:14px;align-content:start;height:390px;overflow-y:auto;padding-right:10px;scrollbar-color:var(--gold) var(--ink)}
+.vid-it{display:flex;gap:14px;align-items:center;padding:12px;border:1px solid #3a3731;background:none;color:inherit;font:inherit;font-size:14px;line-height:1.35;text-align:left;cursor:pointer}
+.vid-it small{color:var(--on-ink-mute);font-size:12px}
+.vid-it img,.vid-ph{width:92px;height:52px;object-fit:cover;flex:none;background:#1f1d19}
 .vid-it.on{border-color:var(--gold)}
+.vid-it:hover{border-color:var(--on-ink-mute)}
+.sp{position:relative;min-height:352px;background:#1a1a1a;border-radius:12px;overflow:hidden;color:var(--on-ink)}
+.sp iframe{display:block;width:100%;height:352px;border:0;border-radius:12px}
+.sp-ph{position:absolute;inset:0;background:linear-gradient(#242424 0,#242424 140px,#1a1a1a 140px);padding:196px 36px 0;display:flex;flex-direction:column;gap:20px}
+.sp-ph i{display:block;height:10px;background:#2e2e2e;width:52%} .sp-ph i:nth-child(2){width:64%} .sp-ph i:nth-child(3){width:40%}
 .gal{column-count:3;column-gap:16px;margin-top:24px}
-.gal a{display:block;margin-bottom:16px;break-inside:avoid}
+.gal a{display:block;margin-bottom:16px;break-inside:avoid;cursor:zoom-in}
 .gal img{width:100%}
-.sp{position:relative;margin-top:24px;min-height:352px;background:#1a1a1a;border-radius:12px;overflow:hidden;color:var(--on-ink)}
+
+/* Einwilligung (Overlay über YouTube und Spotify) */
+.ov{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;background:rgba(14,13,12,.45);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding:20px}
+.ov[hidden],.ov.off{display:none}
+.ov-card{width:470px;max-width:100%;background:var(--paper);color:var(--text);padding:26px 28px}
+.ov-card h2{font-size:25px;line-height:1.15}
+.ov-card p{font-size:14px;line-height:1.55;color:#2b2823;margin:8px 0 0}
+.ov-card p a{color:var(--gold-d);border-bottom:1px solid var(--gold-d)}
+.ov-al{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:14px}
+.ov-al input{width:18px;height:18px}
+.ov-b{display:flex;gap:10px;margin-top:16px}
+.ov-b button{flex:1;padding:12px 0;border:1px solid var(--text);background:none;color:var(--text);font:inherit;font-size:13px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.ov-b .ov-yes{background:var(--text);color:var(--paper)}
+.ov-again{position:absolute;right:16px;bottom:16px;background:var(--paper);color:var(--text);border:0;padding:10px 16px;font:inherit;font-size:13px;cursor:pointer}
+.ov.declined .ov-card{display:none}
+.ov.declined .ov-again{position:static;display:block}
+
+/* Dialog „Externe Medien“ und Lightbox */
+.cdlg,.lb{border:0;padding:0;color:var(--text);background:var(--paper)}
+.cdlg::backdrop,.lb::backdrop{background:rgba(14,13,12,.7)}
+.cdlg{width:min(460px,92vw);padding:28px 30px}
+.cdlg h2{font-size:28px} .cdlg p{font-size:14px;color:var(--mute);margin:8px 0 14px}
+.crow{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line);font-size:15px}
+.crow em{font-style:normal;color:var(--mute);margin-left:8px;font-size:13px}
+.crow button,.cdlg-x{border:1px solid var(--text);background:none;color:var(--text);font:inherit;font-size:13px;letter-spacing:.08em;text-transform:uppercase;padding:9px 16px;cursor:pointer}
+.cdlg-x{margin-top:16px;background:var(--text);color:var(--paper)}
+.lb{background:var(--ink);color:var(--on-ink);width:100vw;height:100vh;max-width:none;max-height:none;margin:0}
+.lb-in{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:56px 72px}
+.lb img{max-width:100%;max-height:100%;object-fit:contain}
+.lb button{position:absolute;background:none;border:0;color:var(--on-ink);font:inherit;font-size:34px;cursor:pointer;padding:10px 16px;line-height:1}
+.lb .lb-x{top:8px;right:12px} .lb .lb-p{left:8px;top:50%} .lb .lb-n{right:8px;top:50%}
+.lb-cap{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:13px;color:var(--on-ink-mute)}
 
 /* Footer */
 .ft{background:var(--ink);color:var(--on-ink);padding:56px 0 0;margin-top:0}
@@ -286,7 +326,8 @@ p{margin:0 0 1em}
   .ag{grid-template-columns:1fr}
   .fm-r{grid-template-columns:1fr}
   .vid{flex-direction:column}
-  .vid-list{width:100%} .vid-main{height:240px}
+  .vid-list{width:100%} .vid-main{height:240px} .vid-cap{font-size:20px}
+  .lb-in{padding:56px 8px}
   .gal{column-count:2}
   .ft-g{grid-template-columns:1fr;gap:36px}
   .ft ul.two{grid-template-columns:repeat(2,1fr)}

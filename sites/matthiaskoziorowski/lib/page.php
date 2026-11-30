@@ -5,6 +5,7 @@ require __DIR__ . '/bootstrap.php';
 require __DIR__ . '/render.php';
 require __DIR__ . '/events.php';
 require __DIR__ . '/calendar.php';
+require __DIR__ . '/youtube.php';
 
 // ---------- Adresse → Seite und Sprache ----------
 
@@ -98,6 +99,9 @@ function emit_html(string $html, bool $noindex, int $status = 200): never
 // Termine bei Bedarf aus dem Kalender holen (höchstens alle X Minuten)
 if ($status === 200 && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
     calendar_maybe_sync();
+    if ($route === 'media') {
+        youtube_maybe_sync();
+    }
 }
 
 // Zwischenspeicher: Besucher belasten die Datenbank nicht (wird bei jeder Änderung im Admin geleert)

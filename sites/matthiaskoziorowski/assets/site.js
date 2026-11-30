@@ -87,4 +87,136 @@
       el.appendChild(a);
     } catch (e) { /* Rückfallanzeige bleibt */ }
   });
+
+  // ---- Einwilligung für externe Medien (YouTube, Spotify): nichts wird vorher geladen, nichts wird an Server gesendet ----
+  var KEY = 'mk-consent';
+  var store = function (area) {
+    return {
+      get: function () { try { return JSON.parse(window[area].getItem(KEY) || '{}') || {}; } catch (e) { return {}; } },
+      set: function (o) { try { window[area].setItem(KEY, JSON.stringify(o)); } catch (e) { /* ignorieren */ } }
+    };
+  };
+  var persist = store('localStorage'), session = store('sessionStorage');
+  var allowed = function (s) { return !!(persist.get()[s] || session.get()[s]); };
+  var allow = function (s, always) {
+    var st = always ? persist : session, o = st.get(); o[s] = 1; st.set(o);
+    apply(s);
+  };
+  var revoke = function (s) {
+    [persist, session].forEach(function (st) { var o = st.get(); delete o[s]; st.set(o); });
+    apply(s);
+  };
+
+  var YT = 'https://www.youtube-nocookie.com/embed/';
+  var mkFrame = function (src, title, extra) {
+    var f = document.createElement('iframe');
+    f.src = src; f.title = title || ''; f.loading = 'lazy'; f.referrerPolicy = 'strict-origin-when-cross-origin';
+    f.setAttribute('allow', extra || 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+    f.setAttribute('allowfullscreen', '');
+    return f;
+  };
+  var playVideo = function (box, id, title, autoplay) {
+    var stage = $('[data-stage]', box), old = $('iframe', stage);
+    var f = mkFrame(YT + encodeURIComponent(id) + '?rel=0&modestbranding=1' + (autoplay ? '&autoplay=1' : ''), title);
+    if (old) stage.replaceChild(f, old); else stage.appendChild(f);
+    box.classList.add('loaded');
+  };
+  function apply(svc) {
+    var on = allowed(svc);
+    $$('[data-consent="' + svc + '"]').forEach(function (box) {
+      var ov = $('[data-ov]', box);
+      if (ov) ov.classList.toggle('off', on);
+      if (svc === 'youtube') {
+        var cur = $('.vid-it.on', box) || $('.vid-it', box);
+        var stage = $('[data-stage]', box), fr = stage && $('iframe', stage);
+        if (on && cur && !fr) playVideo(box, cur.getAttribute('data-id'), cur.getAttribute('data-title'), false);
+        if (!on && fr) { stage.removeChild(fr); box.classList.remove('loaded'); }
+      }
+      if (svc === 'spotify') {
+        var sf = $('iframe', box);
+        if (on && !sf) {
+          var a = box.getAttribute('data-spotify');
+          box.appendChild(mkFrame('https://open.spotify.com/embed/artist/' + encodeURIComponent(a) + '?utm_source=generator&theme=0', 'Spotify', 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture'));
+        }
+        if (!on && sf) box.removeChild(sf);
+      }
+    });
+    $$('#consent-dlg .crow[data-svc="' + svc + '"]').forEach(function (row) {
+      var st = $('[data-state]', row), bt = $('[data-toggle]', row);
+      st.textContent = on ? st.getAttribute('data-on') : st.getAttribute('data-off');
+      bt.textContent = on ? bt.getAttribute('data-revoke') : bt.getAttribute('data-allow');
+    });
+  }
+  ['youtube', 'spotify'].forEach(apply);
+
+  $$('[data-ov]').forEach(function (ov) {
+    var box = ov.parentNode, svc = box.getAttribute('data-consent');
+    $('[data-yes]', ov).addEventListener('click', function () { allow(svc, $('[data-always]', ov).checked); });
+    $('[data-no]', ov).addEventListener('click', function () { ov.classList.add('declined'); $('[data-again]', ov).hidden = false; $('[data-again]', ov).focus(); });
+    $('[data-again]', ov).addEventListener('click', function () { ov.classList.remove('declined'); $('[data-yes]', ov).focus(); });
+  });
+
+  // Playlist: ein Klick wählt das Video (nach Einwilligung spielt es sofort)
+  $$('[data-videos]').forEach(function (box) {
+    var items = $$('.vid-it', box), cap = $('[data-cap]', box), th = $('[data-thumb]', box);
+    items.forEach(function (it) {
+      it.addEventListener('click', function () {
+        items.forEach(function (x) { x.classList.toggle('on', x === it); if (x === it) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); });
+        if (cap) cap.textContent = it.getAttribute('data-title');
+        if (th && it.getAttribute('data-img')) th.src = it.getAttribute('data-img');
+        if (allowed('youtube')) playVideo(box, it.getAttribute('data-id'), it.getAttribute('data-title'), true);
+      });
+    });
+  });
+
+  // Dialog „Externe Medien“ im Footer
+  var dlg = $('#consent-dlg');
+  $$('[data-consent-open]').forEach(function (b) {
+    b.addEventListener('click', function () { if (dlg && dlg.showModal) dlg.showModal(); });
+  });
+  if (dlg) {
+    $$('.crow', dlg).forEach(function (row) {
+      $('[data-toggle]', row).addEventListener('click', function () {
+        var svc = row.getAttribute('data-svc');
+        if (allowed(svc)) revoke(svc); else allow(svc, true);
+      });
+    });
+    ['youtube', 'spotify'].forEach(apply);
+  }
+
+  // Lightbox für die Galerie
+  $$('[data-gallery]').forEach(function (g) {
+    var links = $$('a', g), cur = 0, lb = null, img, cap;
+    var t = (document.body.getAttribute('data-lb') || 'Bild vergrößern|Vorheriges Foto|Nächstes Foto|Foto schließen|von').split('|');
+    var show = function (n) {
+      cur = (n + links.length) % links.length;
+      var a = links[cur];
+      img.src = a.getAttribute('href'); img.alt = a.getAttribute('data-alt') || '';
+      cap.textContent = (cur + 1) + ' ' + t[4] + ' ' + links.length + (a.getAttribute('data-credit') ? ' · ' + a.getAttribute('data-credit') : '') + (img.alt ? ' · ' + img.alt : '');
+    };
+    var build = function () {
+      lb = document.createElement('dialog'); lb.className = 'lb'; lb.setAttribute('aria-label', t[0]);
+      lb.innerHTML = '<div class="lb-in"><img alt=""><button type="button" class="lb-x"></button><button type="button" class="lb-p"></button><button type="button" class="lb-n"></button><div class="lb-cap" aria-live="polite"></div></div>';
+      document.body.appendChild(lb);
+      img = $('img', lb); cap = $('.lb-cap', lb);
+      var x = $('.lb-x', lb), p = $('.lb-p', lb), n = $('.lb-n', lb);
+      x.textContent = '×'; x.setAttribute('aria-label', t[3]); p.textContent = '‹'; p.setAttribute('aria-label', t[1]); n.textContent = '›'; n.setAttribute('aria-label', t[2]);
+      x.addEventListener('click', function () { lb.close(); });
+      p.addEventListener('click', function () { show(cur - 1); });
+      n.addEventListener('click', function () { show(cur + 1); });
+      lb.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1); });
+      lb.addEventListener('click', function (e) { if (e.target === lb || e.target.classList.contains('lb-in')) lb.close(); });
+      var sx = 0;
+      lb.addEventListener('touchstart', function (e) { sx = e.changedTouches[0].clientX; }, { passive: true });
+      lb.addEventListener('touchend', function (e) { var d = e.changedTouches[0].clientX - sx; if (Math.abs(d) > 50) show(cur + (d < 0 ? 1 : -1)); }, { passive: true });
+    };
+    links.forEach(function (a, i) {
+      a.addEventListener('click', function (e) {
+        if (!window.HTMLDialogElement) return;
+        e.preventDefault();
+        if (!lb) build();
+        show(i); lb.showModal();
+      });
+    });
+  });
 })();

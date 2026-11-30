@@ -114,10 +114,11 @@ function schema(): array
         'label' => 'Videos (YouTube)', 'singular' => 'Video', 'title' => 'title', 'sub' => ['yt_date'],
         'help' => 'Kommt automatisch aus dem YouTube-Kanal. Hier kannst du Videos ausblenden, die Reihenfolge ändern oder den Titel für die Seite kürzen. Neue Videos erscheinen von selbst.',
         'fields' => [
-            f('text', 'title', 'Titel', ['required' => true, 'max' => 200, 'tr' => false]),
-            f('text', 'yt_id', 'YouTube-ID', ['required' => true, 'max' => 20, 'tr' => false, 'readonly' => true]),
-            f('text', 'yt_date', 'Veröffentlicht am', ['max' => 20, 'tr' => false, 'readonly' => true]),
-            f('text', 'thumb', 'Vorschaubild (Datei)', ['max' => 80, 'tr' => false, 'readonly' => true]),
+            f('text', 'title', 'Titel bei YouTube', ['required' => true, 'max' => 200, 'tr' => false, 'hint' => 'Kommt von YouTube und wird beim Abruf aktualisiert.']),
+            f('text', 'title_site', 'Titel für die Seite (optional)', ['max' => 200, 'tr' => false, 'hint' => 'Leer = Titel von YouTube.']),
+            f('text', 'yt_id', 'YouTube-ID', ['required' => true, 'max' => 20, 'tr' => false]),
+            f('text', 'yt_date', 'Veröffentlicht am', ['max' => 20, 'tr' => false]),
+            f('image', 'thumb', 'Vorschaubild (lokale Kopie)'),
             f('bool', 'published', 'Auf der Seite anzeigen', ['default' => true, 'hidden' => true]),
         ],
     ];

@@ -21,4 +21,9 @@ if (trim((string)(setting('integrations')['calendar_id'] ?? '')) !== '' && googl
     $cal = calendar_sync(true);
     echo 'Kalender: ' . ($cal['ok'] ? $cal['count'] . " Termine\n" : $cal['error'] . "\n");
 }
+require __DIR__ . '/lib/youtube.php';
+if (trim((string)(setting('integrations')['channel_id'] ?? '')) !== '' && google_key('youtube') !== '') {
+    $yt = youtube_sync(true);
+    echo 'YouTube: ' . ($yt['ok'] ? $yt['count'] . " Videos\n" : $yt['error'] . "\n");
+}
 echo backup_create('auto') ? "OK\n" : "FEHLER\n";

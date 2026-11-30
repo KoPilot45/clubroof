@@ -43,7 +43,7 @@ $asset = fn(string $f) => AR_BASE . '/assets/' . $f . '?v=' . @filemtime(AR_ROOT
 <?php if ($jsonld !== ''): ?><script type="application/ld+json"><?= $jsonld ?></script>
 <?php endif; ?>
 </head>
-<body class="<?= $isHome ? 'home' : 'sub' ?>" data-route="<?= e($route) ?>">
+<body class="<?= $isHome ? 'home' : 'sub' ?>" data-route="<?= e($route) ?>" data-lb="<?= e(tr('Bild vergrößern')) ?>|<?= e(tr('Vorheriges Foto')) ?>|<?= e(tr('Nächstes Foto')) ?>|<?= e(tr('Foto schließen')) ?>|<?= e(tr('von')) ?>">
 <a class="skip" href="#inhalt"><?= e($site['skip_label']) ?></a>
 <header class="hd<?= $isHome ? ' over' : '' ?>" id="kopf" data-hd>
   <div class="hd-in">
@@ -113,6 +113,17 @@ if ($route === 'notfound') {
     </div>
   </div>
 </footer>
+<dialog class="cdlg" id="consent-dlg" aria-labelledby="cdlg-t">
+  <h2 id="cdlg-t"><?= e($footer['media_settings']) ?></h2>
+  <p><?= e(tr('Ihre Auswahl wird nur in Ihrem Browser gespeichert.')) ?></p>
+<?php foreach (['youtube' => 'YouTube', 'spotify' => 'Spotify'] as $svc => $lbl): ?>
+  <div class="crow" data-svc="<?= e($svc) ?>">
+    <span><b><?= e(tr($lbl)) ?></b> <em data-state data-on="<?= e(tr('erlaubt')) ?>" data-off="<?= e(tr('nicht erlaubt')) ?>"></em></span>
+    <button type="button" data-toggle data-allow="<?= e(tr('Erlauben')) ?>" data-revoke="<?= e(tr('Widerrufen')) ?>"></button>
+  </div>
+<?php endforeach; ?>
+  <form method="dialog"><button class="cdlg-x"><?= e(tr('Schließen')) ?></button></form>
+</dialog>
 <script src="<?= e($asset('site.js')) ?>" defer></script>
 </body>
 </html>

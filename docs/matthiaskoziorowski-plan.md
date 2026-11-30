@@ -144,5 +144,9 @@ Phase 0 bis 2 sind umgesetzt und in `sites/matthiaskoziorowski/` im Branch `clau
   Kontakt (Agenturen), Galerie, Rechtstexte, 404.
 - Schriften selbst gehostet; Fotos als WebP im Seed.
 
-Noch offen: Phase 3 (Kontaktformular), 4 (Google Kalender, Monatskalender), 5 (YouTube, Spotify, Einwilligung, Lightbox),
-6 (Englisch prüfen, SEO je Seite, Weiterleitungsliste), 7 (Backend im Design von Matthias, Mobil-Feinschliff), 8 (Go-live).
+Phase 4 (Google Kalender: Abruf, Monatskalender, Archiv) und Phase 5 (YouTube-Abruf mit lokalen Vorschaubildern, Playlist,
+Spotify-Bereich, Einwilligung als Overlay mit Widerruf im Footer, Lightbox) sind umgesetzt. Schlüssel liegen nur in `config.php`
+(`google_calendar_key`, `google_youtube_key`).
+
+Noch offen: Phase 3 (Kontaktformular), 6 (Englisch prüfen, SEO je Seite, Weiterleitungsliste), 7 (Backend im Design von Matthias,
+Mobil-Feinschliff), 8 (Go-live).

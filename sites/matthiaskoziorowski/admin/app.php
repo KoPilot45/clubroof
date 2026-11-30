@@ -466,6 +466,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $back(list_url('events'), $r['ok'] ? 'Termine aktualisiert (' . $r['count'] . ').' : 'Abruf fehlgeschlagen: ' . $r['error'], $r['ok'] ? 'ok' : 'err');
         }
 
+        case 'sync_youtube': {
+            require_once dirname(__DIR__) . '/lib/youtube.php';
+            $r = youtube_sync(true);
+            audit($who, 'sync_youtube', $r['ok'] ? $r['count'] . ' Videos' : (string)$r['error']);
+            $back(list_url('videos'), $r['ok'] ? 'Videos aktualisiert (' . $r['count'] . ').' : 'Abruf fehlgeschlagen: ' . $r['error'], $r['ok'] ? 'ok' : 'err');
+        }
+
         case 'backup_now':
             if ($user['role'] !== 'owner') {
                 fatal('Nur der Inhaber darf Sicherungen verwalten.', 403);
