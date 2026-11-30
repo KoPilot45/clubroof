@@ -68,7 +68,7 @@ Von Hand:
 
 ## 4. Betrieb
 
-- **Cronjob (optional, empfohlen):** Ionos → Cronjobs: `php /pfad/zum/webverzeichnis/cron.php` einmal pro Stunde. Aktualisiert Termine und Videos,
+- **Cronjob (optional, empfohlen):** Ionos → Cronjobs: `php /pfad/zum/webverzeichnis/cron.php` einmal pro Stunde. Aktualisiert Termine und Videos (Besucher warten darauf nie),
   räumt die Statistik auf und legt wöchentlich eine Sicherung an. Ohne Cronjob aktualisiert sich die Seite beim Besuch (höchstens stündlich).
 - **Sicherung:** Backend → Sicherung. Zusätzlich gelegentlich `uploads/` per FTP sichern.
 - **Schlüssel wechseln:** nur die Zeile in `config.php` ändern.

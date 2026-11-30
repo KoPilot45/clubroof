@@ -26,4 +26,11 @@ if (trim((string)(setting('integrations')['channel_id'] ?? '')) !== '' && google
     $yt = youtube_sync(true);
     echo 'YouTube: ' . ($yt['ok'] ? $yt['count'] . " Videos\n" : $yt['error'] . "\n");
 }
-echo backup_create('auto') ? "OK\n" : "FEHLER\n";
+// Sicherung höchstens einmal pro Woche (der Aufruf selbst darf stündlich laufen)
+$lastBackup = backup_last();
+if (!$lastBackup || time() - $lastBackup > 6 * 86400 + 12 * 3600) {
+    echo backup_create('auto') ? "Sicherung: OK\n" : "Sicherung: FEHLER\n";
+} else {
+    echo "Sicherung: nicht fällig\n";
+}
+echo "OK\n";

@@ -348,6 +348,8 @@ function sync_card(array $user, string $service): void
     }
     echo '<section class="card wide" style="display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><strong><span class="pill ' . ($ok ? 'ok' : 'warn') . '">' . ($ok ? 'verbunden' : 'prüfen') . '</span> ' . e($title) . '</strong><p class="hint" style="margin:6px 0 0">' . $line . '</p></div>';
     echo '<form method="post" action="' . a() . '" class="inline">' . csrf_field($user) . '<input type="hidden" name="action" value="' . $action . '"><button class="btn small">Jetzt aktualisieren</button></form></section>';
+    $min = max(10, (int)(setting('integrations')['cache_minutes'] ?? 60));
+    echo '<p class="hint" style="margin:-6px 0 16px">Automatisch: Die Seite holt neue Daten im Hintergrund (nach einem Besuch, höchstens alle ' . $min . ' Minuten), Besucher warten dafür nicht. Für einen festen Takt auch ohne Besucher: Cronjob einrichten, Anleitung unter <a href="' . a('p=backup') . '">Sicherung</a>.</p>';
 }
 
 function view_list(array $user, string $coll): void

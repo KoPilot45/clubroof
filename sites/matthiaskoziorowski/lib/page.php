@@ -115,12 +115,23 @@ if ($route === 'kontakt' && !defined('AR_PREVIEW') && ($_SERVER['REQUEST_METHOD'
 }
 $formSent = $route === 'kontakt' && ($_GET['gesendet'] ?? '') === '1';
 
-// Termine bei Bedarf aus dem Kalender holen (höchstens alle X Minuten)
-if ($status === 200 && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
-    calendar_maybe_sync();
-    if ($route === 'media') {
-        youtube_maybe_sync();
-    }
+// Termine und Videos bei Bedarf holen: erst NACH der Antwort an den Besucher (er wartet nicht darauf), höchstens alle X Minuten
+if ($status === 200 && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && !defined('AR_PREVIEW') && (sync_due('calendar') || sync_due('youtube'))) {
+    register_shutdown_function(function () {
+        if (function_exists('fastcgi_finish_request')) {
+            fastcgi_finish_request();
+        } else {
+            @flush();
+        }
+        ignore_user_abort(true);
+        @set_time_limit(60);
+        try {
+            calendar_maybe_sync();
+            youtube_maybe_sync();
+        } catch (Throwable $e) {
+            error_log('Hintergrundabruf: ' . $e->getMessage());
+        }
+    });
 }
 
 // Zwischenspeicher: Besucher belasten die Datenbank nicht (wird bei jeder Änderung im Admin geleert)
