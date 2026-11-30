@@ -2,9 +2,22 @@
 $ags = items_shown('agencies');
 $mail = trim((string)$contact['email']);
 ?>
+<?php $band = upload_url((string)$pages['contact_photo']) !== ''; ?>
+<?php if ($band): ?>
+<section class="band">
+  <?= pic((string)$pages['contact_photo'], (string)$pages['contact_photo_alt'], 'band-img', '100vw', true, '50% 60%') ?>
+  <div class="band-fade"></div>
+  <div class="wrap band-in">
+    <h1 class="pg-title"><?= e($pages['contact_title']) ?></h1>
+<?php if (trim((string)$pages['contact_intro']) !== ''): ?><p class="band-sub"><?= e($pages['contact_intro']) ?></p><?php endif; ?>
+  </div>
+</section>
+<section class="pg-hero pg-after-band"><div class="wrap">
+<?php else: ?>
 <section class="pg-hero"><div class="wrap">
   <h1 class="pg-title"><?= e($pages['contact_title']) ?></h1>
 <?php if (trim((string)$pages['contact_intro']) !== ''): ?><p class="pg-intro"><?= e($pages['contact_intro']) ?></p><?php endif; ?>
+<?php endif; ?>
 <?php if ($ags): ?>
   <div class="ag">
 <?php foreach ($ags as $a): ?>

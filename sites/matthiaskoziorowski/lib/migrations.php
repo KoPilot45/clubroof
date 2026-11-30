@@ -101,6 +101,16 @@ function run_migrations(PDO $pdo): void
         $applied[] = 'legal_v2';
     }
 
+    // Fehlende englische Texte aus dem Wörterbuch ergänzen (nur leere Felder)
+    if (!in_array('en_dict_v2', $applied, true)) {
+        $applied[] = 'en_dict_v2';
+        try {
+            migrate_en_dictionary();
+        } catch (Throwable $e) {
+            error_log('en_dict_v2: ' . $e->getMessage());
+        }
+    }
+
     // Englische Seiten liegen unter /en/: Seitenverzeichnis, Cache und Suchdateien neu schreiben
     if (!in_array('en_folder_v1', $applied, true)) {
         $applied[] = 'en_folder_v1';

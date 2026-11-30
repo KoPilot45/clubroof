@@ -31,6 +31,17 @@ $list = $past ? events_past() : $monthEvents;
 ?>
 <section class="pg-hero"><div class="wrap">
   <h1 class="pg-title"><?= e($pages['ev_title']) ?></h1>
+<?php if (!$past && $nextEvent && upload_url((string)$pages['ev_photo'])): $nd = (int)floor(((int)$nextEvent['_start'] - strtotime('today')) / 86400); ?>
+  <div class="ev-hero rv">
+    <div class="ev-hero-t">
+      <div class="ev-hero-top"><span><?= e($hero['next_label']) ?></span><span><?= $L === 'en' ? ($nd <= 0 ? 'today' : 'in ' . $nd . ($nd === 1 ? ' day' : ' days')) : ($nd <= 0 ? 'heute' : 'in ' . $nd . ($nd === 1 ? ' Tag' : ' Tagen')) ?></span></div>
+      <div class="ev-hero-d"><b><?= e(date('j', (int)$nextEvent['_start'])) ?></b><span><?= e(month_names()[(int)date('n', (int)$nextEvent['_start']) - 1] . ' ' . date('Y', (int)$nextEvent['_start'])) ?></span></div>
+      <div class="ev-hero-n"><?= e(event_title($nextEvent)) ?></div>
+      <div class="ev-hero-w"><?= e(implode(' · ', array_filter([(string)$nextEvent['location'], event_time_range($nextEvent)]))) ?></div>
+    </div>
+    <div class="ev-hero-p"><?= pic((string)$pages['ev_photo'], (string)$pages['ev_photo_alt'], '', '(max-width: 860px) 100vw, 480px', false, '45% 40%') ?></div>
+  </div>
+<?php endif; ?>
 <?php if (!$past): ?>
   <div class="ev-wrap">
     <div class="cal" role="group" aria-label="<?= e($mname . ' ' . $y) ?>">

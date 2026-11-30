@@ -29,10 +29,10 @@ function seed_defaults(PDO $pdo): void
         return is_file(AR_ROOT . '/seed-assets/' . $from) && @copy(AR_ROOT . '/seed-assets/' . $from, "$up/$to") ? $to : '';
     };
     $gal = [];
-    for ($n = 1; $n <= 5; $n++) {
+    for ($n = 1; $n <= 10; $n++) {
         $gal[$n] = $img(sprintf('galerie-%02d.webp', $n));
     }
-    // 1 Rolltreppe (Hero), 2 Porträt im Frack, 3 Treppenhaus, 4 Hortensien, 5 Wagner am Pool
+    // 1 Rolltreppe (Hero), 2 Frack, 3 Treppenhaus, 4 Hortensien liegend, 5 Wagner-Bank, 6 Pullover, 7 Papier und Fidelio, 8 Pool (Füße), 9 Pool (schwimmend), 10 Brille
     $hero = $gal[1];
     $portrait = $gal[2];
 
@@ -56,6 +56,7 @@ function seed_defaults(PDO $pdo): void
         'guest_en' => "Further guest engagements have taken Matthias Koziorowski to the Aalto Theater in Essen, the Oper Dortmund, the Nationaltheater Mannheim, the Staatsoperette Dresden, the Oper Bonn, the Staatstheater Mainz, the Teatro Regio in Parma and the theatres in Kiel, Heidelberg, Lübeck, Coburg, Bremen and Hagen.",
         'concerts_en' => "Numerous concert engagements have taken him to the Konzerthaus Dortmund, the Auditorio Nacional de Madrid, the Cologne and Essen Philharmonic Halls, the Berlin Cathedral, the Düsseldorf Tonhalle, the Hamburg Elbphilharmonie and the Leipzig Gewandhaus.",
         'repertoire_note_en' => "His wide-ranging stage repertoire includes roles such as Max (Der Freischütz), Hoffmann (The Tales of Hoffmann), Erik (The Flying Dutchman), Alfredo (La Traviata), Hans (The Bartered Bride), the Prince (Rusalka), Dimitri (Boris Godunov), Jim (Rise and Fall of the City of Mahagonny), Lensky (Eugene Onegin) and Števa (Jenůfa), as well as Eisenstein (Die Fledermaus), Candide and Danilo (The Merry Widow). His concert repertoire includes the tenor parts in Britten’s War Requiem, Dvořák’s Stabat Mater, Mendelssohn’s Lobgesang, Beethoven’s Ninth Symphony, Mahler’s Song of the Earth and Verdi’s Requiem.",
+        'band_photo' => $gal[9], 'band_photo_alt' => 'Matthias Koziorowski treibt im Anzug auf dem Rücken im grünen Wasser', 'band_photo_alt_en' => 'Matthias Koziorowski floating on his back in a suit in green water',
         'portrait_alt_en' => "Matthias Koziorowski in white tie and tails, seated in a red armchair in front of a dark curtain",
         'portrait' => $portrait, 'portrait_alt' => 'Matthias Koziorowski im Frack mit weißer Fliege, sitzend im roten Sessel vor einem dunklen Vorhang',
         'lead' => 'Matthias Koziorowski stammt aus Essen, wo er an der Folkwang Universität der Künste bei Prof. KS Wolfgang Millgramm studierte. Seine musikalische Ausbildung konnte er ferner durch Meisterkursbesuche bei Helen Donath, Janet Williams, Olaf Bär, Anja Harteros und Andreas Homoki komplettieren. Derzeit wird er von Prof. Thomas Heyer betreut.',
@@ -65,6 +66,10 @@ function seed_defaults(PDO $pdo): void
         'repertoire_note' => 'Zu seinem breit gefächerten Bühnenrepertoire gehören Partien wie Max (Der Freischütz), Hoffmann (Hoffmanns Erzählungen), Erik (Der fliegende Holländer), Alfredo (La Traviata), Hans (Die verkaufte Braut), Prinz (Rusalka), Dimitrij (Boris Godunow), Jim (Aufstieg und Fall der Stadt Mahagonny), Lensky (Eugen Onegin) und Števa (Jenufa), aber auch Eisenstein (Die Fledermaus), Candide und Danilo (Die lustige Witwe). Im Konzertbereich zählen u. a. die Tenorpartien in Brittens War-Requiem, Dvořáks Stabat Mater, Mendelssohns Lobgesang, Beethovens 9. Sinfonie, Mahlers Lied von der Erde und Verdis Requiem zu seinem Repertoire.',
     ]);
     $set('pages', [
+        'press_photo' => $gal[10], 'press_photo_alt' => 'Matthias Koziorowski mit Sonnenbrille im grünen Anzug vor Hortensien', 'press_photo_alt_en' => 'Matthias Koziorowski wearing sunglasses and a green suit in front of hydrangeas',
+        'rep_photo' => $gal[5], 'rep_photo_alt' => 'Matthias Koziorowski mit Wagner-Klavierauszügen und losen Notenblättern am Pool', 'rep_photo_alt_en' => 'Matthias Koziorowski with Wagner vocal scores and loose sheets of music by the pool',
+        'ev_photo' => $gal[8], 'ev_photo_alt' => 'Matthias Koziorowski sitzt mit den Füßen im Pool, umgeben von schwimmenden Notenblättern', 'ev_photo_alt_en' => 'Matthias Koziorowski sitting at the pool with his feet in the water, surrounded by floating sheets of music',
+        'contact_photo' => $gal[4], 'contact_photo_alt' => 'Matthias Koziorowski im grünen Anzug im Gras vor blühenden Hortensien', 'contact_photo_alt_en' => 'Matthias Koziorowski in a green suit lying on the grass in front of blooming hydrangeas',
     ]);
     $set('contact', []);
     $set('media', []);
@@ -184,6 +189,11 @@ function seed_defaults(PDO $pdo): void
         3 => 'Matthias Koziorowski im Frack in einem Treppenhaus mit grafischen Wänden',
         4 => 'Matthias Koziorowski im grünen Anzug im Gras vor blühenden Hortensien',
         5 => 'Matthias Koziorowski mit Wagner-Klavierauszügen und losen Notenblättern am Pool',
+        6 => 'Matthias Koziorowski im bunten Strickpullover und Jeans in einem roten Sessel vor rotem Hintergrund',
+        7 => 'Matthias Koziorowski im grünen Frack mit Beethoven-Notenheft im Gras, daneben ein weißer Stuhl auf rotem Papier',
+        8 => 'Matthias Koziorowski sitzt mit den Füßen im Pool, umgeben von schwimmenden Notenblättern',
+        9 => 'Matthias Koziorowski treibt im Anzug auf dem Rücken im grünen Wasser',
+        10 => 'Matthias Koziorowski mit Sonnenbrille im grünen Anzug vor Hortensien',
     ];
     $altEn = [
         1 => 'Matthias Koziorowski in a burgundy suit sitting on an escalator',
@@ -191,6 +201,11 @@ function seed_defaults(PDO $pdo): void
         3 => 'Matthias Koziorowski in tails in a stairwell with graphic walls',
         4 => 'Matthias Koziorowski in a green suit lying on the grass in front of blooming hydrangeas',
         5 => 'Matthias Koziorowski with Wagner vocal scores and loose sheets of music by the pool',
+        6 => 'Matthias Koziorowski in a colourful knitted sweater and jeans, sitting in a red armchair against a red backdrop',
+        7 => 'Matthias Koziorowski in a green tailcoat holding a Beethoven score on the lawn, next to a white chair on red paper',
+        8 => 'Matthias Koziorowski sitting at the pool with his feet in the water, surrounded by floating sheets of music',
+        9 => 'Matthias Koziorowski floating on his back in a suit in green water',
+        10 => 'Matthias Koziorowski wearing sunglasses and a green suit in front of hydrangeas',
     ];
     $rowsG = [];
     foreach ($gal as $n => $file) {

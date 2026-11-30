@@ -3,9 +3,27 @@
 $groups = repertoire_groups();
 $cats = repertoire_categories();
 ?>
+<?php $band = upload_url((string)$pages['rep_photo']) !== ''; ?>
+<?php if ($band): ?>
+<section class="band">
+  <?= pic((string)$pages['rep_photo'], (string)$pages['rep_photo_alt'], 'band-img', '100vw', true, '50% 40%') ?>
+  <div class="band-fade"></div>
+  <div class="wrap band-in">
+    <p class="eyebrow"><?= e($pages['rep_intro']) ?></p>
+    <h1 class="pg-title"><?= e($pages['rep_title']) ?></h1>
+    <div class="band-nums">
+<?php foreach ($cats as $key => $label): ?>
+      <div><b><?= count($groups[$key]) ?></b><span><?= e(tr($label)) ?></span></div>
+<?php endforeach; ?>
+    </div>
+  </div>
+</section>
+<section class="pg-hero pg-after-band"><div class="wrap" data-tabs>
+<?php else: ?>
 <section class="pg-hero"><div class="wrap" data-tabs>
   <p class="eyebrow"><?= e($pages['rep_intro']) ?></p>
   <h1 class="pg-title"><?= e($pages['rep_title']) ?></h1>
+<?php endif; ?>
   <div class="tabs" role="tablist" aria-label="<?= e(tr('Liste wählen')) ?>">
 <?php $i = 0; foreach ($cats as $key => $label): ?>
     <button class="tab" role="tab" type="button" id="tab-<?= e($key) ?>" aria-controls="p-<?= e($key) ?>" aria-selected="<?= $i === 0 ? 'true' : 'false' ?>"><?= e(tr($label)) ?> <em><?= count($groups[$key]) ?></em></button>

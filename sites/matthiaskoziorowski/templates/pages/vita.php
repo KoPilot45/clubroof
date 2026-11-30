@@ -18,10 +18,16 @@
     </div>
     <div class="vita-main">
       <div class="vita-lead"><?= e($vita['lead']) ?></div>
+<?php if (upload_url((string)$vita['band_photo'])): ?>
+      <div class="vita-blk"><h3><?= e(tr('Engagements')) ?></h3><?= paragraphs((string)$vita['engagements']) ?></div>
+      <figure class="vita-band rv"><?= pic((string)$vita['band_photo'], (string)$vita['band_photo_alt'], '', '(max-width: 860px) 100vw, 760px') ?></figure>
+      <div class="vita-blk"><h3><?= e(tr('Gastspiele')) ?></h3><?= paragraphs((string)$vita['guest']) ?></div>
+<?php else: ?>
       <div class="vita-cols">
         <div><h3><?= e(tr('Engagements')) ?></h3><?= paragraphs((string)$vita['engagements']) ?></div>
         <div><h3><?= e(tr('Gastspiele')) ?></h3><?= paragraphs((string)$vita['guest']) ?></div>
       </div>
+<?php endif; ?>
       <div class="vita-blk"><h3><?= e(tr('Konzert')) ?></h3><?= paragraphs((string)$vita['concerts']) ?></div>
 <?php if (trim((string)$vita['repertoire_note']) !== ''): ?>
       <div class="vita-blk"><h3><?= e(tr('Repertoire')) ?></h3><?= paragraphs((string)$vita['repertoire_note']) ?><a class="link" href="<?= e(lang_url($L, 'repertoire')) ?>"><?= e($vita['repertoire_link']) ?></a></div>

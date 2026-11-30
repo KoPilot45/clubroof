@@ -7,6 +7,10 @@ require_once __DIR__ . '/i18n.php';
 function en_dictionary(): array
 {
     return ui_en_defaults() + [
+        'Von 2021 bis 2024 war Matthias Koziorowski an der Oper Graz engagiert. Heute arbeitet er freischaffend und sang zuletzt unter anderem am Teatro La Fenice in Venedig, an der Deutschen Oper am Rhein und am Teatro Petruzzelli in Bari.' => 'From 2021 to 2024, Matthias Koziorowski was engaged at the Graz Opera. Today he works freelance and has most recently sung at venues including the Teatro La Fenice in Venice, the Deutsche Oper am Rhein and the Teatro Petruzzelli in Bari.',
+        'Prof. Thomas Heyer' => 'Prof. Thomas Heyer', 'Spotify' => 'Spotify',
+        "Oper\nOperette\nOratorium\nKonzert\nLied" => "Opera\nOperetta\nOratorio\nConcert\nLieder",
+        'Management Deutschland' => 'Management Germany', 'Local Management Italien' => 'Local management Italy', 'Opernagentur' => 'Opera agency',
         'Auf der Bühne und im Konzert' => 'On stage and in concert',
         'Eine Auswahl an Rezensionen.' => 'A selection of reviews.',
         'Hörproben und Fotos.' => 'Listening samples and photos.',
