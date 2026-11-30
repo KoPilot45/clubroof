@@ -119,7 +119,7 @@ function schema(): array
         'help' => 'Management und Agenturen auf der Kontaktseite. Beliebig viele, die Karten stehen nebeneinander und brechen bei mehr als drei um.',
         'fields' => [
             f('text', 'name', 'Name', ['required' => true, 'max' => 120, 'tr' => false]),
-            f('text', 'role', 'Aufgabe', ['max' => 80, 'hint' => 'z. B. „Management Deutschland“ oder „Local Management Italien“.']),
+            f('text', 'role', 'Zusatzzeile (unter dem Namen)', ['max' => 80, 'hint' => 'Erscheint klein unter Name und Ansprechpartner, z. B. „Local Management Italien“. Leer lassen, wenn nichts erscheinen soll.']),
             f('text', 'person', 'Ansprechperson / Zusatz', ['max' => 120, 'tr' => false]),
             f('textarea', 'address', 'Adresse', ['rows' => 3, 'max' => 300, 'tr' => false]),
             f('text', 'phone', 'Telefon', ['max' => 60, 'tr' => false]),
@@ -273,6 +273,8 @@ function schema(): array
         'fields' => [
             f('text', 'ev_title', 'Titel', ['max' => 60, 'default' => 'Auftritte']),
             f('text', 'ev_past', 'Link zu vergangenen Terminen', ['max' => 60, 'default' => 'Vergangene Auftritte ansehen', 'dict' => true]),
+            f('bool', 'tls_desktop', 'Zeitstrahl am Computer anzeigen', ['default' => true, 'hint' => 'Der Zeitstrahl mit den Monaten über der Terminliste. Die Liste „Alle Auftritte“ bleibt immer sichtbar.']),
+            f('bool', 'tls_mobile', 'Zeitstrahl auf dem Handy anzeigen', ['default' => true, 'hint' => 'Gilt für Bildschirme bis 860 Pixel Breite (Handy und kleines Tablet).']),
             f('image', 'ev_photo', 'Foto in der Karte „Nächster Termin“'),
             f('text', 'ev_photo_alt', 'Bildbeschreibung (Alt-Text)', ['max' => 160]),
         ],

@@ -32,6 +32,8 @@ function seed_defaults(PDO $pdo): void
     for ($n = 1; $n <= 10; $n++) {
         $gal[$n] = $img(sprintf('galerie-%02d.webp', $n));
     }
+    $gal[11] = $img('leiter.webp');
+    $gal[12] = $img('sofa.webp');
     // 1 Rolltreppe (Hero), 2 Frack, 3 Treppenhaus, 4 Hortensien liegend, 5 Wagner-Bank, 6 Pullover, 7 Papier und Fidelio, 8 Pool (Füße), 9 Pool (schwimmend), 10 Brille
     $hero = $gal[1];
     $portrait = $gal[2];
@@ -187,9 +189,9 @@ function seed_defaults(PDO $pdo): void
     $add('repertoire', $rows);
 
     $add('agencies', [
-        ['name' => 'Kulturkontor', 'role' => 'Management Deutschland', 'person' => 'Regine Dierse · Artist Management', 'address' => "Papenhuder Str. 34\n22087 Hamburg", 'phone' => '+49 (0)40 35719380', 'email' => 'regine.dierse@kulturkontor.de', 'url' => 'https://www.kulturkontor.de/'],
+        ['name' => 'Kulturkontor', 'role' => '', 'person' => 'Regine Dierse · Artist Management', 'address' => "Papenhuder Str. 34\n22087 Hamburg", 'phone' => '+49 (0)40 35719380', 'email' => 'regine.dierse@kulturkontor.de', 'url' => 'https://www.kulturkontor.de/'],
         ['name' => 'Aria’s', 'role' => 'Local Management Italien', 'person' => 'Rappresentanza artisti', 'address' => "Via Breitofen 19/A\n39022 Lagundo (BZ), Italien", 'phone' => '+39 0473 200 200', 'mobile' => '+39 335 18 29 226', 'email' => 'info@arias.it', 'url' => 'https://www.arias.it/'],
-        ['name' => 'Winfried Hofinger', 'role' => 'Opernagentur', 'person' => 'ehem. Inge Tennigkeit', 'address' => "Friedrich-Lau-Str. 20\n40474 Düsseldorf", 'phone' => '+49 (0)211 516006 0', 'email' => 'opera@hofinger-agentur.de', 'url' => 'https://www.hofinger-agentur.de/'],
+        ['name' => 'Winfried Hofinger', 'role' => '', 'person' => 'ehem. Inge Tennigkeit', 'address' => "Friedrich-Lau-Str. 20\n40474 Düsseldorf", 'phone' => '+49 (0)211 516006 0', 'email' => 'opera@hofinger-agentur.de', 'url' => 'https://www.hofinger-agentur.de/'],
     ]);
 
     $alt = [
@@ -203,6 +205,8 @@ function seed_defaults(PDO $pdo): void
         8 => 'Matthias Koziorowski sitzt mit den Füßen im Pool, umgeben von schwimmenden Notenblättern',
         9 => 'Matthias Koziorowski treibt im Anzug auf dem Rücken im grünen Wasser',
         10 => 'Matthias Koziorowski mit Sonnenbrille im grünen Anzug vor Hortensien',
+        11 => 'Matthias Koziorowski im schwarzen Anzug steigt im grünen Wasser eine Poolleiter hinauf',
+        12 => 'Matthias Koziorowski im lila gemusterten Hemd auf einem dunklen Sofa, den Kopf in die Hand gestützt',
     ];
     $altEn = [
         1 => 'Matthias Koziorowski in a burgundy suit sitting on an escalator',
@@ -215,6 +219,8 @@ function seed_defaults(PDO $pdo): void
         8 => 'Matthias Koziorowski sitting at the pool with his feet in the water, surrounded by floating sheets of music',
         9 => 'Matthias Koziorowski floating on his back in a suit in green water',
         10 => 'Matthias Koziorowski wearing sunglasses and a green suit in front of hydrangeas',
+        11 => 'Matthias Koziorowski in a black suit climbing a pool ladder out of the green water',
+        12 => 'Matthias Koziorowski in a purple patterned shirt on a dark sofa, resting his head on his hand',
     ];
     $rowsG = [];
     foreach ($gal as $n => $file) {

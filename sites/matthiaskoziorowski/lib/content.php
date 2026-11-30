@@ -638,9 +638,9 @@ function check_upload(array $file): void
     }
 }
 
-/** Fester Standard für hochgeladene Bilder: möglichst klein bei guter Optik (WebP, Qualität 72, längste Seite 1600 px). */
-const IMG_QUALITY = 72;
-const IMG_MAX_EDGE = 1600;
+/** Fester Standard für hochgeladene Bilder: möglichst klein bei guter Optik (WebP, Qualität 82, längste Seite 2000 px). */
+const IMG_QUALITY = 82;
+const IMG_MAX_EDGE = 2000;
 
 function image_settings(): array
 {

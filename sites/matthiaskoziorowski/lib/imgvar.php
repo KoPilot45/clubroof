@@ -4,13 +4,13 @@ declare(strict_types=1);
 /**
  * Automatische Bildgrößen für quadratische Ausschnitte (Kacheln im Showreel, Featured).
  *
- * Aus dem Original (höchstens 1600 px) entstehen beim ersten Aufruf quadratische WebP-Varianten in
+ * Aus dem Original (höchstens 2000 px) entstehen beim ersten Aufruf quadratische WebP-Varianten in
  * uploads/v/, ausgeschnitten um den Fokuspunkt des Bildes (wie der CSS-Ausschnitt). Die Seite bietet sie als
  * srcset an; jedes Gerät lädt nur die passende Größe. Dateiname: <name>.<breite>.<fx>x<fy>.<änderungszeit>.webp
  * Fehlt GD/WebP oder schlägt die Umrechnung fehl, nutzt die Seite das Original.
  */
 const IMGVAR_WIDTHS = [360, 540, 720, 1080];
-const IMGVAR_QUALITY = 72;
+const IMGVAR_QUALITY = 82;
 
 function imgvar_dir(): string
 {

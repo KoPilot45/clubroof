@@ -178,6 +178,39 @@ function run_migrations(PDO $pdo): void
         }
     }
 
+    // Kontakt: kleine Überschriften „Management Deutschland“ und „Opernagentur“ entfallen (nur wenn noch unverändert)
+    if (!in_array('kontakt_roles_v1', $applied, true)) {
+        $applied[] = 'kontakt_roles_v1';
+        try {
+            foreach ($pdo->query("SELECT id, data, draft FROM ar_items WHERE coll = 'agencies'")->fetchAll() as $r) {
+                $upd = [];
+                foreach (['data', 'draft'] as $col) {
+                    $d = $r[$col] !== null ? json_decode((string)$r[$col], true) : null;
+                    if (is_array($d) && in_array($d['role'] ?? '', ['Management Deutschland', 'Opernagentur'], true)) {
+                        $d['role'] = '';
+                        unset($d['role_en'], $d['role_en_src']);
+                        $upd[$col] = json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                    }
+                }
+                foreach ($upd as $col => $json) {
+                    $pdo->prepare("UPDATE ar_items SET $col = ? WHERE id = ?")->execute([$json, $r['id']]);
+                }
+            }
+        } catch (Throwable $e) {
+            error_log('kontakt_roles_v1: ' . $e->getMessage());
+        }
+    }
+
+    // Schärfere Fotos: Standardqualität 82 / 2000 px; Startfotos aus den Originalen neu, zwei neue Fotos in der Galerie, Bildgrößen neu erzeugen
+    if (!in_array('img_sharp_v1', $applied, true)) {
+        $applied[] = 'img_sharp_v1';
+        try {
+            migrate_sharper_photos();
+        } catch (Throwable $e) {
+            error_log('img_sharp_v1: ' . $e->getMessage());
+        }
+    }
+
     if (count($applied) !== $before) {
         $json = json_encode($applied);
         $exists = $pdo->query("SELECT 1 FROM ar_settings WHERE grp = '_migrations'")->fetchColumn();
@@ -456,6 +489,56 @@ function migrate_seed_images_small(): void
             purge_variants($name);
         } else {
             @unlink($tmp);
+        }
+    }
+}
+
+
+/** Startfotos (mk-galerie-NN) in besserer Qualität einsetzen (nur wenn der Upload noch der kleine Startstand ist), zwei neue Fotos in der Galerie ergänzen, Bildgrößen löschen. */
+function migrate_sharper_photos(): void
+{
+    require_once __DIR__ . '/imgvar.php';
+    $up = AR_ROOT . '/uploads';
+    if (!is_dir($up)) {
+        @mkdir($up, 0755, true);
+    }
+    for ($n = 1; $n <= 12; $n++) {
+        $name = $n <= 10 ? sprintf('mk-galerie-%02d.webp', $n) : ($n === 11 ? 'mk-leiter.webp' : 'mk-sofa.webp');
+        $src = AR_ROOT . '/seed-assets/' . ($n <= 10 ? sprintf('galerie-%02d.webp', $n) : substr($name, 3));
+        $dst = $up . '/' . $name;
+        if (!is_file($src)) {
+            continue;
+        }
+        $cur = is_file($dst) ? @getimagesize($dst) : false;
+        if ($n <= 10 && (!$cur || max($cur[0], $cur[1]) > 1600)) {
+            continue; // fehlt oder wurde bereits ersetzt
+        }
+        if ($n > 10 && $cur) {
+            continue;
+        }
+        if (@copy($src, $dst)) {
+            @chmod($dst, 0644);
+            purge_variants($name);
+        }
+    }
+    // Zwei neue Fotos in der Galerie (nur, wenn noch nicht vorhanden)
+    $def = schema()['collections']['gallery'];
+    $have = array_column(items('gallery', false, true), 'image');
+    $new = [
+        11 => ['Matthias Koziorowski im schwarzen Anzug steigt im grünen Wasser eine Poolleiter hinauf', 'Matthias Koziorowski in a black suit climbing a pool ladder out of the green water'],
+        12 => ['Matthias Koziorowski im lila gemusterten Hemd auf einem dunklen Sofa, den Kopf in die Hand gestützt', 'Matthias Koziorowski in a purple patterned shirt on a dark sofa, resting his head on his hand'],
+    ];
+    foreach ($new as $n => [$alt, $altEn]) {
+        $name = $n === 11 ? 'mk-leiter.webp' : 'mk-sofa.webp';
+        if (in_array($name, $have, true) || !is_file($up . '/' . $name)) {
+            continue;
+        }
+        save_item('gallery', null, array_merge(field_defaults($def['fields']), ['image' => $name, 'alt' => $alt, 'alt_en' => $altEn, 'published' => true]), 'migration', true);
+    }
+    // Bildgrößen (srcset) mit der besseren Qualität neu erzeugen lassen; kleine Video-Vorschauen bleiben
+    foreach (glob(imgvar_dir() . '/*.webp') ?: [] as $f) {
+        if (!str_contains(basename($f), '.s240.')) {
+            @unlink($f);
         }
     }
 }

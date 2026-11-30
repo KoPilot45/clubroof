@@ -11,11 +11,6 @@ $cats = repertoire_categories();
   <div class="wrap band-in">
     <p class="eyebrow"><?= e($pages['rep_intro']) ?></p>
     <h1 class="pg-title"><?= e($pages['rep_title']) ?></h1>
-    <div class="band-nums">
-<?php foreach ($cats as $key => $label): ?>
-      <div><b><?= count($groups[$key]) ?></b><span><?= e(tr($label)) ?></span></div>
-<?php endforeach; ?>
-    </div>
   </div>
 </section>
 <section class="pg-hero pg-after-band"><div class="wrap" data-tabs>

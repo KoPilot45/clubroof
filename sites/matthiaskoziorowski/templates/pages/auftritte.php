@@ -70,7 +70,7 @@ if ($up):
         $mNames[] = month_names()[(int)date('n', $mt) - 1] . ' ' . date('Y', $mt);
     }
 ?>
-  <section class="tls" id="kalender" data-tls data-n="<?= $nMonths ?>" data-names="<?= e(json_encode($mNames, JSON_UNESCAPED_UNICODE)) ?>" style="--n:<?= $nMonths ?>" aria-label="<?= e(tr('Kalender')) ?>">
+  <section class="tls<?= empty($pages['tls_desktop']) ? ' tls-nd' : '' ?><?= empty($pages['tls_mobile']) ? ' tls-nm' : '' ?>" id="kalender" data-tls data-n="<?= $nMonths ?>" data-names="<?= e(json_encode($mNames, JSON_UNESCAPED_UNICODE)) ?>" style="--n:<?= $nMonths ?>" aria-label="<?= e(tr('Kalender')) ?>">
     <div class="tls-head">
       <span class="tls-range" data-range aria-live="polite"><?= e($mNames[0] . ' – ' . $mNames[min(5, $nMonths - 1)]) ?></span>
       <span class="tls-btns"><button type="button" class="tls-b" data-prev aria-label="<?= e(tr('Zurück')) ?>" disabled>‹</button><button type="button" class="tls-b" data-next aria-label="<?= e(tr('Weiter')) ?>"<?= $nMonths <= 6 ? ' disabled' : '' ?>>›</button></span>
