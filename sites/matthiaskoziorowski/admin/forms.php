@@ -323,6 +323,29 @@ function history_box(array $user, string $kind, string $ref): void
 }
 
 // ---------- Listen ----------
+/** Stand des Abrufs aus Google Kalender bzw. YouTube mit Knopf „Jetzt aktualisieren“. */
+function sync_card(array $user, string $service): void
+{
+    require_once __DIR__ . '/../lib/http.php';
+    $names = ['calendar' => ['Google Kalender', 'Termine', 'sync_calendar'], 'youtube' => ['YouTube-Kanal', 'Videos', 'sync_youtube']];
+    [$title, $what, $action] = $names[$service];
+    $st = sync_state($service);
+    $keyOk = google_key($service) !== '';
+    $ok = !empty($st['ok']) && $keyOk;
+    $cfgSet = $service === 'calendar' ? trim((string)(setting('integrations', true)['calendar_id'] ?? '')) !== '' : trim((string)(setting('integrations', true)['channel_id'] ?? '')) !== '';
+    if (!$keyOk) {
+        $line = 'Der API-Schlüssel fehlt: in <code>config.php</code> eintragen (' . ($service === 'calendar' ? 'google_calendar_key' : 'google_youtube_key') . ').';
+    } elseif (!$cfgSet) {
+        $line = ($service === 'calendar' ? 'Die Kalender-ID fehlt.' : 'Die Kanal-ID fehlt.') . ' Eintragen unter <a href="' . a('p=group&g=integrations') . '">Kalender &amp; YouTube</a>.';
+    } elseif (!empty($st['at'])) {
+        $line = ($ok ? e((string)($st['count'] ?? 0)) . ' ' . $what . ' · letzter Abruf ' . e(date('d.m.Y H:i', (int)$st['at'])) . ' Uhr' : 'Letzter Abruf fehlgeschlagen: ' . e((string)($st['error'] ?? 'unbekannter Fehler')));
+    } else {
+        $line = 'Noch nicht abgerufen.';
+    }
+    echo '<section class="card wide" style="display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><strong><span class="pill ' . ($ok ? 'ok' : 'warn') . '">' . ($ok ? 'verbunden' : 'prüfen') . '</span> ' . e($title) . '</strong><p class="hint" style="margin:6px 0 0">' . $line . '</p></div>';
+    echo '<form method="post" action="' . a() . '" class="inline">' . csrf_field($user) . '<input type="hidden" name="action" value="' . $action . '"><button class="btn small">Jetzt aktualisieren</button></form></section>';
+}
+
 function view_list(array $user, string $coll): void
 {
     $def = schema()['collections'][$coll];
@@ -340,6 +363,11 @@ function view_list(array $user, string $coll): void
     }
     if ($desc !== '') {
         echo '<p class="lead">' . e($desc) . '</p>';
+    }
+    if ($coll === 'events') {
+        sync_card($user, 'calendar');
+    } elseif ($coll === 'videos') {
+        sync_card($user, 'youtube');
     }
     $imgKey = '';
     $hasPub = false;

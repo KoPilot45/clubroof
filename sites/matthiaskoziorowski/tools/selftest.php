@@ -60,7 +60,12 @@ ok(!str_contains($html['/kontakt/'], 'regine.dierse@kulturkontor.de'), 'Kontakt:
 ok(str_contains($html['/vita/'], 'klaudiataday.com') && str_contains($html['/vita/'], 'Seither arbeitet der junge Tenor'), 'Vita: neuer Text und Fotonachweis');
 ok(substr_count($html['/'], 'class="q on"') + substr_count($html['/'], 'class="q"') === 3, 'Startseite: drei Favoriten im Zitat-Slider');
 ok(str_contains($html['/'], 'hero-quote') && !str_contains($html['/'], 'Kommende Auftritte</h2><a class="link" href="/auftritte/">Alle Auftritte</a></div>' . "\n" . '    <p class="empty"'), 'Startseite: Hero-Zitat und Termine');
-ok(str_contains($html['/auftritte/'], 'Saint Nicolas Cantata') || str_contains($html['/auftritte/'], 'empty'), 'Auftritte: Termine oder Hinweis');
+ok(str_contains($html['/auftritte/'], 'class="cal"') && str_contains($html['/auftritte/'], 'class="ev-m"'), 'Auftritte: Monatskalender mit Terminen des Monats');
+$r = get($base . '/auftritte/?m=2027-01');
+ok($r['code'] === 200 && str_contains($r['body'], 'Januar 2027'), 'Auftritte: Monat per Adresse wählbar');
+$r = get($base . '/auftritte/?vergangene=1');
+ok($r['code'] === 200 && str_contains($r['body'], 'class="ev-l"'), 'Auftritte: Liste vergangener Termine');
+ok(!preg_match('~AIza[0-9A-Za-z_-]{20,}~', implode('', $html)), 'Kein API-Schlüssel im ausgelieferten HTML');
 ok(str_contains($html['/home-en/'], 'hreflang="de"') && str_contains($html['/home-en/'], 'lang="en"'), 'Englisch: hreflang und Sprache');
 ok(str_contains($html['/'], 'application/ld+json') && str_contains($html['/'], '"@type":"Person"'), 'Startseite: strukturierte Daten (Person)');
 ok(str_contains($html['/'], 'google-site-verification'), 'Startseite: Google-Bestätigung');

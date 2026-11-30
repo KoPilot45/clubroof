@@ -15,4 +15,10 @@ if (!$cli && !hash_equals(cron_key(), (string)($_GET['key'] ?? ''))) {
     exit('Nicht erlaubt');
 }
 header('Content-Type: text/plain; charset=utf-8');
+// Termine (und später Videos) aktualisieren
+require __DIR__ . '/lib/calendar.php';
+if (trim((string)(setting('integrations')['calendar_id'] ?? '')) !== '' && google_key('calendar') !== '') {
+    $cal = calendar_sync(true);
+    echo 'Kalender: ' . ($cal['ok'] ? $cal['count'] . " Termine\n" : $cal['error'] . "\n");
+}
 echo backup_create('auto') ? "OK\n" : "FEHLER\n";

@@ -70,13 +70,13 @@ $L = current_lang();
         <div class="next-top"><span><?= e($hero['next_label']) ?></span><span><?= $L === 'en' ? ($days <= 0 ? 'today' : 'in ' . $days . ($days === 1 ? ' day' : ' days')) : ($days <= 0 ? 'heute' : 'in ' . $days . ($days === 1 ? ' Tag' : ' Tagen')) ?></span></div>
         <div class="next-d"><b><?= e(date('j', (int)$nextEvent['_start'])) ?></b><span><?= e(month_names()[(int)date('n', (int)$nextEvent['_start']) - 1] . ' ' . date('Y', (int)$nextEvent['_start'])) ?></span></div>
         <div class="next-t"><?= e(event_title($nextEvent)) ?></div>
-        <div class="next-w"><?= e((string)$nextEvent['location']) ?><small><?= e(time_label((int)$nextEvent['_start'])) ?><?= $nextEvent['_end'] ? ' – ' . e(time_label((int)$nextEvent['_end'])) : '' ?><?= $L === 'de' ? ' Uhr' : '' ?></small></div>
+        <div class="next-w"><?= e((string)$nextEvent['location']) ?><small><?= e(event_time_range($nextEvent)) ?></small></div>
       </div>
       <div class="ev-s">
 <?php foreach (array_slice($upcoming, 1, 3) as $ev): ?>
         <a href="<?= e(lang_url($L, 'auftritte')) ?>">
           <div class="d"><?= e(date('j', (int)$ev['_start'])) ?><small><?= e(month_short()[(int)date('n', (int)$ev['_start']) - 1]) ?></small></div>
-          <div><div class="t"><?= e(event_title($ev)) ?></div><div class="w"><?= e(explode(',', (string)$ev['location'])[0]) ?> · <?= e(time_label((int)$ev['_start'])) ?></div></div>
+          <div><div class="t"><?= e(event_title($ev)) ?></div><div class="w"><?= e(implode(' · ', array_filter([event_place($ev), event_all_day($ev) ? '' : time_label((int)$ev['_start'])]))) ?></div></div>
         </a>
 <?php endforeach; ?>
       </div>

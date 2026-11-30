@@ -159,7 +159,7 @@ p{margin:0 0 1em}
 .ev-r .dd span{font-family:var(--sans);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-d)}
 .ev-r .tt{flex:1;min-width:0;font-family:var(--serif);font-size:24px;line-height:1.2}
 .ev-r .wh{width:330px;flex:none;font-size:14px;line-height:1.5;color:#2b2823}
-.ev-r .tm{width:110px;flex:none;text-align:right;font-size:14px;color:var(--mute)}
+.ev-r .tm{width:150px;flex:none;text-align:right;font-size:14px;color:var(--mute);white-space:nowrap}
 .empty{color:var(--mute);margin-top:26px}
 
 /* Kontakt */
@@ -225,6 +225,29 @@ p{margin:0 0 1em}
 .legal ul{padding-left:1.2em}
 .legal a{color:var(--gold-d);border-bottom:1px solid var(--gold-d)}
 .am .am-fb{color:inherit}
+
+
+/* Monatskalender (Auftritte) */
+.ev-wrap{display:flex;gap:56px;margin-top:30px;align-items:flex-start}
+.cal{width:470px;flex:none}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--text);font-family:var(--serif);font-size:28px}
+.cal-nav a,.cal-nav span{font-family:var(--sans);font-size:20px;padding:0 10px}
+.cal-nav span{color:#bdb7ab}
+.cal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}
+.cal-wd{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-d);text-align:center;margin-top:10px}
+.cal-d{height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px;color:#2b2823;border:1px solid #ddd8cd}
+.cal-d.blank{border:0}
+.cal-d.on{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+.cal-d.on i{width:6px;height:6px;border-radius:3px;background:var(--gold);margin-top:4px}
+.cal-d.today{outline:2px solid var(--gold-d);outline-offset:-3px}
+.ev-month{flex:1;min-width:0}
+.ev-m{padding:18px 0;border-bottom:1px solid var(--line);scroll-margin-top:calc(var(--hd) + 20px)}
+.ev-m-d{font-size:13px;color:var(--mute)}
+.ev-m-t{font-family:var(--serif);font-size:24px;line-height:1.2;margin-top:4px}
+.ev-m-w{font-size:14px;color:#2b2823;margin-top:4px}
+.ev-month .vh{padding-bottom:12px;border-bottom:1px solid var(--text);margin:0}
+@media (max-width:1100px){.cal{width:380px}.ev-wrap{gap:32px}}
+@media (max-width:860px){.ev-wrap{flex-direction:column;gap:28px}.cal{width:100%}.cal-d{height:44px}}
 
 @media (max-width:1100px){
   :root{--pad:40px}

@@ -16,7 +16,7 @@ function ui_en(): array
         'Engagements' => 'Engagements', 'Gastspiele' => 'Guest appearances', 'Konzert' => 'Concert',
         'Komponist' => 'Composer', 'Werk' => 'Work', 'Partie' => 'Role', 'Liste wählen' => 'Choose list',
         'Einträge' => 'entries', 'Heute' => 'Today', 'Nächster Termin' => 'Next performance', 'in einem Tag' => 'tomorrow',
-        'Keine kommenden Termine.' => 'No upcoming performances.', 'Name' => 'Name', 'E-Mail' => 'Email', 'Betreff' => 'Subject',
+        'Keine kommenden Termine.' => 'No upcoming performances.', 'Keine Termine in diesem Monat.' => 'No performances this month.', 'Keine vergangenen Termine.' => 'No past performances.', 'Name' => 'Name', 'E-Mail' => 'Email', 'Betreff' => 'Subject',
         'Nachricht' => 'Message', 'Absenden' => 'Send', 'Pflichtfelder' => 'Required fields',
         'Ich habe die Datenschutzerklärung gelesen und bin mit der Verarbeitung meiner Angaben zur Beantwortung einverstanden.' => 'I have read the privacy policy and agree that my details are processed to answer my message.',
         'Datenschutzerklärung' => 'Privacy policy', 'Impressum' => 'Imprint', 'Datenschutz' => 'Privacy', 'Externe Medien' => 'External media',

@@ -25,7 +25,7 @@ function page_build_id(): string
     foreach (['templates/layout.php', 'templates/legal.php', 'templates/favicon.php', 'templates/pages/home.php', 'templates/pages/vita.php', 'templates/pages/presse.php', 'templates/pages/repertoire.php', 'templates/pages/auftritte.php', 'templates/pages/media.php', 'templates/pages/kontakt.php', 'lib/render.php', 'lib/schema.php', 'lib/page.php', 'assets/site.css', 'assets/site.js'] as $f) {
         $s .= (string)@filemtime(AR_ROOT . '/' . $f) . '|';
     }
-    $s .= (string)@filemtime(config_file()) . '|';
+    $s .= (string)@filemtime(config_file()) . '|' . date('Ymd') . '|';
     return substr(md5($s), 0, 10);
 }
 
@@ -315,7 +315,7 @@ function build_jsonld(array $seo, array $site, array $socialUrls, array $events)
     ];
     foreach (array_slice($events, 0, 10) as $ev) {
         $graph[] = [
-            '@type' => 'Event', 'name' => $ev['title'], 'startDate' => date('c', (int)$ev['_start']), 'endDate' => $ev['_end'] ? date('c', (int)$ev['_end']) : '',
+            '@type' => 'Event', 'name' => $ev['title'], 'startDate' => event_all_day($ev) ? date('Y-m-d', (int)$ev['_start']) : date('c', (int)$ev['_start']), 'endDate' => $ev['_end'] ? (event_all_day($ev) ? date('Y-m-d', (int)$ev['_end']) : date('c', (int)$ev['_end'])) : '',
             'eventStatus' => 'https://schema.org/EventScheduled', 'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
             'location' => $ev['location'] ? ['@type' => 'Place', 'name' => $ev['location'], 'address' => $ev['location']] : '',
             'performer' => ['@id' => $pid],

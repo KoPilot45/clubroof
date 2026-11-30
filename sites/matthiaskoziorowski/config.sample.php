@@ -37,8 +37,13 @@ return [
     ],
 
     // Schnittstellen. Schlüssel NIE ins Repository: nur hier auf dem Server eintragen.
-    //  'google_api_key' => Google Cloud: API-Schlüssel mit Calendar API und YouTube Data API (auf diese beiden APIs beschränken)
-    'google_api_key' => '',
+    //  'google_calendar_key' => Google Cloud: API-Schlüssel mit „Google Calendar API“ (Kalender muss öffentlich lesbar sein)
+    //  'google_youtube_key'  => API-Schlüssel mit „YouTube Data API v3“
+    //  'google_api_key'      => ein gemeinsamer Schlüssel für beide, falls er beide APIs freigibt (Rückfall)
+    //  Schlüssel auf diese APIs beschränken, aber nicht auf Webseiten (Referrer): Die Abrufe kommen vom Server.
+    'google_calendar_key' => '',
+    'google_youtube_key'  => '',
+    'google_api_key'      => '',
 
     // Öffentliche Adresse (für Mails/Metadaten). Leer = automatisch.
     'site_url' => 'https://www.matthiaskoziorowski.de',

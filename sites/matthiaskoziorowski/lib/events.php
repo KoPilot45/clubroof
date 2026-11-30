@@ -40,3 +40,56 @@ function event_title(array $e): string
 {
     return trim((string)$e['title']);
 }
+
+/** Ganztägiger Termin? (Der Kalender liefert dann nur ein Datum ohne Uhrzeit.) */
+function event_all_day(array $e): bool
+{
+    return strlen((string)$e['start']) === 10;
+}
+
+/** „17:00 – 18:30 Uhr“ bzw. „5:00 pm – 6:30 pm“; bei ganztägigen Terminen leer. */
+function event_time_range(array $e): string
+{
+    if (event_all_day($e)) {
+        return '';
+    }
+    $t = time_label((int)$e['_start']) . ($e['_end'] ? ' – ' . time_label((int)$e['_end']) : '');
+    return current_lang() === 'de' ? $t . ' Uhr' : $t;
+}
+
+/** Ort ohne Straße: erster Teil der Adresse („Erlöserkirche Bad Homburg“). */
+function event_place(array $e): string
+{
+    return trim(explode(',', (string)$e['location'])[0]);
+}
+
+/** Termine eines Monats, die den Monat berühren (auch mehrtägige). */
+function events_in_month(int $y, int $m): array
+{
+    $a = mktime(0, 0, 0, $m, 1, $y);
+    $b = mktime(0, 0, 0, $m + 1, 1, $y);
+    return array_values(array_filter(events_all(), function ($e) use ($a, $b) {
+        $end = $e['_end'] ?: $e['_start'];
+        return $e['_start'] < $b && $end >= $a;
+    }));
+}
+
+/** Tage (1–31) eines Monats mit Terminen. @return array<int, int> Tag => Anzahl */
+function event_days(array $events, int $y, int $m): array
+{
+    $out = [];
+    $last = (int)date('t', mktime(0, 0, 0, $m, 1, $y));
+    foreach ($events as $e) {
+        $end = $e['_end'] ?: $e['_start'];
+        for ($d = 1; $d <= $last; $d++) {
+            $t0 = mktime(0, 0, 0, $m, $d, $y);
+            $t1 = mktime(0, 0, 0, $m, $d + 1, $y);
+            if ($e['_start'] < $t1 && $end >= $t0 && ($e['_start'] >= $t0 || $end >= $t0)) {
+                if (event_all_day($e) || $e['_start'] >= $t0 || $end > $t0) {
+                    $out[$d] = ($out[$d] ?? 0) + 1;
+                }
+            }
+        }
+    }
+    return $out;
+}
