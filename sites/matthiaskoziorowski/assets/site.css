@@ -358,10 +358,10 @@ p{margin:0 0 1em}
 @media (max-width:860px){.hero-photo img{object-position:50% 18%;filter:brightness(.55)}}
 
 /* ----- Eingangs- und Ladeanimationen (nur mit Bewegung erlaubt, siehe unten) ----- */
-@keyframes mk-up{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
-@keyframes mk-fade{from{opacity:0}to{opacity:1}}
-@keyframes mk-down{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
-@keyframes mk-zoom{from{opacity:0;transform:scale(1.09)}to{opacity:1;transform:scale(1)}}
+@keyframes mk-up{from{opacity:.01;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes mk-fade{from{opacity:.01}to{opacity:1}}
+@keyframes mk-down{from{opacity:.01;transform:translateY(-14px)}to{opacity:1;transform:none}}
+@keyframes mk-zoom{from{opacity:.01;transform:scale(1.09)}to{opacity:1;transform:scale(1)}}
 @keyframes mk-line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes mk-spin{to{transform:rotate(360deg)}}
 @view-transition{navigation:auto}
