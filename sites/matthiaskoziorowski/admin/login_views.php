@@ -47,7 +47,7 @@ function view_login(string $step, string $email, string $error, string $info = '
 <label for="code">Code aus der E-Mail</label>
 <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="40" required autofocus class="code" placeholder="0000 0000" data-code>
 <small class="hint">Leerzeichen beim Einfügen sind kein Problem.</small>
-<label for="pw">Passwort <small>(nur falls eingerichtet)</small></label>
+<label for="pw">Passwort</label>
 <input id="pw" name="pw" type="password" autocomplete="current-password" placeholder="Dein Passwort">
 <button class="btn">Anmelden</button>
 </form>
