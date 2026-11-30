@@ -38,7 +38,7 @@ return [
             'steps' => ['Die Texte der Abfrage stehen unter **Einwilligung**.', 'Die Zustimmung wird nur im Browser der Besucher gespeichert. Widerrufen geht über „Externe Medien“ im Footer.'], 'open' => ['Einwilligung öffnen', 'p=group&g=consent']],
     ]],
     ['id' => 'seite', 'title' => 'Seite, Englisch und Recht', 'icon' => 'search', 'intro' => 'Übersetzungen, Suchmaschinen und Pflichttexte.', 'articles' => [
-        ['id' => 'englisch', 'title' => 'Englische Fassung', 'lead' => 'Alle Texte stehen in der Übersetzungstabelle nebeneinander. Export und Import für eine KI-Übersetzung gehören dazu.',
+        ['id' => 'englisch', 'title' => 'Englische Fassung', 'lead' => 'Jedes Textfeld hat oben rechts zwei Flaggen: Mit der britischen Flagge wechselst du zur englischen Fassung, das deutsche Original steht lesbar darüber. Pulsiert die Flagge gelb, wurde der deutsche Text nach der Übersetzung geändert. Alle Texte stehen außerdem in der Übersetzungstabelle nebeneinander, mit Export und Import für eine KI-Übersetzung.',
             'steps' => ['Offene Texte filtern und englisch eintragen. Gespeichert wird beim Verlassen des Feldes.', 'Namen, Werktitel und Partien werden nicht übersetzt.'], 'open' => ['Übersetzungstabelle öffnen', 'p=translate']],
         ['id' => 'seo', 'title' => 'SEO & Suche', 'lead' => 'Titel, Beschreibung, Vorschaubild, robots.txt, Sitemap und llms.txt.',
             'tips' => ['Die Google-Bestätigung der alten Seite ist bereits eingetragen.'], 'open' => ['SEO öffnen', 'p=group&g=seo']],

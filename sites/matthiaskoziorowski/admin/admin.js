@@ -1212,6 +1212,67 @@
     });
   }
 
+  // ---- Flaggen-Umschalter an Textfeldern: Deutsch / English direkt am Feld ----
+  $$('.field[data-tr]').forEach(function (box) {
+    var id = box.getAttribute('data-tr');
+    var de = document.getElementById(id), en = document.getElementById(id + '_en');
+    var fDe = $('.fl[data-l="de"]', box), fEn = $('.fl[data-l="en"]', box);
+    var orig = $('.de-orig-t', box), okBtn = $('[data-en-ok]', box);
+    if (!de || !en || !fDe || !fEn) return;
+    var deStart = de.value;
+    var words = function (s) { return s.split(/(\s+)/); };
+    // Wortvergleich: geänderte Wörter des aktuellen deutschen Textes gelb markieren (Änderungen seit dem Öffnen der Seite)
+    function diffHtml(a, b) {
+      var A = words(a), B = words(b);
+      if (A.length > 700 || B.length > 700 || a === b) return esc(b);
+      var n = A.length, m = B.length, t = [], i, j;
+      for (i = 0; i <= n; i++) { t.push(new Array(m + 1).fill(0)); }
+      for (i = n - 1; i >= 0; i--) for (j = m - 1; j >= 0; j--) t[i][j] = A[i] === B[j] ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1]);
+      var out = '', run = '';
+      i = 0; j = 0;
+      var flush = function () { if (run.trim() !== '') out += '<mark>' + esc(run) + '</mark>'; else out += esc(run); run = ''; };
+      while (j < m) {
+        if (i < n && A[i] === B[j]) { flush(); out += esc(B[j]); i++; j++; }
+        else if (i < n && t[i + 1][j] >= t[i][j + 1]) { i++; }
+        else { run += B[j]; j++; }
+      }
+      flush();
+      return out;
+    }
+    function setState(s) { fEn.setAttribute('data-state', s); }
+    function show(l) {
+      var isEn = l === 'en';
+      box.classList.toggle('en-open', isEn);
+      var pe = $('.pane-en', box); if (pe) pe.hidden = !isEn;
+      fDe.classList.toggle('on', !isEn); fEn.classList.toggle('on', isEn);
+      fDe.setAttribute('aria-pressed', isEn ? 'false' : 'true'); fEn.setAttribute('aria-pressed', isEn ? 'true' : 'false');
+      if (isEn) {
+        orig.innerHTML = diffHtml(deStart, de.value);
+        if (en.id) { try { refresh(en.id); } catch (e) { /* ignorieren */ } }
+        en.focus();
+      }
+    }
+    fDe.addEventListener('click', function () { show('de'); });
+    fEn.addEventListener('click', function () { show('en'); });
+    // Deutscher Text geändert: bestehende Übersetzung gilt als zu prüfen (englische Flagge pulsiert)
+    de.addEventListener('input', function () {
+      if (en.value.trim() !== '' && !en.getAttribute('name') && de.value !== deStart) setState('stale');
+    });
+    // Englischer Text bearbeitet: wird mitgespeichert und gilt dann als geprüft
+    en.addEventListener('input', function () {
+      en.setAttribute('name', en.getAttribute('data-name'));
+      setState(en.value.trim() === '' ? 'none' : 'ok');
+      dirty = true;
+    });
+    if (okBtn) okBtn.addEventListener('click', function () {
+      if (en.value.trim() === '') { en.focus(); return; }
+      en.setAttribute('name', en.getAttribute('data-name'));
+      setState('ok');
+      dirty = true;
+      okBtn.textContent = '✓ Wird mit „Speichern“ übernommen';
+    });
+  });
+
   // ---- Mediathek: Fokus-Punkt je Bild ----
   var fdlg = $('#fdlg');
   if (fdlg && fdlg.showModal) {

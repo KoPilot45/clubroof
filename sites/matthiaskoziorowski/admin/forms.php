@@ -40,6 +40,45 @@ function preview_anchor(string $key): string
     ][$key] ?? '';
 }
 
+function flag_svg(string $which): string
+{
+    if ($which === 'de') {
+        return '<svg class="flag" width="20" height="14" viewBox="0 0 22 16" aria-hidden="true"><rect width="22" height="5.4" fill="#111"/><rect y="5.3" width="22" height="5.4" fill="#d00"/><rect y="10.6" width="22" height="5.4" fill="#ffce00"/></svg>';
+    }
+    return '<svg class="flag" width="20" height="14" viewBox="0 0 22 16" aria-hidden="true"><rect width="22" height="16" fill="#012169"/><path d="M0 0L22 16M22 0L0 16" stroke="#fff" stroke-width="3.2"/><path d="M0 0L22 16M22 0L0 16" stroke="#c8102e" stroke-width="1.2"/><path d="M11 0V16M0 8H22" stroke="#fff" stroke-width="5.2"/><path d="M11 0V16M0 8H22" stroke="#c8102e" stroke-width="3"/></svg>';
+}
+
+/** Flaggen-Umschalter über einem Textfeld: Deutsch ist voreingestellt, die englische Flagge zeigt den Stand der Übersetzung. */
+function flag_switch(string $de, string $en, string $src): string
+{
+    $state = 'none';
+    if (trim($en) !== '') {
+        $state = ($src !== '' && trim($de) !== '' && $src !== tr_src($de)) ? 'stale' : 'ok';
+    }
+    $title = ['none' => 'Noch nicht übersetzt (die Seite zeigt den deutschen Text)', 'ok' => 'Übersetzt', 'stale' => 'Deutscher Text wurde nach der Übersetzung geändert: Übersetzung prüfen'][$state];
+    return '<span class="flagsw" role="group" aria-label="Sprache dieses Feldes">'
+        . '<button type="button" class="fl on" data-l="de" aria-pressed="true">' . flag_svg('de') . '<b>DE</b></button>'
+        . '<button type="button" class="fl" data-l="en" data-state="' . $state . '" aria-pressed="false" title="' . e($title) . '">' . flag_svg('gb') . '<b>EN</b><i class="fstat" aria-hidden="true"></i></button>'
+        . '</span>';
+}
+
+/** Englische Ansicht eines Feldes: deutsches Original zum Lesen, darunter die Übersetzung (wird nur gespeichert, wenn sie bearbeitet oder bestätigt wurde). */
+function render_en_pane(array $f, string $id, string $en): void
+{
+    $max = !empty($f['max']) ? (int)$f['max'] : 0;
+    $name = $f['key'] . '_en';
+    echo '<div class="pane-en" hidden><div class="de-orig"><div class="de-orig-h">' . flag_svg('de') . '<span>Deutsches Original (nur lesen)</span></div><div class="de-orig-t" data-for="' . e($id) . '"></div></div>';
+    if ($f['type'] === 'textarea') {
+        echo '<textarea id="' . e($id) . '_en" data-name="' . e($name) . '" lang="en" rows="' . max(3, (int)($f['rows'] ?? 4)) . '"' . ($max ? ' maxlength="' . $max . '"' : '') . ' aria-label="' . e($f['label']) . ' (English)">' . e($en) . '</textarea>';
+    } else {
+        echo '<input type="text" id="' . e($id) . '_en" data-name="' . e($name) . '" lang="en" value="' . e($en) . '"' . ($max ? ' maxlength="' . $max . '"' : '') . ' aria-label="' . e($f['label']) . ' (English)">';
+    }
+    if ($max) {
+        echo '<span class="counter" data-for="' . e($id) . '_en" data-max="' . $max . '"></span>';
+    }
+    echo '<div class="en-actions"><button type="button" class="btn small" data-en-ok>Übersetzung bestätigen</button><span class="hint">oder einfach weiterschreiben: beim Speichern gilt sie als geprüft. Ohne Änderung bleibt sie unverändert.</span></div></div>';
+}
+
 function render_text_control(array $f, string $name, string $id, mixed $val, string $desc = '', bool $required = false): void
 {
     $t = $f['type'];
@@ -117,12 +156,21 @@ function render_field_inner(array $f, mixed $val, array $vals = []): void
         return;
     }
     $tr = field_translatable($f);
-    echo '<div class="field' . ($tr ? ' tr-de' : '') . '"><label for="' . $id . '">' . e($f['label']) . ($req ? ' <span class="req">*</span>' : '') . '</label>';
+    $flagged = $tr && in_array($t, ['text', 'markup', 'textarea'], true);
+    $lbl = '<label for="' . $id . '">' . e($f['label']) . ($req ? ' <span class="req">*</span>' : '') . '</label>';
+    echo '<div class="field' . ($tr ? ' tr-de' : '') . '"' . ($flagged ? ' data-tr="' . e($id) . '"' : '') . '>' . ($flagged ? '<div class="lblrow">' . $lbl . flag_switch((string)$val, (string)($vals[$k . '_en'] ?? ''), (string)($vals[$k . '_en_src'] ?? '')) . '</div>' : $lbl);
     switch ($t) {
         case 'text':
         case 'markup':
         case 'textarea':
-            render_text_control($f, $k, $id, $val, $desc, $req);
+            if ($flagged) {
+                echo '<div class="pane-de">';
+                render_text_control($f, $k, $id, $val, $desc, $req);
+                echo '</div>';
+                render_en_pane($f, $id, (string)($vals[$k . '_en'] ?? ''));
+            } else {
+                render_text_control($f, $k, $id, $val, $desc, $req);
+            }
             break;
         case 'url':
             echo '<input type="text" inputmode="url" id="' . $id . '" name="' . e($k) . '" value="' . e($val) . '" placeholder="https://…"' . $desc . '>';
