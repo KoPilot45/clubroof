@@ -237,6 +237,49 @@ function run_migrations(PDO $pdo): void
         }
     }
 
+    // Platzhalter „Neuer Satz. Noch einer.“ aus den Vita-Texten entfernen (stammt aus Entwurfstests)
+    if (!in_array('vita_lead_fix_v1', $applied, true)) {
+        $applied[] = 'vita_lead_fix_v1';
+        try {
+            $row = $pdo->query("SELECT data, draft FROM ar_settings WHERE grp = 'vita'")->fetch();
+            if ($row) {
+                foreach (['data', 'draft'] as $col) {
+                    $d = $row[$col] !== null ? json_decode((string)$row[$col], true) : null;
+                    if (!is_array($d)) {
+                        continue;
+                    }
+                    $hit = false;
+                    foreach ($d as $k => $v) {
+                        if (is_string($v) && preg_match('~\s*(Neuer Satz\. Noch einer\.\s*)+$~u', $v)) {
+                            $d[$k] = rtrim(preg_replace('~\s*(Neuer Satz\. Noch einer\.\s*)+$~u', '', $v));
+                            $hit = true;
+                        }
+                    }
+                    if ($hit) {
+                        $pdo->prepare("UPDATE ar_settings SET $col = ? WHERE grp = 'vita'")->execute([json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]);
+                    }
+                }
+            }
+        } catch (Throwable $e) {
+            error_log('vita_lead_fix_v1: ' . $e->getMessage());
+        }
+    }
+
+    // Alle automatisch erzeugten Bildgrößen verwerfen (werden mit schärferer Verkleinerung neu erzeugt)
+    if (!in_array('img_sharp_v2', $applied, true)) {
+        $applied[] = 'img_sharp_v2';
+        try {
+            require_once __DIR__ . '/imgvar.php';
+            foreach (glob(imgvar_dir() . '/*.webp') ?: [] as $f) {
+                if (!str_contains(basename($f), '.s240.')) {
+                    @unlink($f);
+                }
+            }
+        } catch (Throwable $e) {
+            error_log('img_sharp_v2: ' . $e->getMessage());
+        }
+    }
+
     if (count($applied) !== $before) {
         $json = json_encode($applied);
         $exists = $pdo->query("SELECT 1 FROM ar_settings WHERE grp = '_migrations'")->fetchColumn();

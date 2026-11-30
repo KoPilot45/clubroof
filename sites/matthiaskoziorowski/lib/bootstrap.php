@@ -149,6 +149,8 @@ function security_headers(bool $admin = false, bool $frameSelf = false): void
         header('Strict-Transport-Security: max-age=31536000');
     }
     if ($admin) {
+        header('Cross-Origin-Opener-Policy: same-origin');
+        header('Cross-Origin-Resource-Policy: same-origin');
         header('Cache-Control: no-store');
         header('X-Robots-Tag: noindex, nofollow');
     }

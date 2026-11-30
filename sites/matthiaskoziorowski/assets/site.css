@@ -136,7 +136,7 @@ p{margin:0 0 1em}
 /* Vita */
 .vita{display:flex;gap:64px;align-items:flex-start;margin-top:44px}
 .vita-side{width:360px;flex:none}
-.vita-side img{width:360px;height:500px;object-fit:cover;object-position:50% 18%}
+.vita-side img{width:360px;height:620px;object-fit:cover;object-position:50% 18%}
 .credit{margin-top:10px;font-size:12px;color:var(--mute)}
 .credit a,.pl a,.fact a{color:var(--gold-d);border-bottom:1px solid var(--gold-d)}
 .facts{margin:28px 0 0;border-top:1px solid var(--text)}
@@ -307,7 +307,7 @@ p{margin:0 0 1em}
   .nav{gap:20px;font-size:12px}
   .about{gap:40px} .about-h{width:260px}
   .next-card{width:400px}
-  .vita{gap:40px} .vita-side{width:300px} .vita-side img{width:300px;height:420px}
+  .vita{gap:40px} .vita-side{width:300px} .vita-side img{width:300px;height:520px}
   .ev-r .wh{width:220px}
   .ag{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -325,7 +325,7 @@ p{margin:0 0 1em}
   .about,.vita,.direct,.vita-cols,.next-grid{flex-direction:column;gap:32px}
   .about-h,.vita-side,.direct-a,.next-card{width:100%}
   .about-b{padding-top:0}
-  .vita-side img{width:100%;height:auto;max-height:440px}
+  .vita-side img{width:100%;height:auto;max-height:560px}
   .sec-h h2,.about-h h2{font-size:34px} .pg-title{font-size:46px}
   .q blockquote{font-size:27px}
   .pl-i{flex-direction:column;gap:12px} .pl-m{width:auto} .pl-q{font-size:23px}

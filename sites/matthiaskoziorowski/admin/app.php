@@ -73,6 +73,21 @@ if (!$user) {
 
 // ---------- Aktionen (nur POST + CSRF) ----------
 $flash = null;
+
+// Das Passwort ist Pflicht (E-Mail-Code + Passwort): ohne Passwort sind nur „Mein Konto“ und Abmelden erreichbar
+$needPw = (bool)cfg('require_password', true) && !q('SELECT pw_hash FROM ar_users WHERE id = ?', [(int)$user['user_id']])->fetchColumn();
+if ($needPw) {
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        if (!in_array((string)($_POST['action'] ?? ''), ['logout', 'account_save'], true)) {
+            header('Location: ' . AR_BASE . '/admin/?p=account');
+            exit;
+        }
+    } elseif ($p !== 'account') {
+        header('Location: ' . AR_BASE . '/admin/?p=account');
+        exit;
+    }
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check($user);
     register_shutdown_function(function () {
@@ -669,7 +684,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $row = q('SELECT pw_hash FROM ar_users WHERE id = ?', [(int)$user['user_id']])->fetch();
             $hasPw = !empty($row['pw_hash']);
             $new = (string)($_POST['new_pw'] ?? '');
-            $remove = !empty($_POST['remove_pw']);
+            $remove = !empty($_POST['remove_pw']) && !cfg('require_password', true);
+            if ($needPw && $new === '') {
+                $errs[] = 'Bitte lege ein Passwort fest (mindestens 12 Zeichen). Ohne Passwort ist die Verwaltung nicht erreichbar.';
+            }
             if (($new !== '' || $remove) && $hasPw && !password_verify((string)($_POST['current_pw'] ?? ''), (string)$row['pw_hash'])) {
                 $errs[] = 'Das aktuelle Passwort stimmt nicht.';
             }

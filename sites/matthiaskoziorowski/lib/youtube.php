@@ -94,7 +94,11 @@ function youtube_thumb(string $ytId, string $url): string
     $name = youtube_thumb_name($ytId);
     $path = AR_ROOT . '/uploads/' . $name;
     if (is_file($path)) {
-        return $name;
+        // Vorschau aus der früheren kleinen Fassung (640 px) in der großen Fassung ersetzen, sobald YouTube sie liefert
+        $gi = str_contains($url, 'maxres') ? @getimagesize($path) : false;
+        if (!$gi || $gi[0] >= 1000) {
+            return $name;
+        }
     }
     if (!function_exists('imagecreatefromstring') || !function_exists('imagewebp')) {
         return '';
@@ -117,14 +121,14 @@ function youtube_thumb(string $ytId, string $url): string
             $im = imagecrop($im, ['x' => 0, 'y' => (int)(($h - $nh) / 2), 'width' => $w, 'height' => $nh]) ?: $im;
             $h = imagesy($im);
         }
-        if ($w > 640) {
-            $im = imagescale($im, 640) ?: $im;
+        if ($w > 1280) {
+            $im = img_downscale($im, 1280, (int)round($h * 1280 / $w)) ?: $im;
         }
         if (!is_dir(dirname($path))) {
             @mkdir(dirname($path), 0755, true);
         }
         $tmp = $path . '.tmp';
-        if (@imagewebp($im, $tmp, 74) && @rename($tmp, $path)) {
+        if (@imagewebp($im, $tmp, 80) && @rename($tmp, $path)) {
             @chmod($path, 0644);
             return $name;
         }

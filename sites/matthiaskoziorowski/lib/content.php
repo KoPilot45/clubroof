@@ -645,6 +645,18 @@ function check_upload(array $file): void
 const IMG_QUALITY = 82;
 const IMG_MAX_EDGE = 2000;
 
+/** Bild verkleinern mit Catmull-Rom (schärfer als Standard) und leichtem Nachschärfen, damit verkleinerte Fotos nicht weich wirken. */
+function img_downscale(GdImage $img, int $w, int $h): ?GdImage
+{
+    $n = @imagescale($img, max(1, $w), max(1, $h), IMG_CATMULLROM);
+    if (!$n) {
+        return null;
+    }
+    $a = 0.15;
+    @imageconvolution($n, [[0, -$a, 0], [-$a, 1 + 4 * $a, -$a], [0, -$a, 0]], 1, 0);
+    return $n;
+}
+
 function image_settings(): array
 {
     return ['webp' => true, 'quality' => IMG_QUALITY, 'max' => IMG_MAX_EDGE];
@@ -739,7 +751,7 @@ function store_image(array $file, string $replace = '', bool $logo = false): str
         }
     } elseif (max($w, $h) > $maxEdge) {
         $r = $maxEdge / max($w, $h);
-        $n = imagescale($img, (int)round($w * $r), (int)round($h * $r));
+        $n = img_downscale($img, (int)round($w * $r), (int)round($h * $r));
         if ($n) {
             $img = $n;
         }

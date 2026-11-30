@@ -57,7 +57,7 @@ function img_square_set(string $name, string $focus = ''): array
         $widths[] = $side;
     }
     [$fx, $fy] = imgvar_focus($focus);
-    $tag = base_convert((string)$mt, 10, 36);
+    $tag = base_convert((string)$mt, 10, 36) . 's';
     $dir = imgvar_dir();
     $files = [];
     $missing = [];
@@ -79,10 +79,12 @@ function img_square_set(string $name, string $focus = ''): array
         $x0 = (int)round(($w - $side) * $fx / 100);
         $y0 = (int)round(($h - $side) * $fy / 100);
         foreach ($missing as $vw) {
-            $dst = imagecreatetruecolor($vw, $vw);
-            imagealphablending($dst, false);
+            $crop = @imagecrop($src, ['x' => $x0, 'y' => $y0, 'width' => $side, 'height' => $side]);
+            $dst = $crop ? img_downscale($crop, $vw, $vw) : null;
+            if (!$dst) {
+                continue;
+            }
             imagesavealpha($dst, true);
-            imagecopyresampled($dst, $src, 0, 0, $x0, $y0, $vw, $vw, $side, $side);
             $tmp = $dir . '/.tmp' . bin2hex(random_bytes(4));
             if (@imagewebp($dst, $tmp, IMGVAR_QUALITY) && @rename($tmp, $dir . '/' . $files[$vw])) {
                 @chmod($dir . '/' . $files[$vw], 0644);
@@ -142,7 +144,7 @@ function img_width_set(string $name, array $widths = [360, 540, 720, 900]): arra
     if (!$widths) {
         return [];
     }
-    $tag = base_convert((string)$mt, 10, 36);
+    $tag = base_convert((string)$mt, 10, 36) . 's';
     $dir = imgvar_dir();
     $files = [];
     $missing = [];
@@ -162,10 +164,11 @@ function img_width_set(string $name, array $widths = [360, 540, 720, 900]): arra
         }
         foreach ($missing as $vw) {
             $vh = max(1, (int)round($h0 * $vw / $w0));
-            $dst = imagecreatetruecolor($vw, $vh);
-            imagealphablending($dst, false);
+            $dst = img_downscale($src, $vw, $vh);
+            if (!$dst) {
+                continue;
+            }
             imagesavealpha($dst, true);
-            imagecopyresampled($dst, $src, 0, 0, 0, 0, $vw, $vh, $w0, $h0);
             $tmp = $dir . '/.tmp' . bin2hex(random_bytes(4));
             if (@imagewebp($dst, $tmp, IMGVAR_QUALITY) && @rename($tmp, $dir . '/' . $files[$vw])) {
                 @chmod($dir . '/' . $files[$vw], 0644);

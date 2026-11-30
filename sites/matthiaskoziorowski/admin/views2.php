@@ -290,14 +290,17 @@ function view_account(array $user, array $errors = []): void
     layout_start($user, 'Mein Konto', 'account');
     form_errors($errors);
     $hasPw = (bool)q('SELECT pw_hash FROM ar_users WHERE id = ?', [(int)$user['user_id']])->fetchColumn();
+    if (!$hasPw && cfg('require_password', true)) {
+        echo '<div class="flash err" role="alert"><strong>Bitte lege jetzt ein Passwort fest.</strong> Die Anmeldung besteht aus E-Mail-Code und Passwort. Erst danach ist die Verwaltung freigeschaltet.</div>';
+    }
     echo '<form method="post" action="' . a() . '" class="form"><input type="hidden" name="action" value="account_save">' . csrf_field($user);
     echo '<div class="field"><label for="an">Name</label><input id="an" name="name" maxlength="120" value="' . e($user['name']) . '"></div><div class="field"><label>E-Mail-Adresse</label><div>' . e($user['email']) . '</div></div>';
-    echo '<h2 class="fs">Zusätzliches Passwort (optional)</h2><p class="hint">Mit Passwort braucht die Anmeldung zusätzlich zum E-Mail-Code dein Passwort. Das schützt auch dann, wenn jemand Zugriff auf dein Postfach hat. Mindestens 12 Zeichen.</p>';
+    echo '<h2 class="fs">Passwort</h2><p class="hint">Mit Passwort braucht die Anmeldung zusätzlich zum E-Mail-Code dein Passwort. Das schützt auch dann, wenn jemand Zugriff auf dein Postfach hat. Mindestens 12 Zeichen.</p>';
     if ($hasPw) {
         echo '<div class="field"><label for="cp">Aktuelles Passwort</label><input id="cp" type="password" name="current_pw" autocomplete="current-password"></div>';
     }
     echo '<div class="field"><label for="np">' . ($hasPw ? 'Neues Passwort' : 'Passwort festlegen') . '</label><input id="np" type="password" name="new_pw" minlength="12" autocomplete="new-password" data-strength="1"></div><div class="field"><label for="np2">Passwort wiederholen</label><input id="np2" type="password" name="new_pw2" autocomplete="new-password"></div>';
-    if ($hasPw) {
+    if ($hasPw && !cfg('require_password', true)) {
         echo '<div class="field check"><label><input type="checkbox" name="remove_pw" value="1"> Passwort wieder entfernen (nur E-Mail-Code)</label></div>';
     }
     echo '<div class="actions"><button class="btn">Speichern</button></div></form>';
