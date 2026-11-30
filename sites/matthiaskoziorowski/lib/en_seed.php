@@ -16,6 +16,12 @@ function en_dictionary(): array
         'Videos' => 'Videos', 'Galerie' => 'Gallery', 'Tenor' => 'Tenor', 'Opernsänger (Tenor)' => 'Opera singer (tenor)',
         'Auftritte' => 'Performances', 'Repertoire' => 'Repertoire', 'Media & Galerie' => 'Media & gallery', 'Kontakt' => 'Contact',
         'Überschrift' => 'Heading',
+        'Vita von Matthias Koziorowski: Ausbildung, Engagements, Gastspiele und Konzerte des deutschen Tenors aus Essen.' => 'Biography of Matthias Koziorowski: education, engagements, guest appearances and concerts of the German tenor from Essen.',
+        'Pressestimmen zu Matthias Koziorowski: Rezensionen aus Frankfurter Allgemeine, Opernwelt, Der Standard und weiteren.' => 'Reviews of Matthias Koziorowski: press quotes from Frankfurter Allgemeine, Opernwelt, Der Standard and others.',
+        'Repertoire des Tenors Matthias Koziorowski: Oper, Operette, Partien in Vorbereitung sowie Konzert und Oratorium.' => 'Repertoire of tenor Matthias Koziorowski: opera, operetta, roles in preparation, concert and oratorio.',
+        'Kommende Auftritte von Matthias Koziorowski: Termine, Orte und Programme im Kalender.' => 'Upcoming performances of Matthias Koziorowski: dates, venues and programmes.',
+        'Videos, Hörproben und Fotos von Matthias Koziorowski.' => 'Videos, listening samples and photos of Matthias Koziorowski.',
+        'Kontakt zu Matthias Koziorowski: Management, Agenturen und Kontaktformular.' => 'Contact Matthias Koziorowski: management, agencies and contact form.',
     ];
 }
 

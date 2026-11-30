@@ -12,7 +12,7 @@ $L = current_lang();
     <p class="hero-tag"><?= e($site['tagline']) ?></p>
     <h1><?= e($site['first']) ?> <span class="it"><?= e($site['last']) ?></span></h1>
 <?php if (trim((string)$hero['quote']) !== ''): ?>
-    <p class="hero-quote">„<?= mk((string)$hero['quote']) ?>“</p>
+    <p class="hero-quote"><?= $L === 'en' ? '“' : '„' ?><?= mk((string)$hero['quote']) ?><?= $L === 'en' ? '”' : '“' ?></p>
     <p class="hero-src"><?= e($hero['quote_source']) ?></p>
 <?php endif; ?>
   </div>
@@ -38,7 +38,7 @@ $L = current_lang();
 <?php if ($favs): ?>
 <section class="qs" aria-label="<?= e($home['press_label']) ?>" data-qs>
   <div class="wrap" style="position:relative">
-    <div class="qs-mark" aria-hidden="true">„</div>
+    <div class="qs-mark" aria-hidden="true"><?= $L === 'en' ? '“' : '„' ?></div>
     <div class="qs-list">
 <?php foreach ($favs as $i => $q): ?>
       <figure class="q<?= $i === 0 ? ' on' : '' ?>" style="margin:14px auto 0" <?= $i === 0 ? '' : 'aria-hidden="true"' ?>>

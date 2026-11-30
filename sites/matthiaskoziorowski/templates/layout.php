@@ -4,7 +4,7 @@ $L = current_lang();
 $other = $L === 'en' ? 'de' : 'en';
 $name = trim($site['first'] . ' ' . $site['last']);
 $isHome = $route === 'home';
-$desc = (string)$seo['description'];
+$desc = (string)($metaDesc ?? $seo['description']);
 $canonical = abs_url($route === 'notfound' ? '/' : page_path($L, $route));
 $ogImg = upload_url((string)($seo['og_image'] ?: $hero['photo']));
 $asset = fn(string $f) => AR_BASE . '/assets/' . $f . '?v=' . @filemtime(AR_ROOT . '/assets/' . $f);

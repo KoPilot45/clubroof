@@ -164,6 +164,8 @@ if ($isLegal) {
     $legalBody = legal_html((string)setting('legal')[$route]);
 }
 
+$metaKey = 'meta_' . $route;
+$metaDesc = $route === 'home' ? (string)$seo['description'] : (trim((string)($pages[$metaKey] ?? '')) !== '' ? trim((string)$pages[$metaKey]) : (string)$seo['description']);
 $jsonld = ($seo['jsonld'] && $route === 'home') ? build_jsonld($seo, $site, array_column($social, 'url'), $upcoming) : '';
 
 $tpl = $isLegal ? 'legal' : $route;

@@ -1,6 +1,6 @@
 <?php /** Vita */ $L = current_lang(); ?>
 <section class="pg-hero"><div class="wrap">
-  <h1 class="pg-title">Vita</h1>
+  <h1 class="pg-title"><?= e(tr('Vita')) ?></h1>
   <div class="vita">
     <div class="vita-side">
 <?php if (upload_url((string)$vita['portrait'])): ?>
@@ -24,7 +24,7 @@
       </div>
       <div class="vita-blk"><h3><?= e(tr('Konzert')) ?></h3><?= paragraphs((string)$vita['concerts']) ?></div>
 <?php if (trim((string)$vita['repertoire_note']) !== ''): ?>
-      <div class="vita-blk"><h3>Repertoire</h3><?= paragraphs((string)$vita['repertoire_note']) ?><a class="link" href="<?= e(lang_url($L, 'repertoire')) ?>"><?= e($vita['repertoire_link']) ?></a></div>
+      <div class="vita-blk"><h3><?= e(tr('Repertoire')) ?></h3><?= paragraphs((string)$vita['repertoire_note']) ?><a class="link" href="<?= e(lang_url($L, 'repertoire')) ?>"><?= e($vita['repertoire_link']) ?></a></div>
 <?php endif; ?>
     </div>
   </div>

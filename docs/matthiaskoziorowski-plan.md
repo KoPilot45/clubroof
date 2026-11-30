@@ -150,5 +150,10 @@ Spotify-Bereich, Einwilligung als Overlay mit Widerruf im Footer, Lightbox) sind
 
 Phase 3 (Kontaktformular mit unsichtbarem Spamschutz, Zeitprüfung, Begrenzung, Versand mit Antwortadresse) ist umgesetzt.
 
-Noch offen: Phase 6 (Englisch prüfen, SEO je Seite, Weiterleitungsliste), 7 (Backend im Design von Matthias,
+Phase 6 (Feinschliff) ist umgesetzt: englische Startfassung für Hero, Startseite, Vita und alle 15 Pressestimmen (Entwurf zur
+Prüfung durch Matthias, bearbeitbar in der Übersetzungstabelle), eigene Beschreibung je Seite (Deutsch und Englisch),
+Prüfung aller 19 Adressen der alten WordPress-Sitemap im Selbsttest (Treffer oder 301). Bilder der alten Seite unter
+`/wp-content/…` und alte Verwaltungs-Adressen (`/wp-login.php`, `/feed/`) liefern künftig 404; sie sind für Google ohne Bedeutung.
+
+Noch offen: 7 (Backend im Design von Matthias,
 Mobil-Feinschliff), 8 (Go-live).

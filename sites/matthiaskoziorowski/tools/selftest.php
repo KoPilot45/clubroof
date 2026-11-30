@@ -73,6 +73,20 @@ ok(str_contains($html['/home-en/'], 'hreflang="de"') && str_contains($html['/hom
 ok(str_contains($html['/'], 'application/ld+json') && str_contains($html['/'], '"@type":"Person"'), 'Startseite: strukturierte Daten (Person)');
 ok(str_contains($html['/'], 'google-site-verification'), 'Startseite: Google-Bestätigung');
 
+// 3a. Englisch und Beschreibungen je Seite
+ok(str_contains($html['/vita-en/'], 'hails from Essen') && str_contains($html['/press-en/'], 'Drum Major') && str_contains($html['/home-en/'], 'mellifluous'), 'Englisch: Vita, Presse und Hero sind übersetzt');
+ok(str_contains($html['/repertoire-en/'], 'Opera &amp; operetta') && !str_contains($html['/home-en/'], 'Über Matthias') && !str_contains($html['/home-en/'], 'Kommende Auftritte'), 'Englisch: Beschriftungen sind übersetzt');
+$descs = [];
+foreach (['/', '/vita/', '/presse/', '/repertoire/', '/auftritte/', '/media-galerie/', '/kontakt/', '/vita-en/', '/press-en/'] as $p) {
+    preg_match('~name="description" content="([^"]*)"~', $html[$p], $dm);
+    $descs[$p] = $dm[1] ?? '';
+}
+ok(count(array_unique($descs)) === count($descs) && !in_array('', $descs, true), 'SEO: jede Seite hat eine eigene Beschreibung');
+// Alle Adressen der alten WordPress-Seite führen weiter (Treffer oder 301)
+foreach (['/', '/data-privacy-statement-en/', '/datenschutzerklaerung/', '/media-gallery-en/', '/home-en/', '/imprint-en/', '/impressum/', '/cookie-richtlinie-eu/', '/contact-en/', '/auftritte/', '/apperances-en/', '/media-galerie/', '/kontakt/', '/presse/', '/press-en/', '/vita/', '/vita-en/', '/repertoire/', '/repertoire-en/'] as $old) {
+    ok(in_array(get($base . $old)['code'], [200, 301], true), "Alte Adresse $old führt weiter");
+}
+
 // 3b. Kontaktformular (ohne echten Versand: nur Fehlerfälle und stille Ablehnung)
 function post(string $url, array $data): array
 {
