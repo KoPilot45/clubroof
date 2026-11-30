@@ -593,3 +593,14 @@ img{animation:mk-fade .9s ease both}
 .ph-note a,.ft-b a[target]{border-bottom:1px solid currentColor}
 .ft-b span a{color:inherit}
 .ft-b span a:hover{color:var(--gold)}
+
+/* Handy: Hero-Foto im Rahmen mit Goldlinie, Name und Zitat darunter (Foto bleibt voll sichtbar) */
+@media (max-width:860px){
+.hero{min-height:0;padding-top:92px}
+.hero-photo{position:relative;width:auto;right:0;margin:0 var(--pad);height:min(104vw,600px);outline:1px solid var(--gold);outline-offset:8px}
+.hero-photo img{filter:none;object-position:50% 22%}
+.hero::after,.hero-fade{display:none}
+.hero-in{padding-top:40px;padding-bottom:30px}
+.hero h1{font-size:56px}
+.hero-quote{font-size:19px}
+}
