@@ -17,7 +17,14 @@ if (defined('AR_PREVIEW')) {
     $route = preg_match('~^[a-z]+$~', (string)($_GET['seite'] ?? '')) ? (string)$_GET['seite'] : 'home';
     $lang = defined('AR_LANG') ? (string)AR_LANG : 'de';
 } else {
-    $uri = (string)rawurldecode((string)parse_url((string)($_SERVER['REDIRECT_URL'] ?? $_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH));
+    // Die .htaccess übergibt den angeforderten Pfad als mk_path (manche Hoster liefern nach der Umleitung sonst nur /index.php).
+    $mkPath = isset($_GET['mk_path']) && is_string($_GET['mk_path']) ? $_GET['mk_path'] : null;
+    $uri = $mkPath !== null
+        ? '/' . ltrim($mkPath, '/')
+        : (string)rawurldecode((string)parse_url((string)($_SERVER['REDIRECT_URL'] ?? $_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH));
+    $qs = $_GET;
+    unset($qs['mk_path']);
+    $qs = http_build_query($qs);
     $rel = (AR_BASE !== '' && str_starts_with($uri, AR_BASE . '/')) ? substr($uri, strlen(AR_BASE)) : $uri;
     $rel = '/' . ltrim((string)preg_replace('~/index\.php$~', '/', $rel), '/');
     $canon = rtrim($rel, '/') . '/';
@@ -38,7 +45,7 @@ if (defined('AR_PREVIEW')) {
     } else {
         [$route, $lang] = $map[$canon];
         if ($rel !== $canon && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
-            header('Location: ' . AR_BASE . $canon . (isset($_SERVER['QUERY_STRING']) && $_SERVER['QUERY_STRING'] !== '' ? '?' . $_SERVER['QUERY_STRING'] : ''), true, 301);
+            header('Location: ' . AR_BASE . $canon . ($qs !== '' ? '?' . $qs : ''), true, 301);
             exit;
         }
     }
