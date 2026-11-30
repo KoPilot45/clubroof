@@ -280,6 +280,16 @@ function run_migrations(PDO $pdo): void
         }
     }
 
+    // Sprechende Dateinamen für die Startfotos (gut für Bildersuche); Verweise werden mitgeführt, alte Adressen leitet die .htaccess um
+    if (!in_array('img_names_v1', $applied, true)) {
+        $applied[] = 'img_names_v1';
+        try {
+            migrate_descriptive_image_names();
+        } catch (Throwable $e) {
+            error_log('img_names_v1: ' . $e->getMessage());
+        }
+    }
+
     if (count($applied) !== $before) {
         $json = json_encode($applied);
         $exists = $pdo->query("SELECT 1 FROM ar_settings WHERE grp = '_migrations'")->fetchColumn();
@@ -728,5 +738,32 @@ function migrate_en_fill_v3(): void
     }
     if ($changes) {
         save_translations($changes);
+    }
+}
+
+
+/** Startfotos von „mk-galerie-NN“ usw. auf sprechende Namen umstellen (nur, wenn der alte Name noch existiert und der neue frei ist). */
+function migrate_descriptive_image_names(): void
+{
+    require_once __DIR__ . '/media.php';
+    require_once __DIR__ . '/imgvar.php';
+    $map = [
+        'mk-galerie-01.webp' => 'matthias-koziorowski-tenor-rolltreppe',
+        'mk-galerie-02.webp' => 'matthias-koziorowski-tenor-frack-sessel',
+        'mk-galerie-03.webp' => 'matthias-koziorowski-tenor-frack-treppenhaus',
+        'mk-galerie-04.webp' => 'matthias-koziorowski-tenor-hortensien-wiese',
+        'mk-galerie-05.webp' => 'matthias-koziorowski-tenor-pool-noten-bank',
+        'mk-galerie-06.webp' => 'matthias-koziorowski-tenor-bunter-pullover',
+        'mk-galerie-07.webp' => 'matthias-koziorowski-tenor-gruener-frack-beethoven',
+        'mk-galerie-08.webp' => 'matthias-koziorowski-tenor-pool-fuesse-noten',
+        'mk-galerie-09.webp' => 'matthias-koziorowski-tenor-pool-schwimmend',
+        'mk-galerie-10.webp' => 'matthias-koziorowski-tenor-sonnenbrille-hortensien',
+        'mk-leiter.webp' => 'matthias-koziorowski-tenor-poolleiter',
+        'mk-sofa.webp' => 'matthias-koziorowski-tenor-lila-hemd-sofa',
+    ];
+    foreach ($map as $old => $newBase) {
+        if (is_file(upload_dir() . '/' . $old)) {
+            media_rename($old, $newBase);
+        }
     }
 }

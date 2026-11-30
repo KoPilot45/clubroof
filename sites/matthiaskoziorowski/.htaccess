@@ -17,6 +17,31 @@ RewriteCond %{HTTP_HOST} ^matthiaskoziorowski\.de$ [NC]
 # Der Cronjob bei Ionos ruft ohne www auf und soll nicht umgeleitet werden
 RewriteCond %{REQUEST_URI} !^/cron\.php$
 RewriteRule ^ https://www.matthiaskoziorowski.de%{REQUEST_URI} [L,R=301]
+# Frühere Dateinamen der Startfotos
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^uploads/mk-galerie-01\.webp$ /uploads/matthias-koziorowski-tenor-rolltreppe.webp [R=301,L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^uploads/mk-galerie-02\.webp$ /uploads/matthias-koziorowski-tenor-frack-sessel.webp [R=301,L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^uploads/mk-galerie-03\.webp$ /uploads/matthias-koziorowski-tenor-frack-treppenhaus.webp [R=301,L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^uploads/mk-galerie-04\.webp$ /uploads/matthias-koziorowski-tenor-hortensien-wiese.webp [R=301,L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^uploads/mk-galerie-05\.webp$ /uploads/matthias-koziorowski-tenor-pool-noten-bank.webp [R=301,L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^uploads/mk-galerie-06\.webp$ /uploads/matthias-koziorowski-tenor-bunter-pullover.webp [R=301,L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^uploads/mk-galerie-07\.webp$ /uploads/matthias-koziorowski-tenor-gruener-frack-beethoven.webp [R=301,L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^uploads/mk-galerie-08\.webp$ /uploads/matthias-koziorowski-tenor-pool-fuesse-noten.webp [R=301,L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^uploads/mk-galerie-09\.webp$ /uploads/matthias-koziorowski-tenor-pool-schwimmend.webp [R=301,L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^uploads/mk-galerie-10\.webp$ /uploads/matthias-koziorowski-tenor-sonnenbrille-hortensien.webp [R=301,L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^uploads/mk-leiter\.webp$ /uploads/matthias-koziorowski-tenor-poolleiter.webp [R=301,L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^uploads/mk-sofa\.webp$ /uploads/matthias-koziorowski-tenor-lila-hemd-sofa.webp [R=301,L]
 # robots.txt/sitemap.xml/llms.txt (falls die Dateien fehlen)
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^robots\.txt$ /robots.php [L]
