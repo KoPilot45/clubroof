@@ -102,12 +102,30 @@ function post(string $url, array $data): array
 ok(preg_match('~name="t" value="([^"]+)"~', $html['/kontakt/'], $tm) === 1 && str_contains($html['/kontakt/'], 'name="website"') && str_contains($html['/kontakt/'], 'name="privacy"'), 'Kontakt: Formular mit Zeitstempel, Köderfeld und Datenschutz-Häkchen');
 ok(!str_contains($html['/kontakt/'], 'Rechenaufgabe') && !preg_match('~[0-9] \+ [0-9] =~', $html['/kontakt/']), 'Kontakt: keine Rechenaufgabe');
 sleep(5);
-$base_f = ['name' => 'Test', 'email' => 'test@example.org', 'subject' => 'Hallo', 'message' => 'Text', 't' => $tm[1] ?? ''];
+ok(str_contains($html['/kontakt/'], 'name="bot_t"'), 'Kontakt: unsichtbare Rechenaufgabe gegen Spam-Programme vorhanden');
+/** Frisches Formular holen und die Rechenaufgabe lösen (jede Aufgabe gilt nur einmal). */
+function form_fields(string $base): array
+{
+    $page = (string)@file_get_contents($base . '/kontakt/');
+    preg_match('~name="t" value="([^"]+)"~', $page, $t);
+    preg_match('~name="bot_t" value="([^"]+)"~', $page, $b);
+    sleep(5);
+    for ($n = 0; $n < 5000000; $n++) {
+        $h = hash('sha256', ($b[1] ?? '') . ':' . $n, true);
+        if (ord($h[0]) === 0 && (ord($h[1]) >> 2) === 0) {
+            break;
+        }
+    }
+    return ['name' => 'Test', 'email' => 'test@example.org', 'subject' => 'Hallo', 'message' => 'Text', 't' => $t[1] ?? '', 'bot_t' => $b[1] ?? '', 'bot_n' => (string)$n];
+}
+$base_f = form_fields($base);
+$r = post($base . '/kontakt/', ['name' => 'Test', 'email' => 'test@example.org', 'subject' => 'Hallo', 'message' => 'Text', 't' => $tm[1] ?? '']);
+ok($r['code'] === 200 && str_contains($r['body'], 'Sicherheitsprüfung'), 'Formular: ohne Rechenaufgabe wird abgelehnt');
 $r = post($base . '/kontakt/', $base_f);
 ok($r['code'] === 200 && str_contains($r['body'], 'Datenschutzerklärung bestätigen'), 'Formular: ohne Datenschutz-Häkchen kommt eine Fehlermeldung');
-$r = post($base . '/kontakt/', ['email' => 'kaputt', 'privacy' => '1'] + $base_f);
+$r = post($base . '/kontakt/', ['email' => 'kaputt', 'privacy' => '1'] + form_fields($base));
 ok($r['code'] === 200 && str_contains($r['body'], 'gültige E-Mail-Adresse'), 'Formular: ungültige E-Mail-Adresse wird abgelehnt');
-$r = post($base . '/kontakt/', ['name' => '', 'privacy' => '1'] + $base_f);
+$r = post($base . '/kontakt/', ['name' => '', 'privacy' => '1'] + form_fields($base));
 ok($r['code'] === 200 && str_contains($r['body'], 'Pflichtfelder'), 'Formular: Pflichtfelder werden geprüft');
 $r = post($base . '/kontakt/', ['website' => 'http://spam.example', 'privacy' => '1'] + $base_f);
 ok($r['code'] === 303 && str_contains($r['head'], 'gesendet=1'), 'Formular: Köderfeld wird still abgelehnt (kein Fehler für Bots)');
