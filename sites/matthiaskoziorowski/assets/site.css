@@ -21,7 +21,7 @@ p{margin:0 0 1em}
 .eyebrow{font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold-d);margin:0 0 14px}
 .on-ink .eyebrow,.ink .eyebrow{color:var(--gold)}
 .link{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-d);border-bottom:1px solid var(--gold-d);padding-bottom:5px;display:inline-block}
-.ink .link{color:var(--gold);border-color:var(--gold)}
+.ink .link,.media-ink .link,.ag-c .link{color:var(--gold);border-color:var(--gold)}
 .ink{background:var(--ink);color:var(--on-ink)}
 .mk-a{color:var(--gold)} .mk-c{text-transform:uppercase;letter-spacing:.04em} .mk-i{font-style:italic}
 

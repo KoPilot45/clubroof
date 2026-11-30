@@ -123,10 +123,11 @@ function schema(): array
         ],
     ];
     $s['collections']['events'] = [
-        'label' => 'Auftritte (Google Kalender)', 'singular' => 'Termin', 'title' => 'title', 'sub' => ['start'],
+        'label' => 'Auftritte (Google Kalender)', 'singular' => 'Termin', 'title' => 'title', 'sub' => ['when', 'location'],
         'help' => 'Die Termine kommen aus dem Google Kalender. Änderungen machst du dort. Hier kannst du einen Termin nur ausblenden.',
         'fields' => [
             f('text', 'title', 'Titel', ['required' => true, 'max' => 240, 'tr' => false, 'readonly' => true]),
+            f('text', 'when', 'Zeit', ['max' => 80, 'tr' => false, 'readonly' => true]),
             f('text', 'start', 'Beginn', ['max' => 30, 'tr' => false, 'readonly' => true]),
             f('text', 'end', 'Ende', ['max' => 30, 'tr' => false, 'readonly' => true]),
             f('text', 'location', 'Ort / Adresse', ['max' => 300, 'tr' => false, 'readonly' => true]),

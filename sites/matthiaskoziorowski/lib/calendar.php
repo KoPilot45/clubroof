@@ -98,9 +98,24 @@ function calendar_store(array $events): int
         $existing[(string)($d['gcal_id'] ?? '')] = ['id' => (int)$r['id'], 'data' => $d];
     }
     $now = time();
-    $i = 0;
+    // Reihenfolge in der Verwaltung: kommende Termine zuerst (nach Datum), danach vergangene (neueste zuerst)
+    $today = strtotime('today');
+    $up = [];
+    $past = [];
     foreach ($events as $gid => $ev) {
+        if (strtotime($ev['end'] !== '' ? $ev['end'] : $ev['start']) >= $today) {
+            $up[$gid] = $ev;
+        } else {
+            $past[$gid] = $ev;
+        }
+    }
+    $ordered = $up + array_reverse($past, true);
+    $i = 0;
+    foreach ($ordered as $gid => $ev) {
         $i++;
+        $st = strtotime($ev['start']);
+        $en = $ev['end'] !== '' ? strtotime($ev['end']) : 0;
+        $ev['when'] = date('d.m.Y', $st) . (strlen($ev['start']) > 10 ? ' · ' . date('H:i', $st) . ($en ? '–' . date('H:i', $en) : '') . ' Uhr' : '');
         if (isset($existing[$gid])) {
             $d = $existing[$gid]['data'];
             $new = array_merge($d, $ev + ['gcal_id' => $gid]);

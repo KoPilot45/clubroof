@@ -740,3 +740,67 @@ input[type=file]:focus-visible{outline:3px solid #f2b705;outline-offset:3px;bord
 table.tio td,table.tio th{vertical-align:top;text-align:left;min-width:120px}
 table.tio td:first-child{min-width:150px}
 table.tio .badge{display:inline-block;padding:2px 8px;border-radius:99px;background:#e8e2d4;color:var(--ink);font-size:12px;font-weight:600}table.tio .badge.ok{background:#d8ecdf;color:#1d6b43}table.tio .badge.warn{background:#fff0c9;color:#6b4a00}
+
+/* ===== Design Matthias: dunkle Seitenleiste, Gold als Akzent, ruhige helle Flächen (siehe Mockups „CMS-Backend“) ===== */
+:root{--ink:#1a1815;--paper:#f3f1ed;--teal:#1a1815;--teal-d:#0e0d0c;--mute:#5b564d;--line:#d4cfc4;--card:#fbfaf8;--mint:#eae6dc;--gold:#c8a46a;--gold-d:#7d5f2c;--bad:#8a2a1e;--ok:#27401a}
+body{font-family:'Jost',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+h1,.card h2,.login h1,.hchap summary strong{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400}
+h1{font-size:44px;line-height:1.05;letter-spacing:-.005em}
+.card h2{font-size:26px}
+a,.link,.no,.login .again a{color:var(--gold-d)}
+.fs{color:var(--gold-d);border-bottom:1px solid var(--gold-d);font-weight:500}
+.tile:hover,a.kpi:hover{border-color:var(--gold);box-shadow:none}
+.btn:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* Seitenleiste */
+.side{background:#0e0d0c;color:#ede7dc}
+.side a,.side a.top,.ng>summary{color:#b9b2a6;border-radius:0;border-left:2px solid transparent;font-weight:400}
+.side a:hover,.side a.top:hover,.ng>summary:hover{background:#17150f;color:#ede7dc}
+.side a.on,.side a.top.on,.ng-l a.on{background:#17150f;color:var(--gold);border-left-color:var(--gold);font-weight:500}
+.ng[data-active]>summary{background:#17150f;color:#ede7dc}
+.ng-l{border-left:1px solid #2a2824}
+.ng-l a{color:#b9b2a6}
+.brand{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;font-size:24px}
+.brand small{font-family:'Jost',sans-serif;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);opacity:1;margin-left:0}
+.dot{background:var(--gold);border-radius:0;width:8px;height:8px}
+.badge,.side .badge{background:var(--gold);color:#0e0d0c;font-weight:500}
+
+/* Flächen und Knöpfe: eckig, ruhig */
+.btn{border-radius:0;font-weight:500;font-size:13px;letter-spacing:.08em;text-transform:uppercase;padding:11px 22px}
+.btn.small{padding:6px 14px;font-size:12px}
+.btn.ghost{color:var(--ink);border-color:var(--ink)}
+.btn.ghost:hover{background:var(--mint);color:var(--ink)}
+.card,.form,.tile,.kpi,.flash,.login .card,.icon,.chip,.row{border-radius:0}
+.chip{border-color:#bdb7ab;background:transparent}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#f3f1ed}.chip.on span{color:var(--gold)}
+.pill{border-radius:0;background:#e9e5db;color:#4a463f}
+.pill.ok{background:#e8efe2;color:#27401a}.pill.bad{background:#f6e3e0;color:#6b1f14}
+.pill.warn{background:#faf1d8;color:#7d5f2c}
+.pill.feat.ok{background:#f4ecda;color:var(--gold-d)}
+.flash.ok{background:#e8efe2;border-color:#b9cfa8;color:#27401a}
+.flash.err{background:#f6e3e0;border-color:#dbb0aa;color:#6b1f14}
+.star.on{background:#f4ecda;border-color:var(--gold);color:var(--gold-d)}
+input[type=text],input[type=email],input[type=url],input[type=number],input[type=search],textarea,select{border-radius:0;border-color:#bdb7ab;background:var(--card)}
+
+/* Anmeldung */
+.login{background:var(--paper)}
+.login .card{box-shadow:0 18px 50px rgba(14,13,12,.14);padding:34px 32px}
+.login h1{font-family:'Cormorant Garamond',Georgia,serif;font-size:40px}
+.login input[type=email],.login input[type=password],.login input[type=text],.login input:not([type]){border-radius:0;border:1px solid #bdb7ab}
+.login input:focus{border-color:var(--gold-d);box-shadow:0 0 0 3px rgba(200,164,106,.3)}
+.login .btn{border-radius:0;font-size:14px}
+.brand-l{font-family:'Cormorant Garamond',Georgia,serif;font-size:26px}
+.brand-l small{font-family:'Jost',sans-serif;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-d)}
+.brand-l .dot{background:var(--gold)}
+
+/* Speicher-Leiste im Editor wie im Mockup: dunkel, Gold für „Veröffentlichen“ */
+.actions{background:#0e0d0c;color:#ede7dc;border-top:0;border-radius:0;backdrop-filter:none;box-shadow:none}
+.actions .btn{background:var(--gold);border-color:var(--gold);color:#0e0d0c}
+.actions .btn:hover{background:#d8b87f;color:#0e0d0c}
+.actions .btn.ghost{background:transparent;color:#ede7dc;border-color:#ede7dc}
+.actions .btn.ghost:hover{background:#17150f;color:#ede7dc}
+.actions .savestate,.actions .act-aux,.actions .act-aux a,.actions .ibtn{color:#b9b2a6}
+.actions a{color:#ede7dc}
+.trsave{background:rgba(243,241,237,.96)}
+.brand-l{display:flex;flex-direction:column;gap:6px;line-height:1.1}
+.brand-l small{display:block}
