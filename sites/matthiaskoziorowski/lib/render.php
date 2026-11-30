@@ -533,3 +533,22 @@ function build_jsonld_page(string $route, array $seo, array $site, array $social
     }
     return (string)json_encode(['@context' => 'https://schema.org', '@graph' => array_map('prune', $graph)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);
 }
+
+
+/** Name oder Logo links in der Navigation. Logo vor Text; ohne beides bleibt ein leerer Platzhalter (das Menü behält seine Position). */
+function brand_html(array $b, string $href): string
+{
+    $logo = trim((string)($b['brand_logo'] ?? ''));
+    $url = $logo !== '' ? upload_url($logo) : '';
+    if ($url !== '') {
+        return '<a class="logo logo-img" href="' . e($href) . '"><img src="' . e($url) . '" alt="' . e((string)($b['brand_logo_alt'] ?? '')) . '"' . img_attrs($logo) . '></a>';
+    }
+    $t = trim((string)($b['brand_text'] ?? ''));
+    if ($t === '') {
+        return '<span class="logo-ph" aria-hidden="true"></span>';
+    }
+    if (preg_match('~^(\S+\.)\s+(.+)$~u', $t, $m)) {
+        return '<a class="logo" href="' . e($href) . '"><span class="it">' . e($m[1]) . '</span> ' . e($m[2]) . '</a>';
+    }
+    return '<a class="logo" href="' . e($href) . '">' . e($t) . '</a>';
+}

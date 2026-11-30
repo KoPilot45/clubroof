@@ -46,10 +46,10 @@ $asset = fn(string $f) => AR_BASE . '/assets/' . $f . '?v=' . @filemtime(AR_ROOT
 <?php endif; ?>
 </head>
 <body class="<?= $isHome ? 'home' : 'sub' ?>" data-route="<?= e($route) ?>" data-stat="<?= e(AR_BASE . '/stat.php') ?>" data-page="<?= e($route . ($L === 'en' ? '-en' : '')) ?>" data-lb="<?= e(tr('Bild vergrößern')) ?>|<?= e(tr('Vorheriges Foto')) ?>|<?= e(tr('Nächstes Foto')) ?>|<?= e(tr('Foto schließen')) ?>|<?= e(tr('von')) ?>">
-<a class="skip" href="#inhalt"><?= e($site['skip_label']) ?></a>
+<a class="skip" href="#inhalt"><?= e(tr('Zum Inhalt springen')) ?></a>
 <header class="hd<?= $isHome ? ' over' : '' ?>" id="kopf" data-hd>
   <div class="hd-in">
-    <a class="logo" href="<?= e(lang_url($L, 'home')) ?>"><span class="it"><?= e(mb_substr($site['first'], 0, 1)) ?>.</span> <?= e($site['last']) ?></a>
+    <?= brand_html($navBrand, lang_url($L, 'home')) ?>
     <nav class="nav" aria-label="<?= e(tr('Hauptnavigation')) ?>">
 <?php foreach (nav_pages() as $k => $p): ?>
       <a href="<?= e(lang_url($L, $k)) ?>"<?= $route === $k ? ' aria-current="page"' : '' ?>><?= e($p[2]) ?></a>
@@ -60,7 +60,7 @@ $asset = fn(string $f) => AR_BASE . '/assets/' . $f . '?v=' . @filemtime(AR_ROOT
   </div>
 </header>
 <div class="mnav" id="mnav" hidden role="dialog" aria-modal="true" aria-label="<?= e(tr('Mobile Navigation')) ?>">
-  <div class="mnav-top"><a class="logo" href="<?= e(lang_url($L, 'home')) ?>"><span class="it"><?= e(mb_substr($site['first'], 0, 1)) ?>.</span> <?= e($site['last']) ?></a><button class="mclose" type="button" aria-label="<?= e(tr('Menü schließen')) ?>">×</button></div>
+  <div class="mnav-top"><?= brand_html($navBrand, lang_url($L, 'home')) ?><button class="mclose" type="button" aria-label="<?= e(tr('Menü schließen')) ?>">×</button></div>
 <?php foreach (nav_pages() as $k => $p): ?>
   <a class="m" href="<?= e(lang_url($L, $k)) ?>"<?= $route === $k ? ' aria-current="page"' : '' ?>><?= e($p[2]) ?></a>
 <?php endforeach; ?>

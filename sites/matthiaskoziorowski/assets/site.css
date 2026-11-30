@@ -588,3 +588,4 @@ img{animation:mk-fade .9s ease both}
 
 .tls.tls-nd{display:none}
 @media (max-width:860px){.tls.tls-nd{display:block}.tls.tls-nm{display:none}}
+.logo-img img{display:block;height:34px;width:auto;max-width:200px}.logo-ph{display:block;min-width:1px}

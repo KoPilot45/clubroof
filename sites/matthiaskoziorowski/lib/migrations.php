@@ -211,6 +211,32 @@ function run_migrations(PDO $pdo): void
         }
     }
 
+    // Name & Kopfzeile wandert in den Footer-Bereich; Vita-Entwurf A (Sofa-Porträt, Leiter-Band); fehlende englische Texte ergänzen
+    if (!in_array('site_footer_v1', $applied, true)) {
+        $applied[] = 'site_footer_v1';
+        try {
+            migrate_site_into_footer($pdo);
+        } catch (Throwable $e) {
+            error_log('site_footer_v1: ' . $e->getMessage());
+        }
+    }
+    if (!in_array('vita_a_v1', $applied, true)) {
+        $applied[] = 'vita_a_v1';
+        try {
+            migrate_vita_variant_a();
+        } catch (Throwable $e) {
+            error_log('vita_a_v1: ' . $e->getMessage());
+        }
+    }
+    if (!in_array('en_fill_v3', $applied, true)) {
+        $applied[] = 'en_fill_v3';
+        try {
+            migrate_en_fill_v3();
+        } catch (Throwable $e) {
+            error_log('en_fill_v3: ' . $e->getMessage());
+        }
+    }
+
     if (count($applied) !== $before) {
         $json = json_encode($applied);
         $exists = $pdo->query("SELECT 1 FROM ar_settings WHERE grp = '_migrations'")->fetchColumn();
@@ -540,5 +566,124 @@ function migrate_sharper_photos(): void
         if (!str_contains(basename($f), '.s240.')) {
             @unlink($f);
         }
+    }
+}
+
+
+/** Vorname, Nachname und Untertitel (frühere Gruppe „site“) in die Gruppe „footer“ übernehmen, nur in leere Felder; danach die alte Zeile löschen. */
+function migrate_site_into_footer(PDO $pdo): void
+{
+    $st = $pdo->prepare("SELECT data, draft FROM ar_settings WHERE grp = 'site'");
+    $st->execute();
+    $old = $st->fetch();
+    if (!$old) {
+        return;
+    }
+    $keys = ['first', 'last', 'tagline', 'tagline_en', 'tagline_en_src'];
+    $st2 = $pdo->prepare("SELECT data, draft FROM ar_settings WHERE grp = 'footer'");
+    $st2->execute();
+    $new = $st2->fetch();
+    if (!$new) {
+        $pdo->prepare("INSERT INTO ar_settings (grp, data, updated_at, updated_by) VALUES ('footer', '{}', ?, 'migration')")->execute([time()]);
+        $new = ['data' => '{}', 'draft' => null];
+    }
+    foreach (['data', 'draft'] as $col) {
+        $o = $old[$col] !== null ? json_decode((string)$old[$col], true) : null;
+        if (!is_array($o)) {
+            continue;
+        }
+        $n = $new[$col] !== null ? json_decode((string)$new[$col], true) : ($col === 'draft' ? json_decode((string)$new['data'], true) : []);
+        $n = is_array($n) ? $n : [];
+        foreach ($keys as $k) {
+            if (isset($o[$k]) && (!isset($n[$k]) || $n[$k] === '')) {
+                $n[$k] = $o[$k];
+            }
+        }
+        $pdo->prepare("UPDATE ar_settings SET $col = ? WHERE grp = 'footer'")->execute([json_encode($n, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]);
+    }
+    $pdo->prepare("DELETE FROM ar_settings WHERE grp = 'site'")->execute();
+}
+
+/** Vita nach Entwurf A: Sofa-Foto als Porträt, Poolleiter als breites Foto zwischen den Textblöcken. */
+function migrate_vita_variant_a(): void
+{
+    $up = AR_ROOT . '/uploads/';
+    if (!is_file($up . 'mk-sofa.webp') || !is_file($up . 'mk-leiter.webp')) {
+        return;
+    }
+    $v = setting('vita', true);
+    $v['portrait'] = 'mk-sofa.webp';
+    $v['portrait_alt'] = 'Matthias Koziorowski im lila gemusterten Hemd auf einem dunklen Sofa, den Kopf in die Hand gestützt';
+    $v['portrait_focus'] = '50,15';
+    $v['band_photo'] = 'mk-leiter.webp';
+    $v['band_photo_alt'] = 'Matthias Koziorowski im schwarzen Anzug steigt im grünen Wasser eine Poolleiter hinauf';
+    $v['band_photo_focus'] = '60,25';
+    save_setting('vita', $v, 'migration', true);
+}
+
+/** Englische Fassungen für bekannte deutsche Texte ergänzen (leer oder veraltet), eigene Übersetzungen bleiben unberührt. */
+function migrate_en_fill_v3(): void
+{
+    $p = 'Matthias Koziorowski ';
+    $dict = [
+        $p . 'im Smoking allein auf der Bühne' => $p . 'alone on stage in a tuxedo',
+        $p . 'in Schwarz-Weiß, die Arme verschränkt, an einer Steinsäule' => $p . 'in black and white, arms crossed, leaning against a stone column',
+        $p . 'im blauen Sakko, die Arme verschränkt' => $p . 'in a blue blazer with his arms crossed',
+        $p . 'im roten Cardigan vor einer rostigen Stahltür' => $p . 'in a red cardigan in front of a rusty steel door',
+        $p . 'im roten Cardigan an einem rostigen Geländer' => $p . 'in a red cardigan at a rusty railing',
+        $p . 'in Schwarz-Weiß beim Richten der Krawatte vor einem Spiegel' => $p . 'in black and white, adjusting his tie in front of a mirror',
+        $p . 'im blauen Anzug auf einem Gartenweg' => $p . 'in a blue suit on a garden path',
+        $p . 'in Schwarz-Weiß mit Mikrofon vor einem Publikum' => $p . 'in black and white with a microphone in front of an audience',
+        $p . 'mit Mikrofon im weißen Hemd mit Hosenträgern' => $p . 'with a microphone, in a white shirt with suspenders',
+        $p . 'im blauen Sakko vor blühenden Kirschbäumen' => $p . 'in a blue blazer in front of blossoming cherry trees',
+        $p . 'mit einer Frau auf einer Treppe vor einem Schloss' => $p . 'with a woman on a staircase in front of a castle',
+        $p . 'sitzt auf einer Leiter vor einem Hot-Dog-Schild' => $p . 'sitting on a ladder in front of a hot dog sign',
+        'Szene aus einer Produktion der Oper Halle mit Matthias Koziorowski' => 'Scene from a production at Oper Halle with Matthias Koziorowski',
+        'Szene auf der Bühne mit Matthias Koziorowski in einem weißen Raum' => 'Stage scene with Matthias Koziorowski in a white room',
+        $p . 'in Kostüm in einer märchenhaften Bühnenszene' => $p . 'in costume in a fairy-tale stage scene',
+        $p . 'im Smoking vor dem Ensemble auf der Bühne' => $p . 'in a tuxedo in front of the ensemble on stage',
+        $p . 'als Figur im Westernkostüm vor einer Backsteinwand' => $p . 'as a character in a western costume in front of a brick wall',
+        $p . 'mit einer Sängerin im weißen Kleid auf der Bühne' => $p . 'with a singer in a white dress on stage',
+        $p . 'und eine Sängerin im gelb beleuchteten Mauerdurchbruch' => $p . 'and a singer in a yellow-lit wall opening',
+        $p . 'im lila gemusterten Hemd auf einem dunklen Sofa, den Kopf in die Hand gestützt' => $p . 'in a purple patterned shirt on a dark sofa, resting his head on his hand',
+        $p . 'im schwarzen Anzug steigt im grünen Wasser eine Poolleiter hinauf' => $p . 'in a black suit climbing a pool ladder out of the green water',
+        'Über mich' => 'About me',
+    ];
+    foreach (ui_en() + ui_en_defaults() as $de => $en) {
+        if ($en !== '' && !isset($dict[$de])) {
+            $dict[$de] = $en;
+        }
+    }
+    $s = schema();
+    $changes = [];
+    $scan = function (array $fields, array $vals, string $kind, string $ref) use ($dict, &$changes) {
+        foreach ($fields as $f) {
+            if ($f['type'] === 'section' || $f['type'] === 'gallery' || !field_translatable($f)) {
+                continue;
+            }
+            $de = trim((string)($vals[$f['key']] ?? ''));
+            if ($de === '' || !isset($dict[$de])) {
+                continue;
+            }
+            $en = trim((string)($vals[$f['key'] . '_en'] ?? ''));
+            $src = (string)($vals[$f['key'] . '_en_src'] ?? '');
+            $stale = $en !== '' && $src !== '' && $src !== tr_src($de);
+            if ($en === '' || $stale) {
+                $changes[$kind . ':' . $ref . ':' . $f['key']] = $dict[$de];
+            }
+        }
+    };
+    foreach (['hero', 'vita', 'navigation_dummy'] as $g) {
+        if (isset($s['groups'][$g])) {
+            $scan($s['groups'][$g]['fields'], setting($g, true), 'g', $g);
+        }
+    }
+    foreach (['gallery', 'navigation'] as $coll) {
+        foreach (items($coll, false, true) as $it) {
+            $scan($s['collections'][$coll]['fields'], $it, 'c', (string)$it['_id']);
+        }
+    }
+    if ($changes) {
+        save_translations($changes);
     }
 }

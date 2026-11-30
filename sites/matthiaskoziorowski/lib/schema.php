@@ -187,14 +187,13 @@ function schema(): array
     ];
 
     // ---------- Einzelbereiche ----------
-    $s['groups']['site'] = [
-        'label' => 'Name & Kopfzeile',
-        'help' => 'Name und Untertitel in Kopfzeile, Footer und Titel. Titel und Beschreibung für Suchmaschinen stehen unter „SEO & Suche“.',
+    $s['groups']['nav_brand'] = [
+        'label' => 'Name oder Logo in der Navigation',
+        'help' => 'Links in der Kopfzeile und im Mobilmenü. Ein Logo hat Vorrang vor dem Text. Ist beides leer, erscheint dort nichts.',
         'fields' => [
-            f('text', 'first', 'Vorname', ['max' => 40, 'default' => 'Matthias', 'tr' => false]),
-            f('text', 'last', 'Nachname', ['max' => 40, 'default' => 'Koziorowski', 'tr' => false]),
-            f('text', 'tagline', 'Untertitel', ['max' => 40, 'default' => 'Tenor']),
-            f('text', 'skip_label', 'Sprunglink „Zum Inhalt“', ['max' => 30, 'default' => 'Zum Inhalt springen', 'dict' => true]),
+            f('text', 'brand_text', 'Name als Text', ['max' => 40, 'default' => 'M. Koziorowski', 'tr' => false, 'hint' => 'Ein Kürzel mit Punkt am Anfang (z. B. „M.“) erscheint kursiv.']),
+            f('image', 'brand_logo', 'Logo (Bild)', ['hint' => 'Am besten PNG oder SVG mit transparentem Hintergrund, etwa 3:1 breit.']),
+            f('text', 'brand_logo_alt', 'Bildbeschreibung des Logos (Alt-Text)', ['max' => 80, 'default' => 'Matthias Koziorowski', 'tr' => false]),
         ],
     ];
     $s['groups']['hero'] = [
@@ -233,7 +232,7 @@ function schema(): array
             f('text', 'portrait_alt', 'Bildbeschreibung (Alt-Text)', ['max' => 160, 'required' => true]),
             f('text', 'credit', 'Fotonachweis', ['max' => 80, 'default' => 'Klaudia Taday', 'tr' => false]),
             f('url', 'credit_url', 'Fotonachweis: Link', ['default' => 'https://www.klaudiataday.com/']),
-            f('section', '', 'Fakten'),
+            f('section', '', 'Angaben nur für Suchmaschinen (auf der Seite nicht sichtbar)'),
             f('text', 'born', 'Geboren', ['max' => 80, 'default' => '27.06.1986 in Essen']),
             f('text', 'voice', 'Stimmfach', ['max' => 40, 'default' => 'Tenor']),
             f('text', 'education', 'Ausbildung', ['max' => 200, 'default' => 'Folkwang Universität der Künste bei Prof. KS Wolfgang Millgramm']),
@@ -348,7 +347,11 @@ function schema(): array
     ];
     $s['groups']['footer'] = [
         'label' => 'Footer',
+        'help' => 'Name und Untertitel erscheinen im Footer, auf der Startseite und in den Seitentiteln. Titel und Beschreibung für Suchmaschinen stehen unter „SEO & Suche“.',
         'fields' => [
+            f('text', 'first', 'Vorname', ['max' => 40, 'default' => 'Matthias', 'tr' => false]),
+            f('text', 'last', 'Nachname', ['max' => 40, 'default' => 'Koziorowski', 'tr' => false]),
+            f('text', 'tagline', 'Untertitel', ['max' => 40, 'default' => 'Tenor']),
             f('text', 'copyright', 'Copyright-Zeile', ['max' => 120, 'default' => '© Matthias Koziorowski', 'tr' => false]),
             f('text', 'follow', 'Überschrift „Folgen“', ['max' => 30, 'default' => 'Folgen', 'dict' => true]),
             f('text', 'pages_label', 'Überschrift „Seiten“', ['max' => 30, 'default' => 'Seiten', 'dict' => true]),
@@ -437,10 +440,10 @@ function admin_nav(): array
             ['c', 'agencies', 'Agenturen', 'Management und Agenturen.'],
             ['c', 'social', 'Social-Media-Profile', 'Instagram, Facebook, YouTube.'],
         ]],
-        'seite' => ['Seite', 'palette', 'Name, Navigation und Footer.', [
+        'seite' => ['Seite', 'palette', 'Navigation, Logo und Footer.', [
             ['c', 'navigation', 'Navigation', 'Menüpunkte umbenennen, Reihenfolge ändern, ausblenden.'],
-            ['g', 'site', 'Name & Kopfzeile', 'Name, Untertitel.'],
-            ['g', 'footer', 'Footer', 'Copyright und Beschriftungen.'],
+            ['g', 'nav_brand', 'Name oder Logo', 'Was links in der Navigation steht: Text oder Logo.'],
+            ['g', 'footer', 'Footer', 'Name, Untertitel, Copyright und Beschriftungen.'],
         ]],
         'englisch' => ['Englisch', 'globe', 'Die englische Fassung der Seite.', [
             ['p', 'translate', 'Übersetzungstabelle', 'Deutsch und Englisch nebeneinander.'],

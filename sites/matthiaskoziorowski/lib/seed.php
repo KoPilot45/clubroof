@@ -38,7 +38,6 @@ function seed_defaults(PDO $pdo): void
     $hero = $gal[1];
     $portrait = $gal[2];
 
-    $set('site', []);
     $set('seo', []);
     $set('hero', [
         'quote' => 'Großgewachsen, gutaussehend und mit einem schmelzreichen, warmen Tenor, der über strahlende Höhen verfügt.',
@@ -87,7 +86,7 @@ function seed_defaults(PDO $pdo): void
     $set('footer', []);
     $set('legal', legal_defaults());
 
-    $add('navigation', array_map(fn($k, $p) => ['label' => $p[2], 'page' => $k, 'published' => true], array_keys(site_pages()), site_pages()));
+    $add('navigation', array_map(fn($k, $p) => ['label' => $p[2], 'label_en' => (ui_en() + ui_en_defaults())[$p[2]] ?? $p[2], 'label_en_src' => tr_src($p[2]), 'page' => $k, 'published' => true], array_keys(site_pages()), site_pages()));
 
     $add('social', [
         ['label' => 'Instagram', 'url' => 'https://www.instagram.com/matthiaskoziorowski/', 'published' => true],

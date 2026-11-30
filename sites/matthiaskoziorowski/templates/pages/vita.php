@@ -9,12 +9,6 @@
 <?php if (trim((string)$vita['credit']) !== ''): $cu = safe_url((string)$vita['credit_url']); ?>
       <div class="credit"><?= e(tr('Foto:')) ?> <?php if ($cu): ?><a href="<?= e($cu) ?>" target="_blank" rel="noopener noreferrer"><?= e($vita['credit']) ?></a><?php else: ?><?= e($vita['credit']) ?><?php endif; ?></div>
 <?php endif; ?>
-      <dl class="facts">
-        <div class="fact"><dt><?= e(tr('Geboren')) ?></dt><dd><?= e($vita['born']) ?></dd></div>
-        <div class="fact"><dt><?= e(tr('Stimmfach')) ?></dt><dd><?= e($vita['voice']) ?></dd></div>
-        <div class="fact"><dt><?= e(tr('Ausbildung')) ?></dt><dd><?= e($vita['education']) ?></dd></div>
-        <div class="fact"><dt><?= e(tr('Betreut von')) ?></dt><dd><?= e($vita['mentor']) ?></dd></div>
-      </dl>
     </div>
     <div class="vita-main">
       <div class="vita-lead"><?= e($vita['lead']) ?></div>

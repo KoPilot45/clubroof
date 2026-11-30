@@ -183,6 +183,9 @@ function item(int $id): ?array
 
 function setting(string $grp, bool $admin = false): array
 {
+    if ($grp === 'site') {
+        $grp = 'footer'; // Name und Untertitel gehören zum Footer-Bereich
+    }
     $def = schema()['groups'][$grp] ?? null;
     if (!$def) {
         return [];
