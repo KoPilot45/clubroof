@@ -14,6 +14,8 @@ RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 # Hauptadresse ist www.matthiaskoziorowski.de (wie bisher): ohne www dorthin umleiten
 RewriteCond %{HTTP_HOST} ^matthiaskoziorowski\.de$ [NC]
+# Der Cronjob bei Ionos ruft ohne www auf und soll nicht umgeleitet werden
+RewriteCond %{REQUEST_URI} !^/cron\.php$
 RewriteRule ^ https://www.matthiaskoziorowski.de%{REQUEST_URI} [L,R=301]
 # robots.txt/sitemap.xml/llms.txt (falls die Dateien fehlen)
 RewriteCond %{REQUEST_FILENAME} !-f
