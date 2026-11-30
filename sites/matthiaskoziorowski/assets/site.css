@@ -578,3 +578,10 @@ img{animation:mk-fade .9s ease both}
   .rep-sticky .tab em{font-size:12px}
 }
 .rep-sticky .tabs{margin-top:0}
+
+/* Dunkle Vollflächen: dezenter warmer Lichtkegel von links oben (kein Muster, keine Bilddatei) */
+:root{--spot:radial-gradient(circle at 14% -6%,rgba(200,164,106,.11),rgba(200,164,106,0) 60%)}
+.hd,.next-card,.ev-hero,.ag-c,.media-ink,.ft,.tls-card{background-image:var(--spot)}
+.hd.over.stuck{background-image:var(--spot)}
+.hd.over{background-image:linear-gradient(180deg,rgba(14,13,12,.62),rgba(14,13,12,0))}
+.hd.over.stuck{background-image:var(--spot)}
