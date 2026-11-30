@@ -28,7 +28,7 @@ $overlay = function (string $svc, string $title, string $text, string $yes) use 
 <?php if ($vids): $first = $vids[0]; ?>
     <div class="vid" data-consent="youtube" data-videos>
       <div class="vid-main" data-stage>
-        <?php if ($thumbOf($first) !== ''): ?><img class="vid-thumb" src="<?= e($thumbOf($first)) ?>" alt="" width="640" height="360" data-thumb><?php endif; ?>
+        <?php if ($thumbOf($first) !== ''): ?><img class="vid-thumb" src="<?= e($thumbOf($first)) ?>" alt="" width="640" height="360" fetchpriority="high" data-thumb><?php endif; ?>
         <div class="vid-cap" data-cap><?= e($first['_title']) ?></div>
       </div>
       <div class="vid-list">

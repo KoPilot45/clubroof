@@ -24,10 +24,12 @@ $cats = repertoire_categories();
   <p class="eyebrow"><?= e($pages['rep_intro']) ?></p>
   <h1 class="pg-title"><?= e($pages['rep_title']) ?></h1>
 <?php endif; ?>
+  <div class="rep-sticky" data-sticky>
   <div class="tabs" role="tablist" aria-label="<?= e(tr('Liste wählen')) ?>">
 <?php $i = 0; foreach ($cats as $key => $label): ?>
     <button class="tab" role="tab" type="button" id="tab-<?= e($key) ?>" aria-controls="p-<?= e($key) ?>" aria-selected="<?= $i === 0 ? 'true' : 'false' ?>"><?= e(tr($label)) ?> <em><?= count($groups[$key]) ?></em></button>
 <?php $i++; endforeach; ?>
+  </div>
   </div>
 <?php $i = 0; foreach ($cats as $key => $label): $withRole = $key !== 'konzert'; ?>
   <div class="rep-panel" role="tabpanel" id="p-<?= e($key) ?>" aria-labelledby="tab-<?= e($key) ?>">

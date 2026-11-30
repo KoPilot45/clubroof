@@ -41,7 +41,6 @@ $asset = fn(string $f) => AR_BASE . '/assets/' . $f . '?v=' . @filemtime(AR_ROOT
 <link rel="preload" href="<?= e(AR_BASE . '/assets/fonts/cormorant-garamond-normal-400-latin.woff2') ?>" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="<?= e(AR_BASE . '/assets/fonts/cormorant-garamond-italic-400-latin.woff2') ?>" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="<?= e(AR_BASE . '/assets/fonts/jost-normal-400-latin.woff2') ?>" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="<?= e($asset('fonts.css')) ?>">
 <link rel="stylesheet" href="<?= e($asset('site.css')) ?>">
 <?php if ($jsonld !== ''): ?><script type="application/ld+json"><?= $jsonld ?></script>
 <?php endif; ?>

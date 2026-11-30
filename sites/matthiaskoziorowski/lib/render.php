@@ -391,3 +391,145 @@ function build_jsonld(array $seo, array $site, array $socialUrls, array $events)
     }
     return (string)json_encode(['@context' => 'https://schema.org', '@graph' => array_map('prune', $graph)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);
 }
+
+/** Postanschrift aus zwei bis drei Zeilen („Straße“, „PLZ Ort“, „Land“) für Schema.org. */
+function jsonld_address(string $addr): array
+{
+    $l = lines_of($addr);
+    if (!$l) {
+        return [];
+    }
+    $a = ['@type' => 'PostalAddress', 'streetAddress' => $l[0]];
+    if (isset($l[1]) && preg_match('~^(?:[A-Z]{1,2}-)?(\d{4,5})\s+(.+?)(?:\s*\(([A-Z]{2})\))?$~u', $l[1], $m)) {
+        $a['postalCode'] = $m[1];
+        $loc = array_map('trim', explode(',', $m[2]));
+        $a['addressLocality'] = $loc[0];
+        if (isset($loc[1]) && $loc[1] !== '') {
+            $a['addressCountry'] = $loc[1];
+        }
+    } elseif (isset($l[1])) {
+        $a['addressLocality'] = $l[1];
+    }
+    if (isset($l[2])) {
+        $a['addressCountry'] = $l[2];
+    }
+    return $a;
+}
+
+/**
+ * Strukturierte Daten (JSON-LD) für jede Seite: Person und WebSite, Seitentyp mit Brotkrumen und je nach Seite
+ * Termine (Event), Videos (VideoObject), Fotos mit Urheber (ImageObject) und Ansprechpartner (ContactPoint).
+ */
+function build_jsonld_page(string $route, array $seo, array $site, array $socialUrls, array $events, string $pageTitle, string $pageDesc): string
+{
+    if ($route === 'notfound') {
+        return '';
+    }
+    $L = current_lang();
+    $name = trim($site['first'] . ' ' . $site['last']);
+    $pid = abs_url('/#person');
+    $home = abs_url($L === 'en' ? '/en/' : '/');
+    $url = abs_url(page_path($L, $route));
+    $same = array_values(array_unique(array_filter(array_merge(lines_of((string)$seo['same_as']), $socialUrls))));
+    $hero = setting('hero');
+    $heroImg = upload_url((string)$hero['photo']) ? abs_url(upload_url((string)$hero['photo'])) : '';
+    $vita = setting('vita');
+    $full = in_array($route, ['home', 'vita', 'kontakt'], true);
+    $person = ['@type' => 'Person', '@id' => $pid, 'name' => $name, 'url' => abs_url('/')];
+    if ($full) {
+        $person += [
+            'jobTitle' => $seo['job_title'], 'description' => $seo['description'], 'image' => $heroImg,
+            'homeLocation' => $seo['location'] ? ['@type' => 'Place', 'address' => ['@type' => 'PostalAddress', 'addressLocality' => $seo['location'], 'addressCountry' => strtoupper((string)$seo['country'])]] : '',
+            'sameAs' => $same, 'knowsAbout' => lines_of((string)$seo['knows_about']),
+        ];
+        // Geburtsdatum und -ort („27.06.1986 in Essen“) sowie die Hochschule aus der Vita
+        if (preg_match('~^(\d{1,2})\.(\d{1,2})\.(\d{4})\s+in\s+(.+)$~u', trim((string)($vita['born'] ?? '')), $bm)) {
+            $person['birthDate'] = sprintf('%04d-%02d-%02d', $bm[3], $bm[2], $bm[1]);
+            $person['birthPlace'] = ['@type' => 'Place', 'name' => trim($bm[4])];
+        }
+        if (stripos((string)($vita['education'] ?? ''), 'Folkwang') !== false) {
+            $person['alumniOf'] = ['@type' => 'CollegeOrUniversity', 'name' => 'Folkwang Universität der Künste', 'url' => 'https://www.folkwang-uni.de/'];
+        }
+    }
+    $siteNode = ['@type' => 'WebSite', '@id' => abs_url('/#website'), 'url' => $home, 'name' => $seo['title'], 'inLanguage' => $L, 'publisher' => ['@id' => $pid]];
+    $types = ['vita' => 'ProfilePage', 'kontakt' => 'ContactPage', 'presse' => 'CollectionPage', 'repertoire' => 'CollectionPage', 'auftritte' => 'CollectionPage', 'media' => 'CollectionPage'];
+    $page = ['@type' => $types[$route] ?? 'WebPage', '@id' => $url . '#webpage', 'url' => $url, 'name' => $pageTitle, 'description' => $pageDesc, 'inLanguage' => $L,
+        'isPartOf' => ['@id' => abs_url('/#website')], 'breadcrumb' => ['@id' => $url . '#breadcrumb']];
+    if (in_array($route, ['home', 'vita'], true)) {
+        $page[$route === 'vita' ? 'mainEntity' : 'about'] = ['@id' => $pid];
+    }
+    if ($heroImg !== '') {
+        $page['primaryImageOfPage'] = ['@type' => 'ImageObject', 'url' => $heroImg];
+    }
+    $labels = ['vita' => 'Vita', 'presse' => 'Presse', 'repertoire' => 'Repertoire', 'auftritte' => 'Auftritte', 'media' => 'Media', 'kontakt' => 'Kontakt', 'impressum' => 'Impressum', 'datenschutz' => 'Datenschutz'];
+    $crumbs = [['@type' => 'ListItem', 'position' => 1, 'name' => tr('Home'), 'item' => $home]];
+    if ($route !== 'home') {
+        $crumbs[] = ['@type' => 'ListItem', 'position' => 2, 'name' => tr($labels[$route] ?? $pageTitle), 'item' => $url];
+    }
+    $graph = [$person, $siteNode, $page, ['@type' => 'BreadcrumbList', '@id' => $url . '#breadcrumb', 'itemListElement' => $crumbs]];
+
+    // Termine (Startseite: die nächsten zehn, Auftritte: alle kommenden)
+    if (in_array($route, ['home', 'auftritte'], true)) {
+        $evUrl = abs_url(page_path($L, 'auftritte'));
+        foreach (array_slice($events, 0, $route === 'home' ? 10 : 60) as $ev) {
+            $graph[] = [
+                '@type' => 'Event', 'name' => $ev['title'], 'url' => $evUrl,
+                'startDate' => event_all_day($ev) ? date('Y-m-d', (int)$ev['_start']) : date('c', (int)$ev['_start']),
+                'endDate' => $ev['_end'] ? (event_all_day($ev) ? date('Y-m-d', (int)$ev['_end']) : date('c', (int)$ev['_end'])) : '',
+                'eventStatus' => 'https://schema.org/EventScheduled', 'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
+                'location' => $ev['location'] ? ['@type' => 'Place', 'name' => event_place($ev), 'address' => $ev['location']] : '',
+                'image' => $heroImg, 'performer' => ['@id' => $pid], 'organizer' => ['@id' => $pid], 'inLanguage' => $L,
+            ];
+        }
+    }
+    // Videos
+    if ($route === 'media') {
+        foreach (array_slice(videos_shown(), 0, 25) as $v) {
+            $th = trim((string)$v['thumb']) !== '' ? abs_url(upload_url((string)$v['thumb'])) : 'https://i.ytimg.com/vi/' . $v['yt_id'] . '/hqdefault.jpg';
+            $graph[] = [
+                '@type' => 'VideoObject', 'name' => $v['_title'], 'description' => $v['_title'] . ' – ' . $name,
+                'thumbnailUrl' => $th, 'uploadDate' => preg_match('~^\d{4}-\d{2}-\d{2}$~', (string)$v['yt_date']) ? $v['yt_date'] : '',
+                'embedUrl' => 'https://www.youtube-nocookie.com/embed/' . $v['yt_id'], 'contentUrl' => 'https://www.youtube.com/watch?v=' . $v['yt_id'],
+                'publisher' => ['@id' => $pid], 'inLanguage' => $L,
+            ];
+        }
+        // Fotos mit Urheber und Bildnachweis
+        foreach (array_slice(items_shown('gallery'), 0, 40) as $g) {
+            if (upload_url((string)$g['image']) === '') {
+                continue;
+            }
+            $cr = trim((string)$g['credit']);
+            $graph[] = [
+                '@type' => 'ImageObject', 'contentUrl' => abs_url(upload_url((string)$g['image'])), 'name' => $g['alt'], 'caption' => $g['alt'],
+                'creator' => $cr !== '' ? ['@type' => 'Person', 'name' => $cr, 'url' => safe_url((string)$g['credit_url'])] : '',
+                'creditText' => $cr, 'copyrightNotice' => $cr !== '' ? '© ' . $cr : '', 'about' => ['@id' => $pid],
+            ];
+        }
+    }
+    // Kontakt: Management und Agenturen
+    if ($route === 'kontakt') {
+        $contact = setting('contact');
+        $cps = [];
+        foreach (items_shown('agencies') as $a) {
+            $cps[] = [
+                '@type' => 'ContactPoint', 'contactType' => trim((string)$a['role']) !== '' ? $a['role'] : 'management', 'name' => $a['name'],
+                'telephone' => trim((string)$a['phone']), 'url' => safe_url((string)$a['url']),
+            ];
+            $graph[] = [
+                '@type' => 'Organization', '@id' => $url . '#agency-' . (int)($a['_id'] ?? 0), 'name' => $a['name'], 'description' => $a['role'],
+                'address' => jsonld_address((string)$a['address']), 'telephone' => trim((string)$a['phone']), 'url' => safe_url((string)$a['url']),
+            ];
+        }
+        foreach ($graph as $k => $node) {
+            if (($node['@id'] ?? '') === $pid) {
+                if (trim((string)($contact['email'] ?? '')) !== '' || $cps) {
+                    $graph[$k]['contactPoint'] = array_merge($cps, trim((string)($contact['email'] ?? '')) !== '' ? [['@type' => 'ContactPoint', 'contactType' => 'direct', 'telephone' => trim((string)($contact['phone'] ?? ''))]] : []);
+                }
+                if (trim((string)($contact['address'] ?? '')) !== '') {
+                    $graph[$k]['address'] = jsonld_address((string)$contact['address']);
+                }
+            }
+        }
+    }
+    return (string)json_encode(['@context' => 'https://schema.org', '@graph' => array_map('prune', $graph)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);
+}

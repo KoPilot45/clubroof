@@ -151,6 +151,11 @@ function run_migrations(PDO $pdo): void
         }
     }
 
+    // Strukturierte Daten auf allen Seiten, Zeitstrahl, sticky Reiter: Seitenzwischenspeicher neu aufbauen
+    if (!in_array('jsonld_v2', $applied, true)) {
+        $applied[] = 'jsonld_v2';
+    }
+
     // Englische Seiten liegen unter /en/: Seitenverzeichnis, Cache und Suchdateien neu schreiben
     if (!in_array('en_folder_v1', $applied, true)) {
         $applied[] = 'en_folder_v1';

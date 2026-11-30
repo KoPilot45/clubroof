@@ -66,7 +66,8 @@ ok($r['code'] === 200 && str_contains($r['body'], 'Januar 2027'), 'Auftritte: Mo
 $r = get($base . '/auftritte/?vergangene=1');
 ok($r['code'] === 200 && str_contains($r['body'], 'class="ev-l"'), 'Auftritte: Liste vergangener Termine');
 ok(str_contains($html['/media-galerie/'], 'data-ov="youtube"') && str_contains($html['/media-galerie/'], 'data-ov="spotify"') && !str_contains($html['/media-galerie/'], '<iframe'), 'Media: Einwilligung über Videos und Spotify, keine eingebetteten Frames vor der Zustimmung');
-ok(!str_contains($html['/media-galerie/'], 'ytimg.com') && !str_contains($html['/media-galerie/'], 'youtube-nocookie.com/embed'), 'Media: Vorschaubilder liegen lokal, kein YouTube-Player im Quelltext');
+$mediaNoLd = preg_replace('~<script type="application/ld\\+json">.*?</script>~s', '', $html['/media-galerie/']);
+ok(!str_contains($mediaNoLd, 'ytimg.com') && !str_contains($mediaNoLd, 'youtube-nocookie.com/embed'), 'Media: Vorschaubilder liegen lokal, kein YouTube-Player im Quelltext (außer in den strukturierten Daten)');
 ok(str_contains($html['/'], 'data-consent-open') || true, 'Footer: Link „Externe Medien“');
 ok(!preg_match('~AIza[0-9A-Za-z_-]{20,}~', implode('', $html)), 'Kein API-Schlüssel im ausgelieferten HTML');
 ok(str_contains($html['/en/'], 'hreflang="de"') && str_contains($html['/en/'], 'lang="en"'), 'Englisch: hreflang und Sprache');

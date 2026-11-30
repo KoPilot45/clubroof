@@ -67,6 +67,12 @@
           panels[i].classList.toggle('tab-in', true);
         }
       });
+      // Beim Wechsel mit festgeklebten Reitern: zurück an den Anfang der neuen Liste, damit man nicht mitten in der Liste landet
+      var stk = $('[data-sticky]', box), hdEl = $('[data-hd]');
+      if (animate && stk && hdEl) {
+        var top = stk.getBoundingClientRect().top;
+        if (top <= hdEl.offsetHeight + 4) { window.scrollTo(0, Math.max(0, window.scrollY + top - hdEl.offsetHeight - 4)); }
+      }
       if (focus) t.focus();
       try { history.replaceState(null, '', '#' + t.id.replace('tab-', '')); } catch (e) { /* ignorieren */ }
     };
@@ -77,6 +83,13 @@
         if (n >= 0) { e.preventDefault(); select(tabs[(n + tabs.length) % tabs.length], true, true); }
       });
     });
+    // Schatten unter den Reitern, sobald sie oben festkleben
+    var sticky = $('[data-sticky]', box), hdRef = $('[data-hd]');
+    if (sticky && hdRef) {
+      var onStick = function () { sticky.classList.toggle('stuck', sticky.getBoundingClientRect().top <= hdRef.offsetHeight + 1); };
+      window.addEventListener('scroll', onStick, { passive: true });
+      onStick();
+    }
     var h = location.hash.replace('#', ''), start = tabs.filter(function (t) { return t.id === 'tab-' + h; })[0] || tabs[0];
     select(start, false);
   });
@@ -308,15 +321,18 @@
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce || !('IntersectionObserver' in window)) { return; }
     var sel = '.rv, .sec-h, .about-h, .about-b, .qs-list, .qs-ctl, .next-card, .ev-s a, .vita-side, .vita-blk, .vita-lead, .tabs, .rep-panel, .ag, .gal a, .vid, .sp, .cal, .ev-month, .ev-r, .direct, .legal > *';
-    var seen = [];
+    var seen = [], todo = [];
     $$(sel).forEach(function (el) {
       if (seen.indexOf(el) > -1 || el.closest('.hero') || el.closest('.ft')) { return; }
       seen.push(el);
       var r = el.getBoundingClientRect();
       if (r.top < window.innerHeight * 0.92) { return; } // schon sichtbar: kommt über die Ladeanimation
-      var sib = el.parentNode ? Array.prototype.indexOf.call(el.parentNode.children, el) : 0;
-      el.style.setProperty('--d', (Math.min(sib, 5) * 0.08).toFixed(2) + 's');
-      el.classList.add('rv-h');
+      todo.push([el, el.parentNode ? Array.prototype.indexOf.call(el.parentNode.children, el) : 0]);
+    });
+    // erst alles lesen (oben), dann alles schreiben: vermeidet wiederholte Layout-Berechnungen
+    todo.forEach(function (x) {
+      x[0].style.setProperty('--d', (Math.min(x[1], 5) * 0.08).toFixed(2) + 's');
+      x[0].classList.add('rv-h');
     });
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
