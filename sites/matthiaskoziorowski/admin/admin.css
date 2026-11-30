@@ -876,3 +876,8 @@ input[type=text],input[type=email],input[type=url],input[type=number],input[type
 .en-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
 .field[data-tr].en-open .pane-de{display:none}
 @media (prefers-reduced-motion:reduce){.fl[data-state=stale] .fstat::after{animation:none}}
+
+.bot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 4px;padding:12px 14px;border:1px solid var(--line);background:#fff}
+.bot-l{display:flex;align-items:center;gap:10px;margin:0;font-weight:500;cursor:pointer}
+.bot-l input{width:20px;height:20px;margin:0}
+.bot-s{font-size:13px;color:#6a655c}.bot.ok .bot-s{color:#14502f}.bot-ns{font-size:13px;color:#7d1d15}

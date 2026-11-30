@@ -535,7 +535,7 @@ function build_jsonld_page(string $route, array $seo, array $site, array $social
 }
 
 
-/** Name oder Logo links in der Navigation. Logo vor Text; ohne beides bleibt ein leerer Platzhalter (das Menü behält seine Position). */
+/** Name oder Logo links in der Navigation. Logo vor Text; ohne beides entfällt der Bereich und das Menü rückt nach links. */
 function brand_html(array $b, string $href): string
 {
     $logo = trim((string)($b['brand_logo'] ?? ''));
@@ -545,7 +545,7 @@ function brand_html(array $b, string $href): string
     }
     $t = trim((string)($b['brand_text'] ?? ''));
     if ($t === '') {
-        return '<span class="logo-ph" aria-hidden="true"></span>';
+        return '';
     }
     if (preg_match('~^(\S+\.)\s+(.+)$~u', $t, $m)) {
         return '<a class="logo" href="' . e($href) . '"><span class="it">' . e($m[1]) . '</span> ' . e($m[2]) . '</a>';

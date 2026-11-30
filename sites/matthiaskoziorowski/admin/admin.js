@@ -779,6 +779,43 @@
     });
   }
 
+  // ---- „Ich bin kein Roboter“: Beim Anhaken löst der Browser eine kleine Rechenaufgabe (SHA-256, führende Nullbits) ----
+  $$('[data-bot]').forEach(function (box) {
+    var cb = $('[data-bot-cb]', box);
+    var state = $('[data-bot-state]', box);
+    var tok = $('input[name=bot_t]', box);
+    var out = $('input[name=bot_n]', box);
+    var form = box.closest('form');
+    var btn = form ? $('[data-bot-btn]', form) : null;
+    var bits = parseInt(box.getAttribute('data-bits'), 10) || 14;
+    var ready = false;
+    if (btn) btn.disabled = true;
+    function ok(b) {
+      var full = bits >> 3, rest = bits & 7;
+      for (var i = 0; i < full; i++) if (b[i] !== 0) return false;
+      return rest === 0 || (b[full] >> (8 - rest)) === 0;
+    }
+    async function solve() {
+      if (!window.crypto || !crypto.subtle) { state.textContent = 'Dieser Browser kann die Prüfung nicht durchführen (HTTPS nötig).'; cb.checked = false; return; }
+      cb.disabled = true;
+      state.textContent = 'Wird geprüft …';
+      var enc = new TextEncoder();
+      // frühestens eine Sekunde nach dem Laden der Seite gültig
+      await new Promise(function (r) { setTimeout(r, 1100); });
+      for (var n = 0; n < 5000000; n++) {
+        var h = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(tok.value + ':' + n)));
+        if (ok(h)) {
+          out.value = String(n); ready = true; box.classList.add('ok'); state.textContent = '✓ Bestätigt';
+          if (btn) btn.disabled = false;
+          return;
+        }
+      }
+      state.textContent = 'Prüfung fehlgeschlagen. Bitte Seite neu laden.'; cb.disabled = false; cb.checked = false;
+    }
+    cb.addEventListener('change', function () { if (cb.checked && !ready) solve(); });
+    if (form) form.addEventListener('submit', function (e) { if (!ready) { e.preventDefault(); state.textContent = 'Bitte „Ich bin kein Roboter“ anhaken.'; } });
+  });
+
   // ---- Anmeldecode: nur Ziffern, in Vierergruppen; Leerzeichen und Sonderzeichen beim Einfügen werden entfernt ----
   var codeIn = $('input[data-code]');
   if (codeIn) {

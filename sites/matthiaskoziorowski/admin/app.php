@@ -23,7 +23,14 @@ if (!$user) {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $action = (string)($_POST['action'] ?? '');
         $email = strtolower(trim((string)($_POST['email'] ?? '')));
-        if ($action === 'request') {
+        if (in_array($action, ['request', 'forgot'], true) && !bot_verify()) {
+            $err = 'Bitte hake „Ich bin kein Roboter“ an und warte kurz, bis die Prüfung fertig ist.';
+            if ($action === 'forgot') {
+                view_forgot(false, $email, $err);
+                exit;
+            }
+            $error = $err;
+        } elseif ($action === 'request') {
             $rem = login_lock_remaining($email);
             if ($rem > 0) {
                 $error = lock_message($rem);

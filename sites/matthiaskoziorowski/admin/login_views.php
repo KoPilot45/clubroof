@@ -32,7 +32,8 @@ function view_login(string $step, string $email, string $error, string $info = '
 <input type="hidden" name="action" value="request">
 <label for="email">E-Mail-Adresse</label>
 <input id="email" name="email" type="email" required autofocus autocomplete="email" value="<?= e($email) ?>">
-<button class="btn">Code senden</button>
+<?= bot_check_html() ?>
+<button class="btn" data-bot-btn>Code senden</button>
 </form>
 <p class="again"><a href="<?= a('p=forgot') ?>">Passwort vergessen?</a></p>
 <?php
@@ -50,15 +51,15 @@ function view_login(string $step, string $email, string $error, string $info = '
 <input id="pw" name="pw" type="password" autocomplete="current-password" placeholder="Dein Passwort">
 <button class="btn">Anmelden</button>
 </form>
-<form method="post" class="again"><input type="hidden" name="action" value="request"><input type="hidden" name="email" value="<?= e($email) ?>"><button class="link">Neuen Code senden</button> · <a href="<?= a() ?>">Andere Adresse</a> · <a href="<?= a('p=forgot&e=' . rawurlencode($email)) ?>">Passwort vergessen?</a></form>
+<form method="post" class="again"><input type="hidden" name="action" value="request"><input type="hidden" name="email" value="<?= e($email) ?>"><?= bot_check_html() ?><button class="link" data-bot-btn>Neuen Code senden</button> · <a href="<?= a() ?>">Andere Adresse</a> · <a href="<?= a('p=forgot&e=' . rawurlencode($email)) ?>">Passwort vergessen?</a></form>
 <?php
     }
     login_card_end();
 }
 
-function view_forgot(bool $sent, string $email): void
+function view_forgot(bool $sent, string $email, string $error = ''): void
 {
-    login_card_start('Passwort vergessen');
+    login_card_start('Passwort vergessen', '', $error);
     if ($sent) {
         ?>
 <h1>Mail unterwegs</h1>
@@ -73,7 +74,8 @@ function view_forgot(bool $sent, string $email): void
 <input type="hidden" name="action" value="forgot">
 <label for="email">E-Mail-Adresse</label>
 <input id="email" name="email" type="email" required autofocus autocomplete="email" value="<?= e($email) ?>">
-<button class="btn">Link senden</button>
+<?= bot_check_html() ?>
+<button class="btn" data-bot-btn>Link senden</button>
 </form>
 <p class="again"><a href="<?= a() ?>">Zurück zur Anmeldung</a></p>
 <?php
