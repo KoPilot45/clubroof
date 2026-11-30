@@ -36,9 +36,6 @@ $mail = trim((string)$contact['email']);
       <h2><?= e($contact['direct_title']) ?></h2>
       <address><?= addr_html((string)$contact['address']) ?></address>
       <address style="margin-top:14px"><?= e($contact['phone']) ?><?php if (str_contains($mail, '@')): ?><br><?= mail_span($mail) ?><?php endif; ?></address>
-<?php if (trim((string)$contact['photo_name']) !== ''): $pu = safe_url((string)$contact['photo_url']); ?>
-      <div class="ph"><?= e($contact['photo_label']) ?><br><?php if ($pu): ?><a href="<?= e($pu) ?>" target="_blank" rel="noopener noreferrer" style="color:var(--gold-d);border-bottom:1px solid var(--gold-d)"><?= e($contact['photo_name']) ?></a><?php else: ?><?= e($contact['photo_name']) ?><?php endif; ?>, Düsseldorf</div>
-<?php endif; ?>
     </div>
     <form class="fm" id="formular" method="post" action="<?= e(lang_url($L, 'kontakt')) ?>#formular" novalidate>
       <h2 style="font-size:34px;margin-bottom:22px"><?= e($contact['form_title']) ?></h2>
@@ -53,6 +50,7 @@ $mail = trim((string)$contact['email']);
       <div class="f"><label class="l" for="f-msg"><?= e(tr('Nachricht')) ?> *</label><textarea id="f-msg" name="message" required maxlength="5000"><?= e($fv['message'] ?? '') ?></textarea></div>
       <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
       <input type="hidden" name="t" value="<?= e(contact_token()) ?>">
+      <input type="hidden" name="bot_t" value="<?= e(bot_challenge_token()) ?>"><input type="hidden" name="bot_n" value="">
       <div class="f"><label class="pv" for="f-priv"><input id="f-priv" name="privacy" type="checkbox" value="1" required><span><?= str_replace('{link}', '<a href="' . e(lang_url($L, 'datenschutz')) . '" target="_blank" rel="noopener" style="color:var(--gold-d);border-bottom:1px solid var(--gold-d)">' . e(tr('Datenschutzerklärung')) . '</a>', e(tr('Ich habe die {link} gelesen und bin mit der Verarbeitung meiner Angaben zur Beantwortung einverstanden.'))) ?> *</span></label></div>
       <div class="f" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap"><button class="btn" type="submit"><?= e(tr('Absenden')) ?></button><span style="font-size:12px;color:var(--mute)">* <?= e(tr('Pflichtfelder')) ?></span></div>
     </form>

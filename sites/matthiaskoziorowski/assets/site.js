@@ -44,6 +44,20 @@
     if (prev) prev.addEventListener('click', function () { show(cur - 1); restart(); });
     if (next) next.addEventListener('click', function () { show(cur + 1); restart(); });
     dots.forEach(function (d) { d.addEventListener('click', function () { show(+d.getAttribute('data-go')); restart(); }); });
+    // Wischen (Touch): nach links = nächste, nach rechts = vorherige Stimme; senkrechtes Scrollen bleibt unberührt
+    var tx = 0, ty = 0, tracking = false;
+    qs.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) { tracking = false; return; }
+      tracking = true; tx = e.touches[0].clientX; ty = e.touches[0].clientY; clearInterval(timer);
+    }, { passive: true });
+    qs.addEventListener('touchend', function (e) {
+      if (!tracking) return;
+      tracking = false;
+      var t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) show(cur + (dx < 0 ? 1 : -1));
+      restart();
+    }, { passive: true });
+    qs.addEventListener('touchcancel', function () { tracking = false; restart(); }, { passive: true });
     qs.addEventListener('mouseenter', function () { clearInterval(timer); });
     qs.addEventListener('mouseleave', restart);
     restart();
@@ -340,5 +354,35 @@
       });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
     $$('.rv-h').forEach(function (el) { io.observe(el); });
+  })();
+
+  // Kontaktformular: unsichtbare Rechenaufgabe gegen Spam-Programme. Startet beim ersten Tippen, beim Absenden wird bei Bedarf kurz gewartet.
+  (function () {
+    var form = $('#formular');
+    if (!form || !window.crypto || !crypto.subtle) return;
+    var tok = $('input[name=bot_t]', form), out = $('input[name=bot_n]', form);
+    if (!tok || !out) return;
+    var bits = 14, state = 0, waiters = [];
+    var okBits = function (b) { return b[0] === 0 && (b[1] >> (16 - bits)) === 0; };
+    function solve() {
+      if (state) return;
+      state = 1;
+      var enc = new TextEncoder();
+      setTimeout(async function () {
+        for (var n = 0; n < 5000000; n++) {
+          var h = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(tok.value + ':' + n)));
+          if (okBits(h)) { out.value = String(n); break; }
+        }
+        state = 2;
+        waiters.splice(0).forEach(function (f) { f(); });
+      }, 1100);
+    }
+    form.addEventListener('focusin', solve);
+    form.addEventListener('submit', function (e) {
+      if (state === 2) return;
+      e.preventDefault();
+      solve();
+      waiters.push(function () { form.submit(); });
+    });
   })();
 })();

@@ -553,3 +553,16 @@ function brand_html(array $b, string $href): string
     }
     return '<a class="logo" href="' . e($href) . '">' . e($t) . '</a>';
 }
+
+
+/** Kurzer Fotohinweis („Fotografie: Name“, Name als Link, falls eine Adresse eingetragen ist). */
+function photo_credit_html(array $contact): string
+{
+    $name = trim((string)($contact['photo_name'] ?? ''));
+    if ($name === '') {
+        return '';
+    }
+    $u = safe_url((string)($contact['photo_url'] ?? ''));
+    $who = $u !== '' ? '<a href="' . e($u) . '" target="_blank" rel="noopener noreferrer">' . e($name) . '</a>' : e($name);
+    return e((string)$contact['photo_label']) . ': ' . $who;
+}

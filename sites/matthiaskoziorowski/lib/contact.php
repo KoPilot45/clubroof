@@ -2,11 +2,15 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/mail.php';
+require_once __DIR__ . '/bot.php';
 
 /**
  * Kontaktformular ohne Cookies und ohne Rechenaufgabe. Spamschutz:
  *  - unsichtbares Feld „website“ (nur Bots füllen es aus),
  *  - Zeitprüfung: ein Mensch braucht mehr als 4 Sekunden (signierter Zeitstempel, höchstens 48 Stunden alt),
+ *  - unsichtbare Rechenaufgabe (Proof of Work): der Browser löst sie beim Absenden, ohne dass der Besucher etwas tun muss;
+ *    Programme ohne JavaScript oder mit Massenversand scheitern daran oder werden stark gebremst,
+ *  - höchstens zwei Links im Text, keine doppelten Nachrichten,
  *  - Begrenzung je Gerät (IP nur als Kurzwert für die Zählung) und je Absenderadresse,
  *  - alle Eingaben werden gekürzt und von Zeilenumbrüchen in Kopfzeilen bereinigt.
  * Die Nachricht geht per E-Mail an die Adresse unter „Kontakt“; gespeichert wird sie nicht.
@@ -48,6 +52,10 @@ function contact_handle(array $post): array
         usleep(random_int(300000, 800000));
         return ['sent' => true, 'error' => '', 'values' => []];
     }
+    // Rechenaufgabe des Browsers (unsichtbar); fehlt sie, ist es meist ein Programm oder JavaScript ist aus
+    if (!bot_verify(7200)) {
+        return $res('Die Sicherheitsprüfung ist fehlgeschlagen. Bitte Seite neu laden und erneut senden (JavaScript muss aktiviert sein) oder direkt per E-Mail schreiben.');
+    }
     if ($v['name'] === '' || $v['subject'] === '' || $v['message'] === '' || $v['email'] === '') {
         return $res('Bitte alle Pflichtfelder ausfüllen.');
     }
@@ -62,6 +70,14 @@ function contact_handle(array $post): array
         error_log('Kontaktformular: keine Empfängeradresse eingetragen');
         return $res('Das Senden hat nicht geklappt. Bitte schreiben Sie direkt an die E-Mail-Adresse.');
     }
+    // Spam-typisch: viele Links, oder dieselbe Nachricht noch einmal
+    if (preg_match_all('~(https?://|www\.)~i', $v['name'] . ' ' . $v['subject'] . ' ' . $v['message']) > 2) {
+        return $res('Bitte höchstens zwei Links in die Nachricht schreiben.');
+    }
+    $dupe = 'contactmsg:' . hmac(strtolower($v['email'] . '|' . $v['message']));
+    if (throttle_count($dupe, 86400) > 0) {
+        return ['sent' => true, 'error' => '', 'values' => []];
+    }
     // Begrenzung: höchstens 5 Nachrichten pro Stunde je Gerät und 3 je Absenderadresse
     $dev = 'contact:' . hmac(client_ip());
     $adr = 'contactmail:' . hmac(strtolower($v['email']));
@@ -70,6 +86,7 @@ function contact_handle(array $post): array
     }
     throttle_hit($dev);
     throttle_hit($adr);
+    throttle_hit($dupe);
     $body = "Neue Nachricht über das Kontaktformular von matthiaskoziorowski.de\n\n"
         . 'Name: ' . mail_clean($v['name']) . "\n"
         . 'E-Mail: ' . mail_clean($v['email']) . "\n"

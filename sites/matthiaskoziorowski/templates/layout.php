@@ -106,7 +106,7 @@ if ($route === 'notfound') {
       </div>
     </div>
     <div class="ft-b">
-      <span><?= e($footer['copyright']) ?></span>
+      <span><?= e($footer['copyright']) ?><?php $pc = photo_credit_html($contact); if ($pc !== ''): ?> · <?= $pc ?><?php endif; ?></span>
       <nav>
         <a href="<?= e(lang_url($L, 'impressum')) ?>"><?= e($footer['foot_imprint']) ?></a>
         <a href="<?= e(lang_url($L, 'datenschutz')) ?>"><?= e($footer['foot_privacy']) ?></a>
