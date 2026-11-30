@@ -10,7 +10,7 @@ require_once __DIR__ . '/bot.php';
  *  - Zeitprüfung: ein Mensch braucht mehr als 4 Sekunden (signierter Zeitstempel, höchstens 48 Stunden alt),
  *  - unsichtbare Rechenaufgabe (Proof of Work): der Browser löst sie beim Absenden, ohne dass der Besucher etwas tun muss;
  *    Programme ohne JavaScript oder mit Massenversand scheitern daran oder werden stark gebremst,
- *  - höchstens zwei Links im Text, keine doppelten Nachrichten,
+ *  - keine Links im Text, keine doppelten Nachrichten,
  *  - Begrenzung je Gerät (IP nur als Kurzwert für die Zählung) und je Absenderadresse,
  *  - alle Eingaben werden gekürzt und von Zeilenumbrüchen in Kopfzeilen bereinigt.
  * Die Nachricht geht per E-Mail an die Adresse unter „Kontakt“; gespeichert wird sie nicht.
@@ -71,8 +71,8 @@ function contact_handle(array $post): array
         return $res('Das Senden hat nicht geklappt. Bitte schreiben Sie direkt an die E-Mail-Adresse.');
     }
     // Spam-typisch: viele Links, oder dieselbe Nachricht noch einmal
-    if (preg_match_all('~(https?://|www\.)~i', $v['name'] . ' ' . $v['subject'] . ' ' . $v['message']) > 2) {
-        return $res('Bitte höchstens zwei Links in die Nachricht schreiben.');
+    if (preg_match('~(https?:|ftp:|www\.|<a\s|\[url|\b[a-z0-9-]{2,}\.(com|net|org|info|biz|ru|cn|xyz|top|shop|online|site|link|click|club|live|app)\b)~i', $v['name'] . ' ' . $v['subject'] . ' ' . $v['message'])) {
+        return $res('Links sind im Formular nicht möglich. Bitte ohne Web-Adressen schreiben; Hinweise gern in Worten oder per E-Mail.');
     }
     $dupe = 'contactmsg:' . hmac(strtolower($v['email'] . '|' . $v['message']));
     if (throttle_count($dupe, 86400) > 0) {
