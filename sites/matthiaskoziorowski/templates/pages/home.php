@@ -32,6 +32,9 @@ $L = current_lang();
       <?= paragraphs((string)$home['about_text']) ?>
       <a class="link" href="<?= e(lang_url($L, 'vita')) ?>"><?= e($home['about_link']) ?></a>
     </div>
+<?php if (upload_url((string)$home['about_photo'])): ?>
+    <figure class="about-ph rv"><?= pic((string)$home['about_photo'], (string)$home['about_photo_alt'], '', '(max-width: 860px) 80vw, 340px') ?></figure>
+<?php endif; ?>
   </div>
 </section>
 

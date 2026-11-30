@@ -333,4 +333,95 @@ p{margin:0 0 1em}
   .ft ul.two{grid-template-columns:repeat(2,1fr)}
 }
 @media (max-width:480px){.gal{column-count:1}}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* ----- Spotify: Platzhalter darf den Player nicht verdecken ----- */
+.sp iframe{position:relative;z-index:2}
+
+/* ----- Bilder: Foto neben dem Text, Bildband auf Unterseiten ----- */
+.about-ph{width:340px;flex:none;margin:0;overflow:hidden;background:var(--ink)}
+.about-ph img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 25%;transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.about-ph:hover img{transform:scale(1.04)}
+.pg-band{margin:34px 0 0;overflow:hidden;background:var(--ink)}
+.pg-band img{width:100%;height:clamp(220px,34vw,420px);object-fit:cover;object-position:50% 45%;transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
+.pg-band:hover img{transform:scale(1.03)}
+.hero-photo img{object-position:50% 30%}
+
+@media (max-width:860px){.hero-photo img{object-position:50% 18%;filter:brightness(.55)}}
+
+/* ----- Eingangs- und Ladeanimationen (nur mit Bewegung erlaubt, siehe unten) ----- */
+@keyframes mk-up{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes mk-fade{from{opacity:0}to{opacity:1}}
+@keyframes mk-down{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+@keyframes mk-zoom{from{opacity:0;transform:scale(1.09)}to{opacity:1;transform:scale(1)}}
+@keyframes mk-line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes mk-spin{to{transform:rotate(360deg)}}
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:.25s ease both mk-fade reverse}
+::view-transition-new(root){animation:.4s ease both mk-fade}
+.hd{animation:mk-down .7s cubic-bezier(.2,.7,.2,1) both}
+.hero-photo{animation:mk-zoom 1.8s cubic-bezier(.2,.7,.2,1) both;transform-origin:60% 40%}
+.hero-tag{animation:mk-up .9s .15s cubic-bezier(.2,.7,.2,1) both}
+.hero h1{animation:mk-up 1s .3s cubic-bezier(.2,.7,.2,1) both}
+.hero-quote{animation:mk-up 1s .5s cubic-bezier(.2,.7,.2,1) both}
+.hero-src{animation:mk-up 1s .65s cubic-bezier(.2,.7,.2,1) both}
+.hero-next{animation:mk-fade 1.2s 1s ease both}
+.gold-rule{transform-origin:left;animation:mk-line 1.2s .4s cubic-bezier(.2,.7,.2,1) both}
+.pg-hero .eyebrow{animation:mk-up .8s .1s cubic-bezier(.2,.7,.2,1) both}
+.pg-title{animation:mk-up .9s .2s cubic-bezier(.2,.7,.2,1) both}
+.pg-intro{animation:mk-up .9s .35s cubic-bezier(.2,.7,.2,1) both}
+img{animation:mk-fade .9s ease both}
+.hero-photo img,.about-ph img{animation:none}
+/* Einblenden beim Scrollen (die Klassen setzt site.js nur für Elemente unterhalb des sichtbaren Bereichs) */
+.rv-h{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.rv-h.in{opacity:1;transform:none}
+/* Ladeanzeige für Videos und Spotify, solange der Player startet */
+.sp::after{content:"";position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border:2px solid #3a3731;border-top-color:var(--gold);border-radius:50%;animation:mk-spin .9s linear infinite;z-index:1;pointer-events:none}
+.sp:has(.ov:not(.off))::after{display:none}
+
+/* ----- Hover-Effekte ----- */
+.link{transition:color .25s,border-color .25s}
+.link:hover{color:var(--text);border-color:var(--text)}
+.ink .link:hover,.media-ink .link:hover,.ag-c .link:hover{color:var(--on-ink);border-color:var(--on-ink)}
+.btn{transition:background .25s,transform .25s,box-shadow .25s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px -12px rgba(0,0,0,.55)}
+.btn:active{transform:none}
+.nav a{position:relative;border-bottom:0}
+.nav a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .35s ease}
+.nav a:hover::after,.nav a[aria-current=page]::after{transform:scaleX(1)}
+.nav a:hover{color:var(--on-ink)}
+.logo{transition:color .25s}
+.logo:hover{color:var(--gold)}
+.lang a{transition:color .2s}
+.lang a:hover{color:var(--gold)}
+.next-card{transition:transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s}
+.next-card:hover{transform:translateY(-6px);box-shadow:0 24px 40px -24px rgba(0,0,0,.6)}
+.ev-s a{transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .3s,box-shadow .35s,background .3s}
+.ev-s a:hover{transform:translateX(6px);border-color:var(--gold-d);box-shadow:0 12px 26px -20px rgba(0,0,0,.5);background:#fff}
+.ag-c{transition:transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s}
+.ag-c:hover{transform:translateY(-5px);box-shadow:0 24px 40px -26px rgba(0,0,0,.7)}
+.vid-it{transition:border-color .25s,background .25s,transform .3s}
+.vid-it:hover{background:rgba(255,255,255,.04);transform:translateX(4px)}
+.vid-it img{transition:transform .5s ease}
+.vid-it:hover img{transform:scale(1.08)}
+.gal a{position:relative;overflow:hidden}
+.gal img{transition:transform .9s cubic-bezier(.2,.7,.2,1),filter .5s}
+.gal a::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(14,13,12,.55),rgba(14,13,12,0) 55%);opacity:0;transition:opacity .45s;pointer-events:none}
+.gal a:hover img{transform:scale(1.06)}
+.gal a:hover::after{opacity:1}
+.qs-btn{transition:background .25s,color .25s,transform .25s,border-color .25s}
+.qs-btn:hover{transform:scale(1.1)}
+.qs-dots button{transition:transform .25s,background .25s}
+.qs-dots button:hover{transform:scale(1.35)}
+.q.on blockquote{animation:mk-up .8s cubic-bezier(.2,.7,.2,1) both}
+.tab{transition:color .25s,border-color .25s,background .25s}
+.ft a{transition:color .25s}
+.ft a:hover{padding-left:2px}
+.pq,.pr{transition:transform .4s cubic-bezier(.2,.7,.2,1),box-shadow .4s}
+
+/* Bewegung nur, wenn gewünscht: sonst alles sofort und ohne Effekte */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .rv-h{opacity:1;transform:none}
+  @view-transition{navigation:none}
+}

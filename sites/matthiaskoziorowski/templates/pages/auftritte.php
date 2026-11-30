@@ -31,6 +31,9 @@ $list = $past ? events_past() : $monthEvents;
 ?>
 <section class="pg-hero"><div class="wrap">
   <h1 class="pg-title"><?= e($pages['ev_title']) ?></h1>
+<?php if (upload_url((string)$pages['ev_photo'])): ?>
+  <figure class="pg-band rv"><?= pic((string)$pages['ev_photo'], (string)$pages['ev_photo_alt'], '', '(max-width: 1200px) 100vw, 1136px') ?></figure>
+<?php endif; ?>
 <?php if (!$past): ?>
   <div class="ev-wrap">
     <div class="cal" role="group" aria-label="<?= e($mname . ' ' . $y) ?>">

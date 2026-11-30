@@ -6,6 +6,9 @@ $cats = repertoire_categories();
 <section class="pg-hero"><div class="wrap" data-tabs>
   <p class="eyebrow"><?= e($pages['rep_intro']) ?></p>
   <h1 class="pg-title"><?= e($pages['rep_title']) ?></h1>
+<?php if (upload_url((string)$pages['rep_photo'])): ?>
+  <figure class="pg-band rv"><?= pic((string)$pages['rep_photo'], (string)$pages['rep_photo_alt'], '', '(max-width: 1200px) 100vw, 1136px') ?></figure>
+<?php endif; ?>
   <div class="tabs" role="tablist" aria-label="<?= e(tr('Liste wählen')) ?>">
 <?php $i = 0; foreach ($cats as $key => $label): ?>
     <button class="tab" role="tab" type="button" id="tab-<?= e($key) ?>" aria-controls="p-<?= e($key) ?>" aria-selected="<?= $i === 0 ? 'true' : 'false' ?>"><?= e(tr($label)) ?> <em><?= count($groups[$key]) ?></em></button>

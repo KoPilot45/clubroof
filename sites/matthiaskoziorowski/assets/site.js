@@ -250,4 +250,27 @@
       });
     });
   });
+
+  // ---- Einblenden beim Scrollen (nur Elemente unterhalb des sichtbaren Bereichs; ohne JavaScript bleibt alles sichtbar) ----
+  (function () {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !('IntersectionObserver' in window)) { return; }
+    var sel = '.rv, .sec-h, .about-h, .about-b, .qs-list, .qs-ctl, .next-card, .ev-s a, .vita-side, .vita-blk, .vita-lead, .tabs, .rep-panel, .ag, .gal a, .vid, .sp, .cal, .ev-month, .ev-r, .direct, .legal > *';
+    var seen = [];
+    $$(sel).forEach(function (el) {
+      if (seen.indexOf(el) > -1 || el.closest('.hero') || el.closest('.ft')) { return; }
+      seen.push(el);
+      var r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight * 0.92) { return; } // schon sichtbar: kommt über die Ladeanimation
+      var sib = el.parentNode ? Array.prototype.indexOf.call(el.parentNode.children, el) : 0;
+      el.style.setProperty('--d', (Math.min(sib, 5) * 0.08).toFixed(2) + 's');
+      el.classList.add('rv-h');
+    });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+    $$('.rv-h').forEach(function (el) { io.observe(el); });
+  })();
 })();
