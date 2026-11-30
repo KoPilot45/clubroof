@@ -65,6 +65,32 @@ function event_place(array $e): string
     return trim(explode(',', (string)$e['location'])[0]);
 }
 
+/** Ort aus dem Kalender („Haus, Straße, PLZ Ort, Land“) als schema.org-PostalAddress; passt das Muster nicht, bleibt der Text erhalten. */
+function event_postal(string $loc, string $place = ''): array|string
+{
+    $parts = array_values(array_filter(array_map('trim', explode(',', $loc)), fn($x) => $x !== ''));
+    if ($place !== '' && ($parts[0] ?? '') === $place) {
+        array_shift($parts);
+    }
+    $a = ['@type' => 'PostalAddress'];
+    $country = '';
+    if ($parts && preg_match('~^(Deutschland|Germany|Italien|Italy|Österreich|Austria|Schweiz|Switzerland)$~iu', end($parts))) {
+        $country = (string)array_pop($parts);
+    }
+    foreach ($parts as $p) {
+        if (preg_match('~^(\d{4,5})\s+(.+)$~u', $p, $m)) {
+            $a['postalCode'] = $m[1];
+            $a['addressLocality'] = $m[2];
+        } elseif (!isset($a['streetAddress'])) {
+            $a['streetAddress'] = $p;
+        }
+    }
+    if ($country !== '') {
+        $a['addressCountry'] = ['Deutschland' => 'DE', 'Germany' => 'DE', 'Italien' => 'IT', 'Italy' => 'IT', 'Österreich' => 'AT', 'Austria' => 'AT', 'Schweiz' => 'CH', 'Switzerland' => 'CH'][$country] ?? $country;
+    }
+    return count($a) > 1 ? $a : $loc;
+}
+
 /** Termine eines Monats, die den Monat berühren (auch mehrtägige). */
 function events_in_month(int $y, int $m): array
 {

@@ -189,6 +189,9 @@ if ($isLegal) {
 }
 
 $metaDesc = trim((string)($seo[$seoDescKey] ?? '')) !== '' ? trim((string)$seo[$seoDescKey]) : (string)$seo['description'];
+if ($route === 'notfound') {
+    $metaDesc = tr('Seite nicht gefunden') . ' – ' . trim($site['first'] . ' ' . $site['last']);
+}
 $jsonld = $seo['jsonld'] ? build_jsonld_page($route, $seo, $site, array_column($social, 'url'), $upcoming, $pageTitle, $metaDesc) : '';
 
 $tpl = $isLegal ? 'legal' : $route;

@@ -290,6 +290,18 @@ function run_migrations(PDO $pdo): void
         }
     }
 
+    // robots.txt, sitemap.xml (jetzt mit echtem Änderungsdatum je Seite) und llms.txt neu schreiben
+    if (!in_array('seo_files_v3', $applied, true)) {
+        $applied[] = 'seo_files_v3';
+        try {
+            require_once __DIR__ . '/render.php';
+            require_once __DIR__ . '/seo_files.php';
+            regenerate_seo_files();
+        } catch (Throwable $e) {
+            error_log('seo_files_v3: ' . $e->getMessage());
+        }
+    }
+
     if (count($applied) !== $before) {
         $json = json_encode($applied);
         $exists = $pdo->query("SELECT 1 FROM ar_settings WHERE grp = '_migrations'")->fetchColumn();

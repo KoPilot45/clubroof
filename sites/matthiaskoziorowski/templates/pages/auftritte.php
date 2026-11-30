@@ -120,7 +120,7 @@ if ($up):
       <div class="tl-h"><span class="it"><?= e(month_names()[$mm2 - 1]) ?></span> <small><?= (int)$yy ?></small></div>
       <ol class="tl">
 <?php foreach ($evs as $ev): ?>
-        <li class="tl-i<?= $first1 ? ' first' : '' ?>">
+        <li class="tl-i<?= $first1 ? ' first' : '' ?>" id="termin-<?= (int)($ev['_id'] ?? 0) ?>">
           <div class="tl-d"><?= e(date_wd((int)$ev['_start'])) ?><?= event_time_range($ev) !== '' ? ' · ' . e(event_time_range($ev)) : '' ?></div>
           <div class="tl-t"><?= e(event_title($ev)) ?></div>
           <div class="tl-w"><?php if (trim((string)$ev['location']) !== ''): ?><span><?= e((string)$ev['location']) ?></span><?php endif; ?><a class="link" href="<?= e(AR_BASE . '/ics.php?e=' . (int)$ev['_id']) ?>"><?= e(tr('Im Kalender speichern')) ?></a></div>

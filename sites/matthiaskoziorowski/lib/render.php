@@ -468,18 +468,19 @@ function build_jsonld_page(string $route, array $seo, array $site, array $social
     }
     $graph = [$person, $siteNode, $page, ['@type' => 'BreadcrumbList', '@id' => $url . '#breadcrumb', 'itemListElement' => $crumbs]];
 
-    // Termine (Startseite: die nächsten zehn, Auftritte: alle kommenden)
-    if (in_array($route, ['home', 'auftritte'], true)) {
-        $evUrl = abs_url(page_path($L, 'auftritte'));
-        foreach (array_slice($events, 0, $route === 'home' ? 10 : 60) as $ev) {
-            $graph[] = [
-                '@type' => 'Event', 'name' => $ev['title'], 'url' => $evUrl,
+    // Termine: nur auf der Seite „Auftritte“ (nicht doppelt auf der Startseite), jeder mit eigenem Anker
+    if ($route === 'auftritte') {
+        foreach (array_slice($events, 0, 60) as $ev) {
+            $place = event_place($ev);
+            $graph[] = array_filter([
+                '@type' => 'Event', 'name' => $ev['title'], 'url' => $url . '#termin-' . (int)($ev['_id'] ?? 0),
                 'startDate' => event_all_day($ev) ? date('Y-m-d', (int)$ev['_start']) : date('c', (int)$ev['_start']),
                 'endDate' => $ev['_end'] ? (event_all_day($ev) ? date('Y-m-d', (int)$ev['_end']) : date('c', (int)$ev['_end'])) : '',
                 'eventStatus' => 'https://schema.org/EventScheduled', 'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
-                'location' => $ev['location'] ? ['@type' => 'Place', 'name' => event_place($ev), 'address' => $ev['location']] : '',
-                'image' => $heroImg, 'performer' => ['@id' => $pid], 'organizer' => ['@id' => $pid], 'inLanguage' => $L,
-            ];
+                'location' => $ev['location'] ? ['@type' => 'Place', 'name' => $place, 'address' => event_postal((string)$ev['location'], $place)] : '',
+                'performer' => ['@id' => $pid],
+                'organizer' => $place !== '' ? ['@type' => 'Organization', 'name' => $place] : '',
+            ], fn($v) => $v !== '' && $v !== null);
         }
     }
     // Videos
@@ -490,8 +491,8 @@ function build_jsonld_page(string $route, array $seo, array $site, array $social
                 '@type' => 'VideoObject', 'name' => $v['_title'], 'description' => $v['_title'] . ' – ' . $name,
                 'thumbnailUrl' => $th, 'uploadDate' => preg_match('~^\d{4}-\d{2}-\d{2}$~', (string)$v['yt_date']) ? $v['yt_date'] : '',
                 'embedUrl' => 'https://www.youtube-nocookie.com/embed/' . $v['yt_id'], 'contentUrl' => 'https://www.youtube.com/watch?v=' . $v['yt_id'],
-                'publisher' => ['@id' => $pid], 'inLanguage' => $L,
-            ];
+                'publisher' => ['@id' => $pid],
+            ] + (preg_match('~^PT(\\d+H)?(\\d+M)?(\\d+S)?$~', (string)($v['duration'] ?? '')) ? ['duration' => $v['duration']] : []);
         }
         // Fotos mit Urheber und Bildnachweis
         foreach (array_slice(items_shown('gallery'), 0, 40) as $g) {

@@ -69,6 +69,16 @@ function youtube_sync(bool $force = false): array
             break;
         }
     }
+    // Länge der Videos (für die Suchmaschinen-Auszeichnung), 50 pro Abfrage; schlägt das fehl, bleiben vorhandene Werte erhalten
+    foreach (array_chunk(array_keys($videos), 50) as $chunk) {
+        [$jd] = http_get_json('https://www.googleapis.com/youtube/v3/videos?part=contentDetails&id=' . rawurlencode(implode(',', $chunk)) . '&fields=' . rawurlencode('items(id,contentDetails(duration))') . '&key=' . rawurlencode($key));
+        foreach (($jd['items'] ?? []) as $vi) {
+            $d = (string)($vi['contentDetails']['duration'] ?? '');
+            if (isset($videos[$vi['id'] ?? '']) && preg_match('~^PT(\d+H)?(\d+M)?(\d+S)?$~', $d)) {
+                $videos[$vi['id']]['duration'] = $d;
+            }
+        }
+    }
     $new = youtube_store($videos);
     $r = ['ok' => true, 'count' => count($videos), 'error' => '', 'at' => time(), 'new' => $new];
     sync_state_set('youtube', $r);
@@ -155,6 +165,9 @@ function youtube_store(array $videos): int
     foreach ($videos as $id => $v) {
         $thumb = youtube_thumb($id, (string)$v['thumb_url']);
         $row = ['title' => $v['title'], 'yt_id' => $id, 'yt_date' => $v['yt_date'], 'thumb' => $thumb];
+        if (!empty($v['duration'])) {
+            $row['duration'] = $v['duration'];
+        }
         if (isset($existing[$id])) {
             $d = $existing[$id]['data'];
             if ($row['thumb'] === '') {

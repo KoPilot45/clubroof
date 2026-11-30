@@ -88,7 +88,7 @@ if ($route === 'notfound') {
 <?php endif; ?>
       </div>
       <div>
-        <h2 class="ft-h"><?= e($footer['pages_label']) ?></h2>
+        <p class="ft-h"><?= e($footer['pages_label']) ?></p>
         <ul class="two">
 <?php foreach (nav_pages() as $k => $p): ?>
           <li><a href="<?= e(lang_url($L, $k)) ?>"><?= e($p[2]) ?></a></li>
@@ -96,7 +96,7 @@ if ($route === 'notfound') {
         </ul>
       </div>
       <div>
-        <h2 class="ft-h"><?= e($footer['follow']) ?></h2>
+        <p class="ft-h"><?= e($footer['follow']) ?></p>
         <ul>
 <?php foreach ($social as $s): ?>
           <li><a href="<?= e($s['url']) ?>" data-ev="social:<?= e(trim((string)preg_replace('~[^a-z0-9]+~', '-', strtolower((string)$s['label'])), '-')) ?>" target="_blank" rel="noopener noreferrer"><?= e($s['label']) ?></a></li>
@@ -116,7 +116,7 @@ if ($route === 'notfound') {
   </div>
 </footer>
 <dialog class="cdlg" id="consent-dlg" aria-labelledby="cdlg-t">
-  <h2 id="cdlg-t"><?= e($footer['media_settings']) ?></h2>
+  <p id="cdlg-t" class="cdlg-t"><?= e($footer['media_settings']) ?></p>
   <p><?= e(tr('Ihre Auswahl wird nur in Ihrem Browser gespeichert.')) ?></p>
 <?php foreach (['youtube' => 'YouTube', 'spotify' => 'Spotify'] as $svc => $lbl): ?>
   <div class="crow" data-svc="<?= e($svc) ?>">

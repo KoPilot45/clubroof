@@ -38,14 +38,35 @@ function sitemap_xml(): ?string
     if (setting('seo')['noindex']) {
         return null;
     }
-    $t = max((int)q('SELECT MAX(updated_at) FROM ar_items')->fetchColumn(), (int)q("SELECT MAX(updated_at) FROM ar_settings WHERE grp <> '_migrations'")->fetchColumn());
-    $mod = date('c', $t ?: time());
+    // Echtes Änderungsdatum je Seite: letzte Bearbeitung der Bereiche, die auf der Seite stehen (plus Navigation und Footer auf allen Seiten)
+    $common = ['groups' => ['footer', 'nav_brand', 'seo'], 'colls' => ['navigation']];
+    $src = [
+        'home' => ['groups' => ['hero', 'home'], 'colls' => ['quotes', 'events', 'social']],
+        'vita' => ['groups' => ['vita'], 'colls' => []],
+        'presse' => ['groups' => ['pg_presse'], 'colls' => ['quotes']],
+        'repertoire' => ['groups' => ['pg_repertoire'], 'colls' => ['repertoire']],
+        'auftritte' => ['groups' => ['pg_auftritte', 'integrations'], 'colls' => ['events']],
+        'media' => ['groups' => ['pg_media', 'media', 'consent'], 'colls' => ['videos', 'gallery']],
+        'kontakt' => ['groups' => ['pg_kontakt', 'contact'], 'colls' => ['agencies', 'social']],
+        'impressum' => ['groups' => ['legal'], 'colls' => []],
+        'datenschutz' => ['groups' => ['legal'], 'colls' => []],
+    ];
+    $lastmod = function (string $key) use ($src, $common): string {
+        $g = array_merge($common['groups'], $src[$key]['groups'] ?? []);
+        $c = array_merge($common['colls'], $src[$key]['colls'] ?? []);
+        $ph = fn(array $a) => implode(',', array_fill(0, count($a), '?'));
+        $t = max(
+            (int)q('SELECT MAX(updated_at) FROM ar_items WHERE coll IN (' . $ph($c) . ')', $c)->fetchColumn(),
+            (int)q('SELECT MAX(updated_at) FROM ar_settings WHERE grp IN (' . $ph($g) . ')', $g)->fetchColumn()
+        );
+        return date('c', $t ?: time());
+    };
     $out = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' . "\n";
     foreach (site_pages() + legal_pages() as $key => $paths) {
+        $mod = $lastmod($key);
         $alt = '<xhtml:link rel="alternate" hreflang="de" href="' . e(abs_url($paths[0])) . '"/><xhtml:link rel="alternate" hreflang="en" href="' . e(abs_url($paths[1])) . '"/><xhtml:link rel="alternate" hreflang="x-default" href="' . e(abs_url($paths[0])) . '"/>';
-        $prio = $key === 'home' ? '1.0' : (isset(legal_pages()[$key]) ? '0.2' : '0.7');
         foreach ([0, 1] as $i) {
-            $out .= '<url><loc>' . e(abs_url($paths[$i])) . '</loc><lastmod>' . $mod . '</lastmod><priority>' . $prio . '</priority>' . $alt . '</url>' . "\n";
+            $out .= '<url><loc>' . e(abs_url($paths[$i])) . '</loc><lastmod>' . $mod . '</lastmod>' . $alt . '</url>' . "\n";
         }
     }
     return $out . "</urlset>\n";

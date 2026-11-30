@@ -148,6 +148,7 @@ function schema(): array
             f('text', 'title_site', 'Titel für die Seite (optional)', ['max' => 200, 'tr' => false, 'hint' => 'Leer = Titel von YouTube.']),
             f('text', 'yt_id', 'YouTube-ID', ['required' => true, 'max' => 20, 'tr' => false, 'readonly' => true]),
             f('text', 'yt_date', 'Veröffentlicht am', ['max' => 20, 'tr' => false, 'readonly' => true]),
+            f('text', 'duration', 'Länge (ISO 8601)', ['max' => 20, 'tr' => false, 'readonly' => true]),
             f('image', 'thumb', 'Vorschaubild (lokale Kopie)'),
             f('bool', 'published', 'Auf der Seite anzeigen', ['default' => true, 'hidden' => true]),
         ],
