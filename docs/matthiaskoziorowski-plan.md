@@ -39,10 +39,12 @@ Footer) geben Rhythmus.
 
 ## 3. Seiten und Adressen
 
-`/` · `/vita/` · `/presse/` · `/repertoire/` · `/auftritte/` · `/media-galerie/` · `/kontakt/` · `/impressum/` ·
-`/datenschutzerklaerung/`. Englisch unter `/en/…`. Die Adressen entsprechen der alten Seite, damit Verlinkungen und
-Google-Platzierungen bleiben. Alte WordPress-Adressen ohne Gegenstück (z. B. `/home-en/`, `/feed/`, `/wp-…`) bekommen
-301-Weiterleitungen (Liste vor dem Start aus der alten `sitemap.xml` erzeugen).
+Deutsch: `/` · `/vita/` · `/presse/` · `/repertoire/` · `/auftritte/` · `/media-galerie/` · `/kontakt/` · `/impressum/` ·
+`/datenschutzerklaerung/`. Englisch **wie auf der alten WordPress-Seite**: `/home-en/` · `/vita-en/` · `/press-en/` ·
+`/repertoire-en/` · `/performances-en/` · `/media-gallery-en/` · `/contact-en/` · `/imprint-en/` ·
+`/data-privacy-statement-en/`. Damit bleiben Verlinkungen und Google-Platzierungen erhalten. Weiterleitungen (301) gibt es
+nur für `/apperances-en/` (Tippfehler der alten Seite → `/performances-en/`) und `/cookie-richtlinie-eu/` (→ Datenschutz).
+Die Hauptadresse bleibt `www.matthiaskoziorowski.de`, die Adresse ohne „www“ leitet dorthin um.
 
 ## 4. Datenmodell
 
@@ -130,3 +132,17 @@ Reihenfolge der Größe (Schätzung, grob): Phasen 4 und 5 sind die größten, 1
   und `packages/`, nicht für `sites/`.
 - Pro Phase ein kurzer Commit-Block, Selbsttest (`tools/selftest.php`) erweitern, `README.md` der Seite aktualisieren.
 - Die Mockups auf der Leinwand bleiben die Referenz. Abweichungen werden im Commit benannt.
+
+## 11. Stand der Umsetzung (30.11.2026)
+
+Phase 0 bis 2 sind umgesetzt und in `sites/matthiaskoziorowski/` im Branch `claude/matthiaskoziorowski-site`:
+
+- Kopie des Antonia-CMS bereinigt: neues Schema, Seed aus dem Dokument, Verwaltung mit eigener Hilfe, neuer Selbsttest
+  (`php tools/selftest.php`, 97 Prüfungen).
+- Seitenrahmen mit Header (transparent auf dem Hero, gescrollt dunkel), Handy-Menü, Footer; Routing für alle 18 Adressen.
+- Startseite (Hero, Über Matthias, Zitat-Slider mit Favoriten, Termin-Teaser), Vita, Presse, Repertoire (Tabs), Auftritte (Liste),
+  Kontakt (Agenturen), Galerie, Rechtstexte, 404.
+- Schriften selbst gehostet; Fotos als WebP im Seed.
+
+Noch offen: Phase 3 (Kontaktformular), 4 (Google Kalender, Monatskalender), 5 (YouTube, Spotify, Einwilligung, Lightbox),
+6 (Englisch prüfen, SEO je Seite, Weiterleitungsliste), 7 (Backend im Design von Matthias, Mobil-Feinschliff), 8 (Go-live).

@@ -1,0 +1,386 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/legal_defaults.php';
+
+/**
+ * Datenmodell: jede Eingabemaske im Admin entsteht aus diesen Definitionen.
+ *  - collections = Listen (hinzufügen, sortieren, Papierkorb)
+ *  - groups      = einzelne Bereiche (Singletons)
+ *
+ * Feldtypen: text, textarea, markup (Text mit *kursiv* / **GROSS** / ==Akzent==), date, month,
+ *            select, switch, bool, number, range, color, url, image, pdf, gallery
+ */
+
+const MARKUP_HINT = 'Hervorhebungen: *kursiv*, **GROSSSCHRIFT**, ==Akzentfarbe==';
+
+/** Repertoire-Kategorien: Schlüssel => Bezeichnung. */
+function repertoire_categories(): array
+{
+    return ['oper' => 'Oper & Operette', 'vorbereitung' => 'Partien in Vorbereitung', 'konzert' => 'Konzert & Oratorium'];
+}
+
+/** Seiten der Website: Schlüssel => [Adresse Deutsch, Adresse Englisch, Menütext Deutsch]. Die Startseite ist ''. */
+function site_pages(): array
+{
+    return [
+        'home' => ['/', '/home-en/', 'Home'],
+        'vita' => ['/vita/', '/vita-en/', 'Vita'],
+        'presse' => ['/presse/', '/press-en/', 'Presse'],
+        'repertoire' => ['/repertoire/', '/repertoire-en/', 'Repertoire'],
+        'auftritte' => ['/auftritte/', '/performances-en/', 'Auftritte'],
+        'media' => ['/media-galerie/', '/media-gallery-en/', 'Media'],
+        'kontakt' => ['/kontakt/', '/contact-en/', 'Kontakt'],
+    ];
+}
+
+/** Rechtliche Seiten: Schlüssel => [Adresse Deutsch, Adresse Englisch]. */
+function legal_pages(): array
+{
+    return ['impressum' => ['/impressum/', '/imprint-en/'], 'datenschutz' => ['/datenschutzerklaerung/', '/data-privacy-statement-en/']];
+}
+
+/** Frühere Adressen der WordPress-Seite, die dauerhaft weitergeleitet werden: Pfad => Ziel. */
+function legacy_redirects(): array
+{
+    return ['/apperances-en/' => '/performances-en/', '/cookie-richtlinie-eu/' => '/datenschutzerklaerung/', '/en/' => '/home-en/'];
+}
+
+function f(string $type, string $key, string $label, array $o = []): array
+{
+    return ['type' => $type, 'key' => $key, 'label' => $label] + $o;
+}
+
+function schema(): array
+{
+    static $s = null;
+    if ($s !== null) {
+        return $s;
+    }
+    $s = ['collections' => [], 'groups' => []];
+
+    // ---------- Listen ----------
+    $s['collections']['quotes'] = [
+        'label' => 'Pressestimmen', 'singular' => 'Pressestimme', 'title' => 'medium', 'sub' => ['production', 'issue'], 'star' => 'favorite', 'star_multi' => true,
+        'star_label' => 'Favorit: erscheint im Zitat-Slider der Startseite',
+        'help' => 'Alle Rezensionen. Mit dem Stern markierst du Favoriten: Sie wechseln im Zitat-Slider auf der Startseite. Die Reihenfolge hier ist die Reihenfolge auf der Presse-Seite (neueste zuerst).',
+        'fields' => [
+            f('text', 'medium', 'Medium', ['required' => true, 'max' => 120, 'tr' => false, 'hint' => 'z. B. „Frankfurter Allgemeine Zeitung“ oder „ORF Radio Ö1“.']),
+            f('text', 'issue', 'Datum oder Ausgabe', ['max' => 60, 'tr' => false, 'hint' => 'z. B. „04.04.2026“ oder „Ausgabe 12/24“.']),
+            f('text', 'production', 'Produktion', ['max' => 160, 'tr' => false, 'hint' => 'z. B. „Der Kreidekreis“, Deutsche Oper am Rhein Düsseldorf.']),
+            f('textarea', 'text', 'Zitat', ['required' => true, 'max' => 1500, 'rows' => 6, 'hint' => 'Wörtlich übernehmen. Auslassungen mit […] kennzeichnen.']),
+            f('bool', 'favorite', 'Favorit (Startseite)', ['hidden' => true]),
+            f('bool', 'published', 'Auf der Seite anzeigen', ['default' => true, 'hidden' => true]),
+        ],
+    ];
+    $s['collections']['repertoire'] = [
+        'label' => 'Repertoire', 'singular' => 'Eintrag', 'title' => 'work', 'sub' => ['composer', 'role'],
+        'help' => 'Drei Listen in einer: Oper & Operette, Partien in Vorbereitung und Konzert & Oratorium. Bei Konzert bleibt die Partie leer. Die Reihenfolge ist die Reihenfolge auf der Seite.',
+        'fields' => [
+            f('select', 'category', 'Liste', ['options' => repertoire_categories(), 'default' => 'oper', 'required' => true]),
+            f('text', 'composer', 'Komponist', ['required' => true, 'max' => 80, 'tr' => false, 'hint' => 'Schreibweise wie „L. Janáček“.']),
+            f('text', 'work', 'Werk', ['required' => true, 'max' => 160, 'tr' => false]),
+            f('text', 'role', 'Partie', ['max' => 120, 'tr' => false]),
+            f('bool', 'published', 'Auf der Seite anzeigen', ['default' => true, 'hidden' => true]),
+        ],
+    ];
+    $s['collections']['agencies'] = [
+        'label' => 'Agenturen', 'singular' => 'Agentur', 'title' => 'name', 'sub' => ['role'],
+        'help' => 'Management und Agenturen auf der Kontaktseite. Beliebig viele, die Karten stehen nebeneinander und brechen bei mehr als drei um.',
+        'fields' => [
+            f('text', 'name', 'Name', ['required' => true, 'max' => 120, 'tr' => false]),
+            f('text', 'role', 'Aufgabe', ['max' => 80, 'hint' => 'z. B. „Management Deutschland“ oder „Local Management Italien“.']),
+            f('text', 'person', 'Ansprechperson / Zusatz', ['max' => 120, 'tr' => false]),
+            f('textarea', 'address', 'Adresse', ['rows' => 3, 'max' => 300, 'tr' => false]),
+            f('text', 'phone', 'Telefon', ['max' => 60, 'tr' => false]),
+            f('text', 'mobile', 'Mobil', ['max' => 60, 'tr' => false]),
+            f('text', 'email', 'E-Mail', ['max' => 120, 'tr' => false, 'hint' => 'Steht nicht im Seitenquelltext lesbar (Spam-Schutz).']),
+            f('url', 'url', 'Webseite'),
+            f('bool', 'published', 'Auf der Seite anzeigen', ['default' => true, 'hidden' => true]),
+        ],
+    ];
+    $s['collections']['gallery'] = [
+        'label' => 'Galerie (Fotos)', 'singular' => 'Foto', 'title' => 'alt', 'sub' => ['credit'],
+        'help' => 'Die Fotos der Galerie. Neue Fotos ersetzen später den Bestand. Die Reihenfolge ist die Reihenfolge in der Lightbox.',
+        'fields' => [
+            f('image', 'image', 'Foto', ['required' => true]),
+            f('text', 'alt', 'Bildbeschreibung (Alt-Text)', ['required' => true, 'max' => 160]),
+            f('text', 'credit', 'Fotograf/in', ['max' => 80, 'tr' => false, 'default' => 'Klaudia Taday']),
+            f('url', 'credit_url', 'Link zur Fotograf/in', ['default' => 'https://www.klaudiataday.com/']),
+            f('bool', 'published', 'Auf der Seite anzeigen', ['default' => true, 'hidden' => true]),
+        ],
+    ];
+    $s['collections']['videos'] = [
+        'label' => 'Videos (YouTube)', 'singular' => 'Video', 'title' => 'title', 'sub' => ['yt_date'],
+        'help' => 'Kommt automatisch aus dem YouTube-Kanal. Hier kannst du Videos ausblenden, die Reihenfolge ändern oder den Titel für die Seite kürzen. Neue Videos erscheinen von selbst.',
+        'fields' => [
+            f('text', 'title', 'Titel', ['required' => true, 'max' => 200, 'tr' => false]),
+            f('text', 'yt_id', 'YouTube-ID', ['required' => true, 'max' => 20, 'tr' => false, 'readonly' => true]),
+            f('text', 'yt_date', 'Veröffentlicht am', ['max' => 20, 'tr' => false, 'readonly' => true]),
+            f('text', 'thumb', 'Vorschaubild (Datei)', ['max' => 80, 'tr' => false, 'readonly' => true]),
+            f('bool', 'published', 'Auf der Seite anzeigen', ['default' => true, 'hidden' => true]),
+        ],
+    ];
+    $s['collections']['events'] = [
+        'label' => 'Auftritte (Google Kalender)', 'singular' => 'Termin', 'title' => 'title', 'sub' => ['start'],
+        'help' => 'Die Termine kommen aus dem Google Kalender. Änderungen machst du dort. Hier kannst du einen Termin nur ausblenden.',
+        'fields' => [
+            f('text', 'title', 'Titel', ['required' => true, 'max' => 240, 'tr' => false, 'readonly' => true]),
+            f('text', 'start', 'Beginn', ['max' => 30, 'tr' => false, 'readonly' => true]),
+            f('text', 'end', 'Ende', ['max' => 30, 'tr' => false, 'readonly' => true]),
+            f('text', 'location', 'Ort / Adresse', ['max' => 300, 'tr' => false, 'readonly' => true]),
+            f('text', 'gcal_id', 'Kalender-ID des Termins', ['max' => 120, 'tr' => false, 'readonly' => true]),
+            f('bool', 'published', 'Auf der Seite anzeigen', ['default' => true, 'hidden' => true]),
+        ],
+    ];
+    $s['collections']['social'] = [
+        'label' => 'Social-Media-Profile', 'singular' => 'Profil', 'title' => 'label', 'sub' => ['url'],
+        'help' => 'Erscheinen im Footer und als Profile für Suchmaschinen (Schema.org).',
+        'fields' => [
+            f('text', 'label', 'Beschriftung', ['required' => true, 'max' => 30, 'tr' => false, 'hint' => 'z. B. Instagram, Facebook, YouTube.']),
+            f('url', 'url', 'Link zum Profil', ['required' => true]),
+            f('bool', 'published', 'Auf der Seite anzeigen', ['default' => true, 'hidden' => true]),
+        ],
+    ];
+
+    // ---------- Einzelbereiche ----------
+    $s['groups']['site'] = [
+        'label' => 'Name & Kopfzeile',
+        'help' => 'Name und Untertitel in Kopfzeile, Footer und Titel. Titel und Beschreibung für Suchmaschinen stehen unter „SEO & Suche“.',
+        'fields' => [
+            f('text', 'first', 'Vorname', ['max' => 40, 'default' => 'Matthias', 'tr' => false]),
+            f('text', 'last', 'Nachname', ['max' => 40, 'default' => 'Koziorowski', 'tr' => false]),
+            f('text', 'tagline', 'Untertitel', ['max' => 40, 'default' => 'Tenor']),
+            f('text', 'skip_label', 'Sprunglink „Zum Inhalt“', ['max' => 30, 'default' => 'Zum Inhalt springen', 'dict' => true]),
+        ],
+    ];
+    $s['groups']['hero'] = [
+        'label' => 'Startseite: Hero',
+        'help' => 'Das Erste, was Besucher sehen: Name, Zitat und Bühnenfoto. Der nächste Termin kommt automatisch aus dem Kalender.',
+        'fields' => [
+            f('markup', 'quote', 'Zitat', ['max' => 300, 'hint' => 'Ein kurzes Zitat aus der Presse. ' . MARKUP_HINT]),
+            f('text', 'quote_source', 'Quelle des Zitats', ['max' => 120, 'tr' => false]),
+            f('image', 'photo', 'Bühnenfoto (breit, rechts im Hero)'),
+            f('text', 'photo_alt', 'Bildbeschreibung (Alt-Text)', ['max' => 160, 'required' => true]),
+            f('text', 'next_label', 'Beschriftung „Nächster Termin“', ['max' => 30, 'default' => 'Nächster Termin', 'dict' => true]),
+        ],
+    ];
+    $s['groups']['home'] = [
+        'label' => 'Startseite: Über Matthias',
+        'fields' => [
+            f('text', 'about_label', 'Kleine Überschrift', ['max' => 40, 'default' => 'Über Matthias', 'dict' => true]),
+            f('text', 'about_title', 'Überschrift', ['max' => 120, 'default' => 'Ein deutscher Tenor aus Essen']),
+            f('textarea', 'about_text', 'Text', ['max' => 700, 'rows' => 5]),
+            f('text', 'about_link', 'Linktext zur Vita', ['max' => 30, 'default' => 'Zur Vita', 'dict' => true]),
+            f('text', 'press_label', 'Überschrift Zitat-Slider', ['max' => 40, 'default' => 'Pressestimmen', 'dict' => true]),
+            f('text', 'press_more', 'Link „weitere Pressestimmen“', ['max' => 40, 'default' => 'Weitere Pressestimmen', 'dict' => true]),
+            f('text', 'events_title', 'Überschrift Termine', ['max' => 60, 'default' => 'Kommende Auftritte', 'dict' => true]),
+            f('text', 'events_more', 'Link „alle Auftritte“', ['max' => 40, 'default' => 'Alle Auftritte', 'dict' => true]),
+        ],
+    ];
+    $s['groups']['vita'] = [
+        'label' => 'Vita',
+        'help' => 'Absätze mit einer Leerzeile trennen. Der Text steht in drei Blöcken: Engagements, Gastspiele und Konzert.',
+        'fields' => [
+            f('image', 'portrait', 'Porträtfoto'),
+            f('text', 'portrait_alt', 'Bildbeschreibung (Alt-Text)', ['max' => 160, 'required' => true]),
+            f('text', 'credit', 'Fotonachweis', ['max' => 80, 'default' => 'Klaudia Taday', 'tr' => false]),
+            f('url', 'credit_url', 'Fotonachweis: Link', ['default' => 'https://www.klaudiataday.com/']),
+            f('section', '', 'Fakten'),
+            f('text', 'born', 'Geboren', ['max' => 80, 'default' => '27.06.1986 in Essen']),
+            f('text', 'voice', 'Stimmfach', ['max' => 40, 'default' => 'Tenor']),
+            f('text', 'education', 'Ausbildung', ['max' => 200, 'default' => 'Folkwang Universität der Künste bei Prof. KS Wolfgang Millgramm']),
+            f('text', 'mentor', 'Betreut von', ['max' => 120, 'default' => 'Prof. Thomas Heyer']),
+            f('section', '', 'Texte'),
+            f('textarea', 'lead', 'Einleitung (groß)', ['max' => 600, 'rows' => 4]),
+            f('textarea', 'engagements', 'Engagements', ['max' => 3000, 'rows' => 8]),
+            f('textarea', 'guest', 'Gastspiele', ['max' => 1500, 'rows' => 5]),
+            f('textarea', 'concerts', 'Konzert', ['max' => 1500, 'rows' => 5]),
+            f('textarea', 'repertoire_note', 'Repertoire (Fließtext)', ['max' => 2000, 'rows' => 6]),
+            f('text', 'repertoire_link', 'Linktext zum Repertoire', ['max' => 40, 'default' => 'Zum Repertoire', 'dict' => true]),
+        ],
+    ];
+    $s['groups']['pages'] = [
+        'label' => 'Überschriften der Seiten',
+        'help' => 'Titel und kurze Einleitung der Unterseiten.',
+        'fields' => [
+            f('text', 'press_title', 'Presse: Titel', ['max' => 60, 'default' => 'Pressestimmen']),
+            f('text', 'press_intro', 'Presse: Einleitung', ['max' => 200, 'default' => 'Eine Auswahl an Rezensionen.']),
+            f('text', 'rep_title', 'Repertoire: Titel', ['max' => 60, 'default' => 'Repertoire']),
+            f('text', 'rep_intro', 'Repertoire: Zeile über dem Titel', ['max' => 80, 'default' => 'Auf der Bühne und im Konzert']),
+            f('text', 'ev_title', 'Auftritte: Titel', ['max' => 60, 'default' => 'Auftritte']),
+            f('text', 'ev_past', 'Auftritte: Link zu vergangenen Terminen', ['max' => 60, 'default' => 'Vergangene Auftritte ansehen', 'dict' => true]),
+            f('text', 'media_title', 'Media: Titel', ['max' => 60, 'default' => 'Media & Galerie']),
+            f('text', 'media_intro', 'Media: Einleitung', ['max' => 200, 'default' => 'Hörproben und Fotos.']),
+            f('text', 'contact_title', 'Kontakt: Titel', ['max' => 60, 'default' => 'Kontakt']),
+            f('text', 'contact_intro', 'Kontakt: Einleitung', ['max' => 200, 'default' => 'Für Engagements und Konzertanfragen wenden Sie sich bitte an das Management.']),
+        ],
+    ];
+    $s['groups']['contact'] = [
+        'label' => 'Kontakt',
+        'fields' => [
+            f('textarea', 'address', 'Adresse', ['rows' => 2, 'max' => 200, 'default' => "Brunostr. 22\n45130 Essen", 'tr' => false]),
+            f('text', 'phone', 'Telefon / Mobil', ['max' => 40, 'default' => '+49 (0)163 8665511', 'tr' => false]),
+            f('text', 'email', 'E-Mail-Adresse', ['max' => 120, 'default' => 'mail@matthiaskoziorowski.de', 'hint' => 'Steht nicht im Seitenquelltext lesbar (Spam-Schutz). An diese Adresse gehen auch die Nachrichten aus dem Formular.']),
+            f('text', 'direct_title', 'Überschrift „Direkt“', ['max' => 60, 'default' => 'Direkt an Matthias']),
+            f('text', 'agencies_title', 'Überschrift Agenturen', ['max' => 60, 'default' => 'Management']),
+            f('text', 'form_title', 'Formular: Überschrift', ['max' => 60, 'default' => 'Nachricht schreiben']),
+            f('text', 'form_sent', 'Formular: Bestätigung', ['max' => 160, 'default' => 'Danke, die Nachricht ist angekommen.']),
+            f('text', 'photo_label', 'Beschriftung Fotografie', ['max' => 40, 'default' => 'Fotografie']),
+            f('text', 'photo_name', 'Fotografin', ['max' => 80, 'default' => 'Klaudia Taday', 'tr' => false]),
+            f('url', 'photo_url', 'Fotografin: Link', ['default' => 'https://www.klaudiataday.com/']),
+        ],
+    ];
+    $s['groups']['media'] = [
+        'label' => 'Media & Spotify',
+        'fields' => [
+            f('text', 'videos_title', 'Überschrift Videos', ['max' => 60, 'default' => 'Videos']),
+            f('text', 'spotify_title', 'Überschrift Spotify', ['max' => 60, 'default' => 'Spotify']),
+            f('text', 'spotify_artist', 'Spotify-Artist-ID', ['max' => 40, 'default' => '2VtzoBNJjYK5vVHqWwjLaO', 'tr' => false, 'hint' => 'Der Code aus dem Link des Künstlerprofils.']),
+            f('text', 'gallery_title', 'Überschrift Galerie', ['max' => 60, 'default' => 'Galerie']),
+            f('text', 'channel_link', 'Linktext zum YouTube-Kanal', ['max' => 60, 'default' => 'Zum YouTube-Kanal', 'dict' => true]),
+        ],
+    ];
+    $s['groups']['consent'] = [
+        'label' => 'Externe Medien: Einwilligung',
+        'help' => 'Texte der Abfrage über Videos und Spotify. Ohne Zustimmung gibt es keine Verbindung zu YouTube oder Spotify.',
+        'fields' => [
+            f('text', 'yt_title', 'YouTube: Frage', ['max' => 80, 'default' => 'Videos von YouTube laden?', 'dict' => true]),
+            f('textarea', 'yt_text', 'YouTube: Text', ['max' => 400, 'rows' => 3, 'default' => 'Beim Laden werden Daten an YouTube (Google) übertragen, zum Beispiel deine IP-Adresse. Player und Playlist erscheinen erst nach deiner Zustimmung.', 'dict' => true]),
+            f('text', 'sp_title', 'Spotify: Frage', ['max' => 80, 'default' => 'Spotify-Player laden?', 'dict' => true]),
+            f('textarea', 'sp_text', 'Spotify: Text', ['max' => 400, 'rows' => 3, 'default' => 'Beim Laden werden Daten an Spotify übertragen, zum Beispiel deine IP-Adresse. Ohne deine Zustimmung passiert nichts.', 'dict' => true]),
+            f('text', 'always', 'Häkchen „immer laden“', ['max' => 60, 'default' => 'künftig immer laden', 'dict' => true]),
+            f('text', 'no', 'Knopf „Nein“', ['max' => 20, 'default' => 'Nein', 'dict' => true]),
+            f('text', 'yes_yt', 'Knopf „Videos laden“', ['max' => 30, 'default' => 'Videos laden', 'dict' => true]),
+            f('text', 'yes_sp', 'Knopf „Player laden“', ['max' => 30, 'default' => 'Player laden', 'dict' => true]),
+        ],
+    ];
+    $s['groups']['integrations'] = [
+        'label' => 'Verbindungen (Kalender, YouTube)',
+        'help' => 'Technische Angaben. Der API-Schlüssel steht nicht hier, sondern in der Datei config.php auf dem Server.',
+        'fields' => [
+            f('text', 'calendar_id', 'Google-Kalender-ID', ['max' => 200, 'tr' => false, 'hint' => 'Zu finden in den Kalendereinstellungen unter „Kalender integrieren“.']),
+            f('text', 'channel_id', 'YouTube-Kanal-ID', ['max' => 60, 'default' => 'UCRM26rcrwvbJB6HJXG3MdLQ', 'tr' => false]),
+            f('url', 'channel_url', 'YouTube-Kanal (Link)', ['default' => 'https://www.youtube.com/channel/UCRM26rcrwvbJB6HJXG3MdLQ']),
+            f('number', 'cache_minutes', 'Termine und Videos neu laden nach (Minuten)', ['default' => 60, 'min' => 10, 'max' => 1440]),
+        ],
+    ];
+    $s['groups']['footer'] = [
+        'label' => 'Footer',
+        'fields' => [
+            f('text', 'copyright', 'Copyright-Zeile', ['max' => 120, 'default' => '© Matthias Koziorowski', 'tr' => false]),
+            f('text', 'follow', 'Überschrift „Folgen“', ['max' => 30, 'default' => 'Folgen', 'dict' => true]),
+            f('text', 'pages_label', 'Überschrift „Seiten“', ['max' => 30, 'default' => 'Seiten', 'dict' => true]),
+            f('text', 'media_settings', 'Link „Externe Medien“', ['max' => 40, 'default' => 'Externe Medien', 'dict' => true]),
+            f('text', 'foot_imprint', 'Link zum Impressum', ['max' => 30, 'default' => 'Impressum', 'dict' => true]),
+            f('text', 'foot_privacy', 'Link zum Datenschutz', ['max' => 30, 'default' => 'Datenschutz', 'dict' => true]),
+        ],
+    ];
+    $s['groups']['seo'] = [
+        'label' => 'SEO & Suche',
+        'help' => 'Wie die Seite bei Google & Co. und beim Teilen erscheint. Vorschau der Dateien: robots.txt, sitemap.xml, llms.txt.',
+        'fields' => [
+            f('section', '', 'Sichtbarkeit'),
+            f('bool', 'noindex', 'Seite für Suchmaschinen sperren (noindex)', ['hint' => 'Sinnvoll, solange die Seite noch nicht öffentlich sein soll.']),
+            f('section', '', 'Titel & Beschreibung'),
+            f('text', 'title', 'Seitentitel', ['max' => 70, 'ideal' => [40, 60], 'default' => 'Matthias Koziorowski – Deutscher Tenor']),
+            f('textarea', 'description', 'Beschreibung (Meta-Description)', ['max' => 170, 'ideal' => [120, 160], 'rows' => 3, 'default' => 'Matthias Koziorowski, deutscher Tenor aus Essen: Vita, Repertoire, Auftritte, Pressestimmen und Kontakt.']),
+            f('image', 'og_image', 'Vorschaubild beim Teilen (1200 × 630 px)', ['hint' => 'Leer = Bühnenfoto aus dem Hero.']),
+            f('section', '', 'Person: strukturierte Daten für Google (Schema.org)', ['adv' => true]),
+            f('bool', 'jsonld', 'Strukturierte Daten ausgeben', ['default' => true]),
+            f('text', 'job_title', 'Berufsbezeichnung', ['max' => 80, 'default' => 'Opernsänger (Tenor)']),
+            f('text', 'location', 'Ort', ['max' => 60, 'default' => 'Essen', 'tr' => false]),
+            f('text', 'country', 'Land (Kürzel)', ['max' => 2, 'default' => 'DE']),
+            f('textarea', 'same_as', 'Weitere Profile (ein Link pro Zeile)', ['rows' => 4, 'max' => 800]),
+            f('textarea', 'knows_about', 'Themenschwerpunkte (einer pro Zeile)', ['rows' => 5, 'max' => 800, 'default' => "Oper\nOperette\nOratorium\nKonzert\nLied"]),
+            f('section', '', 'Bestätigung der Webmaster-Konten (optional)', ['adv' => true]),
+            f('text', 'google_verify', 'Google Search Console: Inhalt des Meta-Tags', ['max' => 120, 'default' => '1PEFlqm0gZm4HTOYUiiIaGm4YmvB_W5fGvZQVdOaFO4']),
+            f('text', 'bing_verify', 'Bing Webmaster Tools: Inhalt des Meta-Tags', ['max' => 120]),
+            f('section', '', 'robots.txt', ['adv' => true]),
+            f('select', 'ai_bots', 'KI-Crawler', ['options' => ['allow' => 'Erlauben', 'block' => 'Training sperren (GPTBot, ClaudeBot, Google-Extended, CCBot u. a.)'], 'default' => 'allow']),
+            f('textarea', 'robots_extra', 'Zusätzliche Zeilen für robots.txt', ['rows' => 4, 'max' => 1000]),
+            f('section', '', 'llms.txt (Überblick für KI-Assistenten)', ['adv' => true]),
+            f('bool', 'llms_enabled', 'llms.txt bereitstellen', ['default' => true]),
+            f('textarea', 'llms_summary', 'Kurzbeschreibung für KI-Assistenten', ['rows' => 4, 'max' => 600]),
+            f('textarea', 'llms_extra', 'Zusätzlicher Text (Markdown)', ['rows' => 5, 'max' => 3000]),
+        ],
+    ];
+    $s['groups']['legal'] = [
+        'label' => 'Impressum & Datenschutz',
+        'help' => 'Vorlagen: Angaben in [eckigen Klammern] ersetzen oder löschen. Die Seiten erscheinen unter /impressum/ und /datenschutzerklaerung/. Keine Rechtsberatung – bitte prüfen lassen.',
+        'fields' => [
+            f('textarea', 'impressum', 'Impressum', ['rich' => true, 'rows' => 22, 'max' => 20000, 'default' => legal_defaults()['impressum']]),
+            f('textarea', 'datenschutz', 'Datenschutzerklärung', ['rich' => true, 'rows' => 30, 'max' => 40000, 'default' => legal_defaults()['datenschutz']]),
+        ],
+    ];
+
+    return $s;
+}
+
+/**
+ * Seitenleiste nach Seiten der Website.
+ * Gruppe: id => [Titel, Symbol, Beschreibung, Einträge]; Eintrag: [Art (c|g|p), Schlüssel, Menütext, Erklärung, nur Inhaber?]
+ */
+function admin_nav(): array
+{
+    return [
+        'start' => ['Startseite', 'home', 'Hero, Zitat-Slider und Termin-Teaser.', [
+            ['g', 'hero', 'Hero', 'Zitat, Bühnenfoto und Beschriftung ganz oben.'],
+            ['g', 'home', 'Texte der Startseite', '„Über Matthias“, Überschriften von Zitaten und Terminen.'],
+        ]],
+        'vita' => ['Vita', 'user', 'Porträt, Fakten und Text.', [
+            ['g', 'vita', 'Vita', 'Foto, Fakten, Engagements, Gastspiele und Konzert.'],
+        ]],
+        'presse' => ['Presse', 'doc', 'Pressestimmen und Favoriten.', [
+            ['c', 'quotes', 'Pressestimmen', 'Alle Rezensionen. Der Stern markiert Favoriten für die Startseite.'],
+        ]],
+        'repertoire' => ['Repertoire', 'mic', 'Oper & Operette, in Vorbereitung, Konzert.', [
+            ['c', 'repertoire', 'Repertoire', 'Alle Werke und Partien in drei Listen.'],
+        ]],
+        'auftritte' => ['Auftritte', 'map', 'Termine aus dem Google Kalender.', [
+            ['c', 'events', 'Termine', 'Aus dem Google Kalender, hier nur ausblenden.'],
+            ['g', 'integrations', 'Kalender & YouTube', 'Kalender-ID, Kanal-ID und Aktualisierung.'],
+        ]],
+        'media' => ['Media & Galerie', 'film', 'Videos, Spotify und Fotos.', [
+            ['c', 'videos', 'Videos (YouTube)', 'Aus dem Kanal, hier ausblenden und sortieren.'],
+            ['g', 'media', 'Media & Spotify', 'Überschriften und Spotify-Profil.'],
+            ['c', 'gallery', 'Galerie', 'Die Fotos mit Bildnachweis.'],
+            ['g', 'consent', 'Einwilligung', 'Texte der Abfrage für YouTube und Spotify.'],
+        ]],
+        'kontakt' => ['Kontakt', 'mail', 'Adresse, Agenturen und Formular.', [
+            ['g', 'contact', 'Kontakt', 'Adresse, Telefon, E-Mail und Formular.'],
+            ['c', 'agencies', 'Agenturen', 'Management und Agenturen.'],
+            ['c', 'social', 'Social-Media-Profile', 'Instagram, Facebook, YouTube.'],
+        ]],
+        'seite' => ['Seite', 'palette', 'Name, Überschriften und Footer.', [
+            ['g', 'site', 'Name & Kopfzeile', 'Name, Untertitel.'],
+            ['g', 'pages', 'Überschriften', 'Titel und Einleitungen der Unterseiten.'],
+            ['g', 'footer', 'Footer', 'Copyright und Beschriftungen.'],
+        ]],
+        'englisch' => ['Englisch', 'globe', 'Die englische Fassung der Seite.', [
+            ['p', 'translate', 'Übersetzungstabelle', 'Deutsch und Englisch nebeneinander.'],
+        ]],
+        'mediathek' => ['Mediathek', 'image', 'Bilder und PDFs.', [
+            ['p', 'media', 'Mediathek', 'Alle hochgeladenen Bilder: umbenennen, ersetzen, aufräumen.'],
+        ]],
+        'recht' => ['Suche & Recht', 'search', 'Google, Social-Media-Vorschau, Impressum.', [
+            ['g', 'seo', 'SEO & Suche', 'Titel, Beschreibung und Vorschaubild für Suchmaschinen.'],
+            ['g', 'legal', 'Impressum & Datenschutz', 'Die rechtlichen Texte (Deutsch und Englisch).'],
+        ]],
+        'auswertung' => ['Auswertung', 'chart', 'Besuche und Klicks – ohne Cookies.', [
+            ['p', 'stats', 'Statistik', 'Besuche, Herkunft und Klicks.'],
+        ]],
+        'hilfe' => ['Hilfe', 'help', 'Anleitungen.', [
+            ['p', 'help', 'Hilfe', 'Anleitungen für alle Bereiche.'],
+        ]],
+        'system' => ['System', 'gear', 'Zugänge, Sicherung, Technik.', [
+            ['p', 'trash', 'Papierkorb', 'Entfernte Einträge wiederherstellen oder löschen.'],
+            ['p', 'users', 'Zugänge', 'Wer sich anmelden darf.', true],
+            ['p', 'backup', 'Sicherung', 'Backups ansehen, laden und zurückspielen.', true],
+            ['p', 'account', 'Mein Konto', 'Name und Passwort.'],
+            ['p', 'sessions', 'Geräte', 'Wo du angemeldet bist.'],
+            ['p', 'log', 'Protokoll', 'Wer hat wann was geändert.', true],
+            ['p', 'check', 'Systemcheck', 'Technische Prüfung der Installation.', true],
+        ]],
+    ];
+}

@@ -1,0 +1,80 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Selbsttest gegen eine laufende Installation (frische Datenbank mit Startinhalten):
+ *   php -S 127.0.0.1:8099 -t . tools/router.php   (in einem zweiten Fenster)
+ *   php tools/selftest.php http://127.0.0.1:8099
+ */
+$base = rtrim($argv[1] ?? 'http://127.0.0.1:8099', '/');
+$fail = 0;
+$n = 0;
+function ok(bool $c, string $msg): void
+{
+    global $fail, $n;
+    $n++;
+    if (!$c) {
+        $fail++;
+        echo "FEHLER: $msg\n";
+    }
+}
+function get(string $url, bool $follow = false): array
+{
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_HEADER => true, CURLOPT_FOLLOWLOCATION => $follow, CURLOPT_TIMEOUT => 20]);
+    $raw = (string)curl_exec($ch);
+    $hs = (int)curl_getinfo($ch, CURLINFO_HEADER_SIZE);
+    $r = ['code' => (int)curl_getinfo($ch, CURLINFO_HTTP_CODE), 'head' => substr($raw, 0, $hs), 'body' => substr($raw, $hs), 'loc' => (string)curl_getinfo($ch, CURLINFO_REDIRECT_URL)];
+    curl_close($ch);
+    return $r;
+}
+
+// 1. Alle Adressen antworten
+$pages = ['/', '/vita/', '/presse/', '/repertoire/', '/auftritte/', '/media-galerie/', '/kontakt/', '/impressum/', '/datenschutzerklaerung/',
+    '/home-en/', '/vita-en/', '/press-en/', '/repertoire-en/', '/performances-en/', '/media-gallery-en/', '/contact-en/', '/imprint-en/', '/data-privacy-statement-en/'];
+$html = [];
+foreach ($pages as $p) {
+    $r = get($base . $p);
+    $html[$p] = $r['body'];
+    ok($r['code'] === 200, "$p antwortet mit 200 (war {$r['code']})");
+    ok(str_contains($r['body'], '<title>') && str_contains($r['body'], 'rel="canonical"'), "$p hat Titel und canonical");
+    ok(!preg_match('~https?://(www\.)?(youtube|youtu\.be|spotify|googleapis|gstatic|google-analytics|facebook)\b~i', preg_replace(['~<a [^>]*>~', '~<script type="application/ld\+json">.*?</script>~s'], '', $r['body'])), "$p lädt vor der Einwilligung nichts von Drittanbietern");
+    ok(str_contains($r['head'], "frame-src https://www.youtube-nocookie.com https://open.spotify.com"), "$p: CSP erlaubt Frames nur für YouTube (nocookie) und Spotify");
+}
+// 2. Weiterleitungen und 404
+$r = get($base . '/apperances-en/');
+ok($r['code'] === 301 && str_ends_with($r['loc'], '/performances-en/'), 'Alte englische Adresse wird weitergeleitet');
+$r = get($base . '/cookie-richtlinie-eu/');
+ok($r['code'] === 301 && str_ends_with($r['loc'], '/datenschutzerklaerung/'), 'Alte Cookie-Seite wird weitergeleitet');
+$r = get($base . '/vita');
+ok($r['code'] === 301 && str_ends_with($r['loc'], '/vita/'), 'Fehlender Schrägstrich wird ergänzt');
+$r = get($base . '/gibt-es-nicht/');
+ok($r['code'] === 404 && str_contains($r['body'], 'Seite nicht gefunden'), 'Unbekannte Adresse liefert 404');
+
+// 3. Inhalte aus dem Dokument
+ok(substr_count($html['/presse/'], 'class="pl-i"') === 15, 'Presse: 15 Pressestimmen');
+ok(preg_match_all('~class="tab"[^>]*>[^<]*<em>(\d+)</em>~', $html['/repertoire/'], $m) && $m[1] === ['40', '2', '44'], 'Repertoire: Zähler 40 / 2 / 44 (war ' . implode('/', $m[1] ?? []) . ')');
+ok(str_contains($html['/repertoire/'], 'Gerontius') && !str_contains($html['/repertoire/'], 'Gerontinus'), 'Repertoire: „Gerontius“ korrigiert');
+ok(substr_count($html['/kontakt/'], 'class="ag-c"') === 3, 'Kontakt: drei Agenturen');
+ok(!str_contains($html['/kontakt/'], 'regine.dierse@kulturkontor.de'), 'Kontakt: E-Mail-Adressen stehen nicht lesbar im Quelltext');
+ok(str_contains($html['/vita/'], 'klaudiataday.com') && str_contains($html['/vita/'], 'Seither arbeitet der junge Tenor'), 'Vita: neuer Text und Fotonachweis');
+ok(substr_count($html['/'], 'class="q on"') + substr_count($html['/'], 'class="q"') === 3, 'Startseite: drei Favoriten im Zitat-Slider');
+ok(str_contains($html['/'], 'hero-quote') && !str_contains($html['/'], 'Kommende Auftritte</h2><a class="link" href="/auftritte/">Alle Auftritte</a></div>' . "\n" . '    <p class="empty"'), 'Startseite: Hero-Zitat und Termine');
+ok(str_contains($html['/auftritte/'], 'Saint Nicolas Cantata') || str_contains($html['/auftritte/'], 'empty'), 'Auftritte: Termine oder Hinweis');
+ok(str_contains($html['/home-en/'], 'hreflang="de"') && str_contains($html['/home-en/'], 'lang="en"'), 'Englisch: hreflang und Sprache');
+ok(str_contains($html['/'], 'application/ld+json') && str_contains($html['/'], '"@type":"Person"'), 'Startseite: strukturierte Daten (Person)');
+ok(str_contains($html['/'], 'google-site-verification'), 'Startseite: Google-Bestätigung');
+
+// 4. Technische Dateien
+foreach (['/robots.txt' => 'Sitemap:', '/sitemap.xml' => '/vita-en/', '/llms.txt' => '# Matthias Koziorowski'] as $p => $needle) {
+    $r = get($base . $p);
+    ok($r['code'] === 200 && str_contains($r['body'], $needle), "$p liefert den erwarteten Inhalt");
+}
+foreach (['/lib/db.php', '/data/', '/config.php', '/templates/layout.php', '/tools/selftest.php'] as $p) {
+    ok(in_array(get($base . $p)['code'], [403, 404], true), "$p ist von außen gesperrt");
+}
+$r = get($base . '/admin/');
+ok($r['code'] === 200 && str_contains($r['body'], 'Verwaltung'), 'Verwaltung zeigt die Anmeldung');
+
+echo $fail === 0 ? "Alle $n Prüfungen bestanden.\n" : "$fail von $n Prüfungen fehlgeschlagen.\n";
+exit($fail === 0 ? 0 : 1);

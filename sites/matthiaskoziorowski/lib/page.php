@@ -1,0 +1,154 @@
+<?php
+declare(strict_types=1);
+
+require __DIR__ . '/bootstrap.php';
+require __DIR__ . '/render.php';
+require __DIR__ . '/events.php';
+
+// ---------- Adresse → Seite und Sprache ----------
+
+$route = 'home';
+$lang = 'de';
+$status = 200;
+if (defined('AR_PREVIEW')) {
+    $route = preg_match('~^[a-z]+$~', (string)($_GET['seite'] ?? '')) ? (string)$_GET['seite'] : 'home';
+    $lang = defined('AR_LANG') ? (string)AR_LANG : 'de';
+} else {
+    $uri = (string)rawurldecode((string)parse_url((string)($_SERVER['REDIRECT_URL'] ?? $_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH));
+    $rel = (AR_BASE !== '' && str_starts_with($uri, AR_BASE . '/')) ? substr($uri, strlen(AR_BASE)) : $uri;
+    $rel = '/' . ltrim((string)preg_replace('~/index\.php$~', '/', $rel), '/');
+    $canon = rtrim($rel, '/') . '/';
+    $map = [];
+    foreach (site_pages() + legal_pages() as $k => $paths) {
+        $map[$paths[0]] = [$k, 'de'];
+        $map[$paths[1]] = [$k, 'en'];
+    }
+    $legacy = legacy_redirects();
+    if (isset($legacy[$canon])) {
+        header('Location: ' . AR_BASE . $legacy[$canon], true, 301);
+        exit;
+    }
+    if (defined('MK_NOT_FOUND') || !isset($map[$canon])) {
+        $status = 404;
+        $route = 'notfound';
+        $lang = str_ends_with($canon, '-en/') ? 'en' : 'de';
+    } else {
+        [$route, $lang] = $map[$canon];
+        if ($rel !== $canon && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+            header('Location: ' . AR_BASE . $canon . (isset($_SERVER['QUERY_STRING']) && $_SERVER['QUERY_STRING'] !== '' ? '?' . $_SERVER['QUERY_STRING'] : ''), true, 301);
+            exit;
+        }
+    }
+}
+if (!defined('AR_LANG')) {
+    define('AR_LANG', $lang);
+}
+
+security_headers();
+
+if (defined('AR_PREVIEW')) {
+    require_once __DIR__ . '/auth.php';
+    if (!current_user()) {
+        header('Location: ' . AR_BASE . '/admin/');
+        exit;
+    }
+    preview_mode(true);
+    security_headers(false, true);
+    header('Cache-Control: no-store');
+}
+
+function emit_html(string $html, bool $noindex, int $status = 200): never
+{
+    if (defined('AR_PREVIEW')) {
+        $banner = isset($_GET['embed']) ? '' : '<div style="background:#c8a46a;color:#0e0d0c;padding:10px 16px;font:600 14px system-ui,sans-serif;text-align:center">Vorschau mit allen Entwürfen – Besucher sehen das noch nicht. <a href="' . e(AR_BASE) . '/admin/" style="color:#0e0d0c">Zurück zur Verwaltung</a></div>';
+        $html = preg_replace('~<body([^>]*)>~', '<body$1>' . $banner, $html, 1);
+        header('Content-Type: text/html; charset=utf-8');
+        header('Cache-Control: no-store');
+        header('X-Robots-Tag: noindex, nofollow');
+        echo $html;
+        exit;
+    }
+    global $cacheKey;
+    if ($status === 200) {
+        require_once __DIR__ . '/stats.php';
+        stats_hit((string)($cacheKey ?? 'home'));
+    }
+    http_response_code($status);
+    header('Content-Type: text/html; charset=utf-8');
+    if ($status !== 200) {
+        header('X-Robots-Tag: noindex');
+        echo $html;
+        exit;
+    }
+    $etag = '"' . md5($html) . '"';
+    header('Cache-Control: no-cache');
+    header('ETag: ' . $etag);
+    if ($noindex) {
+        header('X-Robots-Tag: noindex, nofollow');
+    }
+    if (($_SERVER['HTTP_IF_NONE_MATCH'] ?? '') === $etag) {
+        http_response_code(304);
+        exit;
+    }
+    echo $html;
+    exit;
+}
+
+// Zwischenspeicher: Besucher belasten die Datenbank nicht (wird bei jeder Änderung im Admin geleert)
+$cacheKey = $route . '-' . current_lang();
+$cacheable = $status === 200 && !defined('AR_PREVIEW') && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && $route !== 'auftritte';
+if ($cacheable) {
+    $hit = read_page_cache($cacheKey);
+    if ($hit) {
+        emit_html($hit[1], $hit[0]);
+    }
+}
+
+// ---------- Daten ----------
+
+/** Beschriftungen, die nie leer sein dürfen: leer = Standardtext. */
+$fill = function (array $vals, string $grp): array {
+    foreach (schema()['groups'][$grp]['fields'] as $fd) {
+        if (!empty($fd['dict']) && trim((string)($vals[$fd['key']] ?? '')) === '') {
+            $vals[$fd['key']] = tr_default((string)($fd['default'] ?? ''));
+        }
+    }
+    return $vals;
+};
+$S = [];
+foreach (array_keys(schema()['groups']) as $g) {
+    $S[$g] = $fill(setting($g), $g);
+}
+['site' => $site, 'seo' => $seo, 'hero' => $hero, 'home' => $home, 'vita' => $vita, 'pages' => $pages, 'contact' => $contact, 'media' => $media, 'consent' => $consent, 'integrations' => $integ, 'footer' => $footer] = $S;
+$social = array_values(array_filter(array_map(function ($x) {
+    $x['url'] = safe_url((string)$x['url']);
+    return $x;
+}, items_shown('social')), fn($x) => $x['url'] !== ''));
+$upcoming = events_upcoming();
+$nextEvent = $upcoming[0] ?? null;
+
+if (!isset($S) || $route === 'notfound') {
+    $isNotFound = true;
+}
+$isLegal = isset(legal_pages()[$route]);
+$noindex = (bool)$seo['noindex'];
+
+// Titel je Seite
+$navLabels = ['home' => 'Home', 'vita' => 'Vita', 'presse' => 'Presse', 'repertoire' => 'Repertoire', 'auftritte' => 'Auftritte', 'media' => 'Media', 'kontakt' => 'Kontakt'];
+$pageName = $route === 'home' ? '' : ($isLegal ? tr($route === 'impressum' ? 'Impressum' : 'Datenschutzerklärung') : ($route === 'notfound' ? tr('Seite nicht gefunden') : tr($navLabels[$route] ?? '')));
+$pageTitle = $pageName !== '' ? $pageName . ' – ' . trim($site['first'] . ' ' . $site['last']) : (string)$seo['title'];
+
+if ($isLegal) {
+    $legalBody = legal_html((string)setting('legal')[$route]);
+}
+
+$jsonld = ($seo['jsonld'] && $route === 'home') ? build_jsonld($seo, $site, array_column($social, 'url'), $upcoming) : '';
+
+$tpl = $isLegal ? 'legal' : $route;
+ob_start();
+require dirname(__DIR__) . '/templates/layout.php';
+$html = (string)ob_get_clean();
+if ($cacheable) {
+    write_page_cache($cacheKey, $html, $noindex);
+}
+emit_html($html, $noindex, $status);

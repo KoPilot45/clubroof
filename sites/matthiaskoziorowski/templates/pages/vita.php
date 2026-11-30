@@ -1,0 +1,32 @@
+<?php /** Vita */ $L = current_lang(); ?>
+<section class="pg-hero"><div class="wrap">
+  <h1 class="pg-title">Vita</h1>
+  <div class="vita">
+    <div class="vita-side">
+<?php if (upload_url((string)$vita['portrait'])): ?>
+      <?= pic((string)$vita['portrait'], (string)$vita['portrait_alt'], '', '(max-width: 860px) 100vw, 360px', true) ?>
+<?php endif; ?>
+<?php if (trim((string)$vita['credit']) !== ''): $cu = safe_url((string)$vita['credit_url']); ?>
+      <div class="credit"><?= e(tr('Foto:')) ?> <?php if ($cu): ?><a href="<?= e($cu) ?>" target="_blank" rel="noopener noreferrer"><?= e($vita['credit']) ?></a><?php else: ?><?= e($vita['credit']) ?><?php endif; ?></div>
+<?php endif; ?>
+      <dl class="facts">
+        <div class="fact"><dt><?= e(tr('Geboren')) ?></dt><dd><?= e($vita['born']) ?></dd></div>
+        <div class="fact"><dt><?= e(tr('Stimmfach')) ?></dt><dd><?= e($vita['voice']) ?></dd></div>
+        <div class="fact"><dt><?= e(tr('Ausbildung')) ?></dt><dd><?= e($vita['education']) ?></dd></div>
+        <div class="fact"><dt><?= e(tr('Betreut von')) ?></dt><dd><?= e($vita['mentor']) ?></dd></div>
+      </dl>
+    </div>
+    <div class="vita-main">
+      <div class="vita-lead"><?= e($vita['lead']) ?></div>
+      <div class="vita-cols">
+        <div><h3><?= e(tr('Engagements')) ?></h3><?= paragraphs((string)$vita['engagements']) ?></div>
+        <div><h3><?= e(tr('Gastspiele')) ?></h3><?= paragraphs((string)$vita['guest']) ?></div>
+      </div>
+      <div class="vita-blk"><h3><?= e(tr('Konzert')) ?></h3><?= paragraphs((string)$vita['concerts']) ?></div>
+<?php if (trim((string)$vita['repertoire_note']) !== ''): ?>
+      <div class="vita-blk"><h3>Repertoire</h3><?= paragraphs((string)$vita['repertoire_note']) ?><a class="link" href="<?= e(lang_url($L, 'repertoire')) ?>"><?= e($vita['repertoire_link']) ?></a></div>
+<?php endif; ?>
+    </div>
+  </div>
+</div></section>
+<div style="height:72px"></div>

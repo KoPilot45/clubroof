@@ -1,0 +1,9 @@
+config.php
+data/*
+!data/.htaccess
+uploads/*
+!uploads/.htaccess
+!uploads/.gitkeep
+robots.txt
+sitemap.xml
+llms.txt

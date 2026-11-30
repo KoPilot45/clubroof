@@ -1,0 +1,11 @@
+# Im Verzeichnis admin/ sind nur index.php (Verwaltung) und vorschau.php (Vorschau) von außen aufrufbar;
+# alle anderen PHP-Dateien (auch in Unterordnern) werden nur eingebunden.
+<FilesMatch "^(?!(index|vorschau)\.php$).*\.php$">
+<IfModule mod_authz_core.c>
+Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+Order allow,deny
+Deny from all
+</IfModule>
+</FilesMatch>
