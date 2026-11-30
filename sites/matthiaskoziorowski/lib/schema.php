@@ -213,28 +213,52 @@ function schema(): array
             f('text', 'repertoire_link', 'Linktext zum Repertoire', ['max' => 40, 'default' => 'Zum Repertoire', 'dict' => true]),
         ],
     ];
-    $s['groups']['pages'] = [
-        'label' => 'Überschriften der Seiten',
-        'help' => 'Titel und kurze Einleitung der Unterseiten.',
+    $s['groups']['pg_presse'] = [
+        'label' => 'Presse: Überschriften und Bilder',
+        'help' => 'Titel und Einleitung der Seite „Presse“ sowie das Foto neben dem Zitat des Monats.',
         'fields' => [
-            f('image', 'press_photo', 'Presse: Foto neben dem Zitat des Monats (hochkant)'),
-            f('text', 'press_photo_alt', 'Presse: Bildbeschreibung (Alt-Text)', ['max' => 160]),
-            f('text', 'press_title', 'Presse: Titel', ['max' => 60, 'default' => 'Pressestimmen']),
-            f('text', 'press_intro', 'Presse: Einleitung', ['max' => 200, 'default' => 'Eine Auswahl an Rezensionen.']),
-            f('image', 'rep_photo', 'Repertoire: Bildband oben (breit)'),
-            f('text', 'rep_photo_alt', 'Repertoire: Bildbeschreibung (Alt-Text)', ['max' => 160]),
-            f('text', 'rep_title', 'Repertoire: Titel', ['max' => 60, 'default' => 'Repertoire']),
-            f('text', 'rep_intro', 'Repertoire: Zeile über dem Titel', ['max' => 80, 'default' => 'Auf der Bühne und im Konzert']),
-            f('image', 'ev_photo', 'Auftritte: Foto in der Karte „Nächster Termin“'),
-            f('text', 'ev_photo_alt', 'Auftritte: Bildbeschreibung (Alt-Text)', ['max' => 160]),
-            f('text', 'ev_title', 'Auftritte: Titel', ['max' => 60, 'default' => 'Auftritte']),
-            f('text', 'ev_past', 'Auftritte: Link zu vergangenen Terminen', ['max' => 60, 'default' => 'Vergangene Auftritte ansehen', 'dict' => true]),
-            f('text', 'media_title', 'Media: Titel', ['max' => 60, 'default' => 'Media & Galerie']),
-            f('text', 'media_intro', 'Media: Einleitung', ['max' => 200, 'default' => 'Hörproben und Fotos.']),
-            f('image', 'contact_photo', 'Kontakt: Bildband oben (breit)'),
-            f('text', 'contact_photo_alt', 'Kontakt: Bildbeschreibung (Alt-Text)', ['max' => 160]),
-            f('text', 'contact_title', 'Kontakt: Titel', ['max' => 60, 'default' => 'Kontakt']),
-            f('text', 'contact_intro', 'Kontakt: Einleitung', ['max' => 200, 'default' => 'Für Engagements und Konzertanfragen wenden Sie sich bitte an das Management.']),
+            f('text', 'press_title', 'Titel', ['max' => 60, 'default' => 'Pressestimmen']),
+            f('text', 'press_intro', 'Einleitung', ['max' => 200, 'default' => 'Eine Auswahl an Rezensionen.']),
+            f('image', 'press_photo', 'Foto neben dem Zitat des Monats (hochkant)'),
+            f('text', 'press_photo_alt', 'Bildbeschreibung (Alt-Text)', ['max' => 160]),
+        ],
+    ];
+    $s['groups']['pg_repertoire'] = [
+        'label' => 'Repertoire: Überschriften und Bilder',
+        'help' => 'Titel der Seite „Repertoire“ und das breite Bild oben.',
+        'fields' => [
+            f('text', 'rep_title', 'Titel', ['max' => 60, 'default' => 'Repertoire']),
+            f('text', 'rep_intro', 'Zeile über dem Titel', ['max' => 80, 'default' => 'Auf der Bühne und im Konzert']),
+            f('image', 'rep_photo', 'Bildband oben (breit)'),
+            f('text', 'rep_photo_alt', 'Bildbeschreibung (Alt-Text)', ['max' => 160]),
+        ],
+    ];
+    $s['groups']['pg_auftritte'] = [
+        'label' => 'Auftritte: Überschriften und Bilder',
+        'help' => 'Titel der Seite „Auftritte“ und das Foto in der Karte „Nächster Termin“.',
+        'fields' => [
+            f('text', 'ev_title', 'Titel', ['max' => 60, 'default' => 'Auftritte']),
+            f('text', 'ev_past', 'Link zu vergangenen Terminen', ['max' => 60, 'default' => 'Vergangene Auftritte ansehen', 'dict' => true]),
+            f('image', 'ev_photo', 'Foto in der Karte „Nächster Termin“'),
+            f('text', 'ev_photo_alt', 'Bildbeschreibung (Alt-Text)', ['max' => 160]),
+        ],
+    ];
+    $s['groups']['pg_media'] = [
+        'label' => 'Media: Überschriften',
+        'help' => 'Titel und Einleitung der Seite „Media & Galerie“.',
+        'fields' => [
+            f('text', 'media_title', 'Titel', ['max' => 60, 'default' => 'Media & Galerie']),
+            f('text', 'media_intro', 'Einleitung', ['max' => 200, 'default' => 'Hörproben und Fotos.']),
+        ],
+    ];
+    $s['groups']['pg_kontakt'] = [
+        'label' => 'Kontakt: Überschriften und Bilder',
+        'help' => 'Titel und Einleitung der Seite „Kontakt“ und das breite Bild oben.',
+        'fields' => [
+            f('text', 'contact_title', 'Titel', ['max' => 60, 'default' => 'Kontakt']),
+            f('text', 'contact_intro', 'Einleitung', ['max' => 200, 'default' => 'Für Engagements und Konzertanfragen wenden Sie sich bitte an das Management.']),
+            f('image', 'contact_photo', 'Bildband oben (breit)'),
+            f('text', 'contact_photo_alt', 'Bildbeschreibung (Alt-Text)', ['max' => 160]),
         ],
     ];
     $s['groups']['contact'] = [
@@ -352,29 +376,33 @@ function admin_nav(): array
             ['g', 'vita', 'Vita', 'Foto, Fakten, Engagements, Gastspiele und Konzert.'],
         ]],
         'presse' => ['Presse', 'doc', 'Pressestimmen und Favoriten.', [
+            ['g', 'pg_presse', 'Überschriften und Bilder', 'Titel, Einleitung und Foto der Seite.'],
             ['c', 'quotes', 'Pressestimmen', 'Alle Rezensionen. Der Stern markiert Favoriten für die Startseite.'],
         ]],
         'repertoire' => ['Repertoire', 'mic', 'Oper & Operette, in Vorbereitung, Konzert.', [
+            ['g', 'pg_repertoire', 'Überschriften und Bilder', 'Titel und Bildband der Seite.'],
             ['c', 'repertoire', 'Repertoire', 'Alle Werke und Partien in drei Listen.'],
         ]],
         'auftritte' => ['Auftritte', 'map', 'Termine aus dem Google Kalender.', [
+            ['g', 'pg_auftritte', 'Überschriften und Bilder', 'Titel und Foto der Seite.'],
             ['c', 'events', 'Termine', 'Aus dem Google Kalender, hier nur ausblenden.'],
             ['g', 'integrations', 'Kalender & YouTube', 'Kalender-ID, Kanal-ID und Aktualisierung.'],
         ]],
         'media' => ['Media & Galerie', 'film', 'Videos, Spotify und Fotos.', [
+            ['g', 'pg_media', 'Überschriften', 'Titel und Einleitung der Seite.'],
             ['c', 'videos', 'Videos (YouTube)', 'Aus dem Kanal, hier ausblenden und sortieren.'],
             ['g', 'media', 'Media & Spotify', 'Überschriften und Spotify-Profil.'],
             ['c', 'gallery', 'Galerie', 'Die Fotos mit Bildnachweis.'],
             ['g', 'consent', 'Einwilligung', 'Texte der Abfrage für YouTube und Spotify.'],
         ]],
         'kontakt' => ['Kontakt', 'mail', 'Adresse, Agenturen und Formular.', [
+            ['g', 'pg_kontakt', 'Überschriften und Bilder', 'Titel, Einleitung und Bildband der Seite.'],
             ['g', 'contact', 'Kontakt', 'Adresse, Telefon, E-Mail und Formular.'],
             ['c', 'agencies', 'Agenturen', 'Management und Agenturen.'],
             ['c', 'social', 'Social-Media-Profile', 'Instagram, Facebook, YouTube.'],
         ]],
-        'seite' => ['Seite', 'palette', 'Name, Überschriften und Footer.', [
+        'seite' => ['Seite', 'palette', 'Name und Footer.', [
             ['g', 'site', 'Name & Kopfzeile', 'Name, Untertitel.'],
-            ['g', 'pages', 'Überschriften', 'Titel und Einleitungen der Unterseiten.'],
             ['g', 'footer', 'Footer', 'Copyright und Beschriftungen.'],
         ]],
         'englisch' => ['Englisch', 'globe', 'Die englische Fassung der Seite.', [

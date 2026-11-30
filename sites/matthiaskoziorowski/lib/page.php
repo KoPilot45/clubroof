@@ -160,7 +160,9 @@ $S = [];
 foreach (array_keys(schema()['groups']) as $g) {
     $S[$g] = $fill(setting($g), $g);
 }
-['site' => $site, 'seo' => $seo, 'hero' => $hero, 'home' => $home, 'vita' => $vita, 'pages' => $pages, 'contact' => $contact, 'media' => $media, 'consent' => $consent, 'integrations' => $integ, 'footer' => $footer] = $S;
+['site' => $site, 'seo' => $seo, 'hero' => $hero, 'home' => $home, 'vita' => $vita, 'contact' => $contact, 'media' => $media, 'consent' => $consent, 'integrations' => $integ, 'footer' => $footer] = $S;
+// Überschriften und Bilder der Unterseiten (je Seite eine Gruppe im Backend), für die Vorlagen zusammengeführt
+$pages = array_merge($S['pg_presse'], $S['pg_repertoire'], $S['pg_auftritte'], $S['pg_media'], $S['pg_kontakt']);
 $social = array_values(array_filter(array_map(function ($x) {
     $x['url'] = safe_url((string)$x['url']);
     return $x;

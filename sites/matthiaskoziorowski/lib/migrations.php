@@ -131,6 +131,16 @@ function run_migrations(PDO $pdo): void
         }
     }
 
+    // „Überschriften der Seiten“ sind jetzt je Seite eine eigene Gruppe: vorhandene Werte (auch Entwürfe und Übersetzungen) übernehmen
+    if (!in_array('pages_split_v1', $applied, true)) {
+        $applied[] = 'pages_split_v1';
+        try {
+            migrate_pages_split($pdo);
+        } catch (Throwable $e) {
+            error_log('pages_split_v1: ' . $e->getMessage());
+        }
+    }
+
     // Englische Seiten liegen unter /en/: Seitenverzeichnis, Cache und Suchdateien neu schreiben
     if (!in_array('en_folder_v1', $applied, true)) {
         $applied[] = 'en_folder_v1';
@@ -333,4 +343,50 @@ function migrate_seo_v2(PDO $pdo): void
     } else {
         $pdo->prepare("UPDATE ar_settings SET data = ?, updated_at = ? WHERE grp = 'seo'")->execute([$json, time()]);
     }
+}
+
+/** Die frühere Gruppe „pages“ auf pg_presse, pg_repertoire, pg_auftritte, pg_media und pg_kontakt verteilen (nur leere Felder, danach alte Zeile löschen). */
+function migrate_pages_split(PDO $pdo): void
+{
+    $st = $pdo->prepare("SELECT data, draft FROM ar_settings WHERE grp = 'pages'");
+    $st->execute();
+    $row = $st->fetch();
+    if (!$row) {
+        return;
+    }
+    $map = ['press_' => 'pg_presse', 'rep_' => 'pg_repertoire', 'ev_' => 'pg_auftritte', 'media_' => 'pg_media', 'contact_' => 'pg_kontakt'];
+    foreach (['data', 'draft'] as $col) {
+        $src = $row[$col] === null || $row[$col] === '' ? null : json_decode((string)$row[$col], true);
+        if (!is_array($src)) {
+            continue;
+        }
+        $by = [];
+        foreach ($src as $k => $v) {
+            foreach ($map as $prefix => $grp) {
+                if (str_starts_with((string)$k, $prefix)) {
+                    $by[$grp][$k] = $v;
+                }
+            }
+        }
+        foreach ($by as $grp => $vals) {
+            $q = $pdo->prepare('SELECT data, draft FROM ar_settings WHERE grp = ?');
+            $q->execute([$grp]);
+            $cur = $q->fetch();
+            if (!$cur) {
+                $json = json_encode($vals, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                $pdo->prepare("INSERT INTO ar_settings (grp, data, draft, updated_at, updated_by) VALUES (?,?,?,?, 'migration')")
+                    ->execute([$grp, $col === 'data' ? $json : '{}', $col === 'draft' ? $json : null, time()]);
+                continue;
+            }
+            $existing = $cur[$col] === null || $cur[$col] === '' ? [] : (json_decode((string)$cur[$col], true) ?: []);
+            foreach ($vals as $k => $v) {
+                if (trim((string)($existing[$k] ?? '')) === '') {
+                    $existing[$k] = $v;
+                }
+            }
+            $pdo->prepare('UPDATE ar_settings SET ' . $col . ' = ?, updated_at = ? WHERE grp = ?')
+                ->execute([json_encode($existing, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), time(), $grp]);
+        }
+    }
+    $pdo->prepare("DELETE FROM ar_settings WHERE grp = 'pages'")->execute();
 }

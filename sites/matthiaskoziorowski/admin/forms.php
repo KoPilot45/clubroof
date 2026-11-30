@@ -33,7 +33,7 @@ function preview_url(string $page = ''): string
 function preview_anchor(string $key): string
 {
     return [
-        'hero' => 'home', 'home' => 'home', 'quotes' => 'presse', 'pages' => 'home', 'vita' => 'vita', 'repertoire' => 'repertoire',
+        'hero' => 'home', 'home' => 'home', 'quotes' => 'presse', 'pg_presse' => 'presse', 'pg_repertoire' => 'repertoire', 'pg_auftritte' => 'auftritte', 'pg_media' => 'media', 'pg_kontakt' => 'kontakt', 'vita' => 'vita', 'repertoire' => 'repertoire',
         'events' => 'auftritte', 'integrations' => 'auftritte', 'videos' => 'media', 'media' => 'media', 'gallery' => 'media', 'consent' => 'media',
         'contact' => 'kontakt', 'agencies' => 'kontakt', 'social' => 'kontakt', 'site' => 'home', 'footer' => 'home',
         'legal' => 'impressum', 'seo' => 'home',

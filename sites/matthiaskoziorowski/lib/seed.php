@@ -65,10 +65,17 @@ function seed_defaults(PDO $pdo): void
         'concerts' => 'Zahlreiche Konzerttätigkeiten führten ihn u. a. ins Konzerthaus Dortmund, ins Auditorio Nacional di Madrid, in die Kölner und Essener Philharmonie, den Berliner Dom und die Düsseldorfer Tonhalle sowie in die Hamburger Elbphilharmonie und das Leipziger Gewandhaus.',
         'repertoire_note' => 'Zu seinem breit gefächerten Bühnenrepertoire gehören Partien wie Max (Der Freischütz), Hoffmann (Hoffmanns Erzählungen), Erik (Der fliegende Holländer), Alfredo (La Traviata), Hans (Die verkaufte Braut), Prinz (Rusalka), Dimitrij (Boris Godunow), Jim (Aufstieg und Fall der Stadt Mahagonny), Lensky (Eugen Onegin) und Števa (Jenufa), aber auch Eisenstein (Die Fledermaus), Candide und Danilo (Die lustige Witwe). Im Konzertbereich zählen u. a. die Tenorpartien in Brittens War-Requiem, Dvořáks Stabat Mater, Mendelssohns Lobgesang, Beethovens 9. Sinfonie, Mahlers Lied von der Erde und Verdis Requiem zu seinem Repertoire.',
     ]);
-    $set('pages', [
+    $set('pg_presse', [
         'press_photo' => $gal[10], 'press_photo_alt' => 'Matthias Koziorowski mit Sonnenbrille im grünen Anzug vor Hortensien', 'press_photo_alt_en' => 'Matthias Koziorowski wearing sunglasses and a green suit in front of hydrangeas',
+    ]);
+    $set('pg_repertoire', [
         'rep_photo' => $gal[5], 'rep_photo_alt' => 'Matthias Koziorowski mit Wagner-Klavierauszügen und losen Notenblättern am Pool', 'rep_photo_alt_en' => 'Matthias Koziorowski with Wagner vocal scores and loose sheets of music by the pool',
+    ]);
+    $set('pg_auftritte', [
         'ev_photo' => $gal[8], 'ev_photo_alt' => 'Matthias Koziorowski sitzt mit den Füßen im Pool, umgeben von schwimmenden Notenblättern', 'ev_photo_alt_en' => 'Matthias Koziorowski sitting at the pool with his feet in the water, surrounded by floating sheets of music',
+    ]);
+    $set('pg_media', []);
+    $set('pg_kontakt', [
         'contact_photo' => $gal[4], 'contact_photo_alt' => 'Matthias Koziorowski im grünen Anzug im Gras vor blühenden Hortensien', 'contact_photo_alt_en' => 'Matthias Koziorowski in a green suit lying on the grass in front of blooming hydrangeas',
     ]);
     $set('contact', []);
