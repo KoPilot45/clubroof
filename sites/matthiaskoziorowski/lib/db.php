@@ -31,6 +31,23 @@ function db(): PDO
     db_migrate($pdo);
     require_once __DIR__ . '/migrations.php';
     run_migrations($pdo);
+    // Zugänge aus config.php ('extra_users') anlegen, falls es sie noch nicht gibt (Rolle 'editor' oder 'owner')
+    foreach ((array)cfg('extra_users', []) as $u) {
+        $em = strtolower(trim((string)($u['email'] ?? '')));
+        if (!filter_var($em, FILTER_VALIDATE_EMAIL)) {
+            continue;
+        }
+        try {
+            $st = $pdo->prepare('SELECT 1 FROM ar_users WHERE email = ?');
+            $st->execute([$em]);
+            if (!$st->fetchColumn()) {
+                $pdo->prepare('INSERT INTO ar_users (email, name, role, created_at) VALUES (?,?,?,?)')
+                    ->execute([$em, mb_substr((string)($u['name'] ?? ''), 0, 120), ($u['role'] ?? 'editor') === 'owner' ? 'owner' : 'editor', time()]);
+            }
+        } catch (Throwable $e) {
+            error_log('extra_users: ' . $e->getMessage());
+        }
+    }
     return $pdo;
 }
 
