@@ -7,6 +7,7 @@ $cu = safe_url((string)$integ['channel_url']);
 $spId = trim((string)$media['spotify_artist']);
 $privacy = lang_url($L, 'datenschutz');
 $thumbOf = fn(array $v) => upload_url((string)$v['thumb']);
+$thumbSm = fn(array $v) => (string)$v['thumb'] === '' ? '' : youtube_thumb_small((string)$v['thumb']);
 /** Karte der Einwilligung über einem Bereich. */
 $overlay = function (string $svc, string $title, string $text, string $yes) use ($consent, $privacy, $L): void { ?>
       <div class="ov" data-ov="<?= e($svc) ?>">
@@ -27,15 +28,15 @@ $overlay = function (string $svc, string $title, string $text, string $yes) use 
 <?php if ($vids): $first = $vids[0]; ?>
     <div class="vid" data-consent="youtube" data-videos>
       <div class="vid-main" data-stage>
-        <?php if ($thumbOf($first) !== ''): ?><img class="vid-thumb" src="<?= e($thumbOf($first)) ?>" alt="" data-thumb><?php endif; ?>
+        <?php if ($thumbOf($first) !== ''): ?><img class="vid-thumb" src="<?= e($thumbOf($first)) ?>" alt="" width="640" height="360" data-thumb><?php endif; ?>
         <div class="vid-cap" data-cap><?= e($first['_title']) ?></div>
       </div>
       <div class="vid-list">
-        <h3><span><?= e(tr('Alle Videos')) ?></span><span><?= count($vids) ?></span></h3>
+        <h2><span><?= e(tr('Alle Videos')) ?></span><span><?= count($vids) ?></span></h2>
         <div class="vid-scroll">
 <?php foreach ($vids as $i => $v): ?>
           <button type="button" class="vid-it<?= $i === 0 ? ' on' : '' ?>" data-id="<?= e($v['yt_id']) ?>" data-title="<?= e($v['_title']) ?>" data-img="<?= e($thumbOf($v)) ?>"<?= $i === 0 ? ' aria-current="true"' : '' ?>>
-            <?php if ($thumbOf($v) !== ''): ?><img src="<?= e($thumbOf($v)) ?>" alt="" loading="lazy" decoding="async" width="92" height="52"><?php else: ?><span class="vid-ph"></span><?php endif; ?>
+            <?php if ($thumbOf($v) !== ''): ?><img src="<?= e($thumbSm($v)) ?>" alt="" loading="lazy" decoding="async" width="92" height="52"><?php else: ?><span class="vid-ph"></span><?php endif; ?>
             <span><?= e($v['_title']) ?><br><small><?= e(preg_match('~^(\d{4})-(\d{2})-(\d{2})$~', (string)$v['yt_date'], $d) ? month_names()[(int)$d[2] - 1] . ' ' . $d[1] : '') ?></small></span>
           </button>
 <?php endforeach; ?>

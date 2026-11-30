@@ -141,6 +141,16 @@ function run_migrations(PDO $pdo): void
         }
     }
 
+    // Startfotos in der Mediathek wie alle Uploads komprimieren (höchstens 1600 px, Qualität 72): spart rund die Hälfte der Dateigröße
+    if (!in_array('seed_img_opt_v1', $applied, true)) {
+        $applied[] = 'seed_img_opt_v1';
+        try {
+            migrate_seed_images_small();
+        } catch (Throwable $e) {
+            error_log('seed_img_opt_v1: ' . $e->getMessage());
+        }
+    }
+
     // Englische Seiten liegen unter /en/: Seitenverzeichnis, Cache und Suchdateien neu schreiben
     if (!in_array('en_folder_v1', $applied, true)) {
         $applied[] = 'en_folder_v1';
@@ -389,4 +399,41 @@ function migrate_pages_split(PDO $pdo): void
         }
     }
     $pdo->prepare("DELETE FROM ar_settings WHERE grp = 'pages'")->execute();
+}
+
+/** Die zehn Startfotos (mk-galerie-NN.webp) verkleinern, falls sie größer sind als die Standardkomprimierung ergibt. */
+function migrate_seed_images_small(): void
+{
+    if (!function_exists('imagecreatefromwebp') || !function_exists('imagewebp')) {
+        return;
+    }
+    require_once __DIR__ . '/imgvar.php';
+    $dir = AR_ROOT . '/uploads';
+    for ($n = 1; $n <= 10; $n++) {
+        $name = sprintf('mk-galerie-%02d.webp', $n);
+        $path = $dir . '/' . $name;
+        if (!is_file($path) || filesize($path) < 200 * 1024) {
+            continue;
+        }
+        $im = @imagecreatefromwebp($path);
+        if (!$im) {
+            continue;
+        }
+        $w = imagesx($im);
+        $h = imagesy($im);
+        if (max($w, $h) > IMG_MAX_EDGE) {
+            $r = IMG_MAX_EDGE / max($w, $h);
+            $sc = imagescale($im, (int)round($w * $r), (int)round($h * $r), IMG_BICUBIC);
+            if ($sc) {
+                $im = $sc;
+            }
+        }
+        $tmp = $path . '.tmp';
+        if (@imagewebp($im, $tmp, IMG_QUALITY) && filesize($tmp) > 0 && filesize($tmp) < filesize($path)) {
+            @rename($tmp, $path);
+            purge_variants($name);
+        } else {
+            @unlink($tmp);
+        }
+    }
 }

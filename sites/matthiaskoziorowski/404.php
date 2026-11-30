@@ -6,7 +6,7 @@ if (version_compare(PHP_VERSION, '8.1.0', '<')) {
     exit;
 }
 define('MK_NOT_FOUND', true);
-require __DIR__ . '/lib/bootstrap.php';
+require_once __DIR__ . '/lib/bootstrap.php';
 if (($_SERVER['REDIRECT_STATUS'] ?? '') === '404') {
     require_once __DIR__ . '/lib/stats.php';
     $orig = '';

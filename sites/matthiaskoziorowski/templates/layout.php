@@ -38,6 +38,9 @@ $asset = fn(string $f) => AR_BASE . '/assets/' . $f . '?v=' . @filemtime(AR_ROOT
 <?php if (trim((string)$seo['bing_verify']) !== ''): ?><meta name="msvalidate.01" content="<?= e($seo['bing_verify']) ?>">
 <?php endif; ?>
 <?php require __DIR__ . '/favicon.php'; ?>
+<link rel="preload" href="<?= e(AR_BASE . '/assets/fonts/cormorant-garamond-normal-400-latin.woff2') ?>" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="<?= e(AR_BASE . '/assets/fonts/cormorant-garamond-italic-400-latin.woff2') ?>" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="<?= e(AR_BASE . '/assets/fonts/jost-normal-400-latin.woff2') ?>" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="<?= e($asset('fonts.css')) ?>">
 <link rel="stylesheet" href="<?= e($asset('site.css')) ?>">
 <?php if ($jsonld !== ''): ?><script type="application/ld+json"><?= $jsonld ?></script>
@@ -86,7 +89,7 @@ if ($route === 'notfound') {
 <?php endif; ?>
       </div>
       <div>
-        <h3><?= e($footer['pages_label']) ?></h3>
+        <h2 class="ft-h"><?= e($footer['pages_label']) ?></h2>
         <ul class="two">
 <?php foreach (site_pages() as $k => $p): ?>
           <li><a href="<?= e(lang_url($L, $k)) ?>"><?= e(tr($p[2])) ?></a></li>
@@ -94,7 +97,7 @@ if ($route === 'notfound') {
         </ul>
       </div>
       <div>
-        <h3><?= e($footer['follow']) ?></h3>
+        <h2 class="ft-h"><?= e($footer['follow']) ?></h2>
         <ul>
 <?php foreach ($social as $s): ?>
           <li><a href="<?= e($s['url']) ?>" data-ev="social:<?= e(trim((string)preg_replace('~[^a-z0-9]+~', '-', strtolower((string)$s['label'])), '-')) ?>" target="_blank" rel="noopener noreferrer"><?= e($s['label']) ?></a></li>

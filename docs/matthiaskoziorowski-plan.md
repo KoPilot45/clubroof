@@ -157,3 +157,9 @@ Prüfung aller 19 Adressen der alten WordPress-Sitemap im Selbsttest (Treffer od
 
 Noch offen: 7 (Backend im Design von Matthias,
 Mobil-Feinschliff), 8 (Go-live).
+
+## Vorgemerkt (Stand 30.11.2026)
+
+- Repertoire: Die Umschalter (Oper & Operette / In Vorbereitung / Konzert & Oratorium) sollen beim Scrollen oben **sticky** bleiben (unter der Kopfzeile). Noch nicht umgesetzt.
+- Schema-Markups (Event auf Auftritte, VideoObject auf Media, BreadcrumbList und Seitentypen, ImageObject mit Urheber): Vorschlag liegt vor, Freigabe steht aus.
+- Go-live: In „SEO & Suche“ den Haken „Seite für Suchmaschinen sperren“ entfernen, danach sitemap.xml in der Search Console einreichen.

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require __DIR__ . '/bootstrap.php';
+require_once __DIR__ . '/bootstrap.php';
 require __DIR__ . '/render.php';
 require __DIR__ . '/events.php';
 require __DIR__ . '/calendar.php';

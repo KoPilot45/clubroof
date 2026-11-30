@@ -202,3 +202,33 @@ function videos_shown(): array
     }
     return $out;
 }
+
+/** Kleine Vorschau (240 px breit) für die Videoliste: spart pro Video rund 20 KB. Liefert die Adresse oder die der großen Vorschau. */
+function youtube_thumb_small(string $thumbName): string
+{
+    $big = upload_url($thumbName);
+    if ($thumbName === '' || !preg_match('~^([a-z0-9_-]+)\.webp$~', $thumbName, $m)) {
+        return $big;
+    }
+    require_once __DIR__ . '/imgvar.php';
+    $vname = $m[1] . '.s240.webp';
+    $vpath = imgvar_dir() . '/' . $vname;
+    if (!is_file($vpath)) {
+        $src = AR_ROOT . '/uploads/' . $thumbName;
+        if (!is_file($src) || !function_exists('imagecreatefromwebp') || !function_exists('imagewebp')) {
+            return $big;
+        }
+        if (!is_dir(imgvar_dir())) {
+            @mkdir(imgvar_dir(), 0755, true);
+        }
+        $im = @imagecreatefromwebp($src);
+        if (!$im) {
+            return $big;
+        }
+        $small = imagescale($im, 240, -1, IMG_BICUBIC);
+        if (!$small || !@imagewebp($small, $vpath, 72)) {
+            return $big;
+        }
+    }
+    return AR_BASE . '/uploads/v/' . $vname . '?v=' . (int)@filemtime($vpath);
+}
