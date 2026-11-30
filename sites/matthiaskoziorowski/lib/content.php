@@ -421,7 +421,7 @@ function sanitize_fields(array $fields, array $post, array $files, array $old): 
             continue;
         }
         $k = $f['key'];
-        if (!empty($f['hidden'])) {
+        if (!empty($f['hidden']) || !empty($f['readonly'])) {
             // Wird nicht im Formular bearbeitet (z. B. Schalter und Stern in der Liste): bisheriger Wert bleibt
             $out[$k] = array_key_exists($k, $old) ? $old[$k] : ($f['default'] ?? ($t === 'bool' ? false : ''));
             continue;

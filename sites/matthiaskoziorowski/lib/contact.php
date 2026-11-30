@@ -80,5 +80,7 @@ function contact_handle(array $post): array
         error_log('Kontaktformular: Versand fehlgeschlagen (' . mail_last_error() . ')');
         return $res('Das Senden hat nicht geklappt. Bitte schreiben Sie direkt an die E-Mail-Adresse.');
     }
+    require_once __DIR__ . '/stats.php';
+    stats_count_event('form', 'sent');
     return ['sent' => true, 'error' => '', 'values' => []];
 }

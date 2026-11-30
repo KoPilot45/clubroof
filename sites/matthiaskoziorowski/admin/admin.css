@@ -804,3 +804,18 @@ input[type=text],input[type=email],input[type=url],input[type=number],input[type
 .trsave{background:rgba(243,241,237,.96)}
 .brand-l{display:flex;flex-direction:column;gap:6px;line-height:1.1}
 .brand-l small{display:block}
+
+/* Schnell-Hinzufügen, schreibgeschützte Felder, Verbindungen, Galerie als Raster */
+.quick{padding:14px 18px}
+.quick-r{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.quick-r input,.quick-r select{padding:9px 10px;border:1px solid #bdb7ab;background:var(--card);font:inherit;font-size:14px;min-width:0;flex:1 1 150px}
+.quick-r select{flex:0 1 220px}
+.ro-v{padding:10px 12px;background:#eae6dc;border:1px solid var(--line);min-height:40px;word-break:break-word}
+.field .lbl{display:block;font-weight:600;margin:14px 0 4px}
+.conn li{padding:8px 0 8px 20px;position:relative}
+.dotc{position:absolute;left:0;top:14px;width:10px;height:10px;border-radius:50%}
+.dotc.ok{background:#3f7a3a}.dotc.warn{background:#b8860b}
+#rows[data-coll=gallery]{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;border:0}
+#rows[data-coll=gallery] .row{flex-direction:column;align-items:stretch;border:1px solid var(--line);background:var(--card);padding:0 0 10px}
+#rows[data-coll=gallery] .thumb{width:100%;height:150px;object-fit:cover;border-radius:0}
+#rows[data-coll=gallery] .row>*:not(.thumb){margin-left:12px;margin-right:12px}

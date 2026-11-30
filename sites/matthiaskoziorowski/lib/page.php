@@ -74,7 +74,7 @@ function emit_html(string $html, bool $noindex, int $status = 200): never
     global $cacheKey;
     if ($status === 200) {
         require_once __DIR__ . '/stats.php';
-        stats_hit((string)($cacheKey ?? 'home'));
+        stats_hit((string)($GLOBALS['statKey'] ?? 'home'));
     }
     http_response_code($status);
     header('Content-Type: text/html; charset=utf-8');
@@ -118,6 +118,7 @@ if ($status === 200 && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
 
 // Zwischenspeicher: Besucher belasten die Datenbank nicht (wird bei jeder Änderung im Admin geleert)
 $cacheKey = $route . '-' . current_lang();
+$statKey = $route . (current_lang() === 'en' ? '-en' : '');
 $cacheable = $status === 200 && !defined('AR_PREVIEW') && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && !in_array($route, ['auftritte', 'kontakt'], true);
 if ($cacheable) {
     $hit = read_page_cache($cacheKey);

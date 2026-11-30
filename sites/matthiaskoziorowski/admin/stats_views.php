@@ -10,11 +10,10 @@ const STAT_LABELS = [
         'openai' => 'OpenAI', 'anthropic' => 'Anthropic (Claude)', 'perplexity' => 'Perplexity', 'commoncrawl' => 'Common Crawl', 'bytedance' => 'ByteDance', 'meta-ai' => 'Meta (KI)', 'amazon' => 'Amazon',
         'facebook' => 'Facebook', 'linkedin' => 'LinkedIn', 'twitter' => 'X / Twitter', 'slack' => 'Slack', 'discord' => 'Discord', 'telegram' => 'Telegram', 'whatsapp' => 'WhatsApp',
         'semrush' => 'Semrush', 'ahrefs' => 'Ahrefs', 'majestic' => 'Majestic', 'petal' => 'Petal'],
-    'section' => ['arbeiten' => 'Arbeiten / Showreel', 'podcast' => 'Podcast', 'ueber' => 'Über mich', 'lebenslauf' => 'Stationen & Lebenslauf', 'offtherecord' => 'Off the record', 'kontakt' => 'Kontakt'],
-    'mail' => ['kopfzeile' => 'Kopfzeile', 'kontakt' => 'Kontaktbereich', 'menue' => 'Handy-Menü'],
     'cat' => ['search' => 'Suchmaschinen', 'social' => 'Soziale Netzwerke', 'media' => 'Redaktionen & Sender', 'other' => 'Sonstige', 'direct' => 'Direkt / unbekannt'],
     'botcat' => ['search' => 'Suchmaschinen', 'ai' => 'KI-Dienste', 'social' => 'Soziale Netzwerke / Vorschau', 'other' => 'Sonstige'],
-    'page' => ['home' => 'Startseite', 'home-en' => 'Startseite (Englisch)', 'impressum' => 'Impressum', 'datenschutz' => 'Datenschutz', 'impressum-en' => 'Imprint', 'datenschutz-en' => 'Privacy'],
+    'page' => ['home' => 'Startseite', 'vita' => 'Vita', 'presse' => 'Presse', 'repertoire' => 'Repertoire', 'auftritte' => 'Auftritte', 'media' => 'Media & Galerie', 'kontakt' => 'Kontakt', 'impressum' => 'Impressum', 'datenschutz' => 'Datenschutz',
+        'home-en' => 'Startseite (Englisch)', 'vita-en' => 'Vita (Englisch)', 'presse-en' => 'Presse (Englisch)', 'repertoire-en' => 'Repertoire (Englisch)', 'auftritte-en' => 'Auftritte (Englisch)', 'media-en' => 'Media (Englisch)', 'kontakt-en' => 'Kontakt (Englisch)', 'impressum-en' => 'Imprint', 'datenschutz-en' => 'Privacy'],
 ];
 
 function wd_de(string $d): string
@@ -216,7 +215,7 @@ function view_stats(array $user): void
         [$ety, $ekey] = array_pad(explode('|', (string)$k, 2), 2, '');
         $evq[$ety][$ekey] = $n;
     }
-    $contactN = array_sum($evq['mail'] ?? []) + array_sum($evq['social'] ?? []) + array_sum($evq['cv'] ?? []);
+    $contactN = array_sum($evq['form'] ?? []) + array_sum($evq['agency'] ?? []) + array_sum($evq['social'] ?? []);
     echo '<div class="kpis" style="--n:' . ($echt ? 7 : 6) . '">';
     echo kpi($echt ? 'Echte Besuche' : 'Besuche', (string)$t['v'], $delta === null ? 'Vorperiode: keine Daten' : ($delta >= 0 ? '↑ ' : '↓ ') . abs($delta) . ' % zur Vorperiode (' . $pt['v'] . ')', $delta === null ? '' : ($delta >= 0 ? 'ok' : 'warn'));
     if ($echt) {
@@ -226,7 +225,7 @@ function view_stats(array $user): void
     echo kpi('Aufrufe', (string)$t['h'], 'alle Seitenaufrufe');
     echo kpi('Ø pro Tag', str_replace('.', ',', (string)$avg), $echt ? 'echte Besuche' : 'Besuche');
     echo kpi('Bester Tag', $best !== '' && $vis[$best] > 0 ? (string)$vis[$best] : '–', $best !== '' && $vis[$best] > 0 ? date('d.m.Y', strtotime($best)) : '');
-    echo kpi('Kontaktquote', $t['v'] ? str_replace('.', ',', (string)round($contactN / $t['v'] * 100, 1)) . ' %' : '–', $contactN . ' Kontaktklicks (E-Mail, Profile, PDF)');
+    echo kpi('Kontaktquote', $t['v'] ? str_replace('.', ',', (string)round($contactN / $t['v'] * 100, 1)) . ' %' : '–', $contactN . ' Kontakt-Aktionen (Formular, Agenturen, Profile)');
     echo kpi('Englisch', $t['v'] ? (int)round($t['en'] / $t['v'] * 100) . ' %' : '–', $t['en'] . ' von ' . $t['v'] . ' Besuchen');
     echo '</div>';
 
@@ -279,49 +278,43 @@ function view_stats(array $user): void
         [$ty, $key] = array_pad(explode('|', (string)$k, 2), 2, '');
         $ev[$ty][$key] = $n;
     }
-    $titles = [];
-    foreach (items('clips', false, true) as $c) {
-        $titles[(string)$c['_id']] = trim((string)$c['title']) ?: ('Referenz #' . $c['_id']);
+    $vt = [];
+    foreach (items('videos', false, true) as $v) {
+        $vt[strtolower((string)$v['yt_id'])] = trim((string)($v['title_site'] ?? '')) ?: (trim((string)$v['title']) ?: 'Video');
     }
-    echo '<section class="card"><h2>Was wird angeklickt?</h2><p class="hint">Anonyme Summen, höchstens ein Klick je Gerät und Stunde. Die Prozentzahl ist der Anteil an den ' . ($echt ? 'echten ' : '') . 'Besuchen (Klickquote).</p>';
-    $clipRows = [];
-    foreach ($ev['clip'] ?? [] as $id => $n) {
-        $clipRows[mb_strimwidth($titles[(string)$id] ?? ('Referenz #' . $id . ' (gelöscht)'), 0, 60, '…')] = $n;
+    $ag = [];
+    foreach (items('agencies', false, true) as $x) {
+        $ag[(string)$x['_id']] = (string)$x['name'];
     }
-    arsort($clipRows);
-    echo '<h3>Referenzen</h3>' . stat_bar_list(array_slice($clipRows, 0, 10, true), $t['v']);
+    echo '<section class="card"><h2>Was wird angeklickt?</h2><p class="hint">Anonyme Summen, höchstens ein Klick je Gerät und Stunde. Die Prozentzahl ist der Anteil an den ' . ($echt ? 'echten ' : '') . 'Besuchen.</p>';
+    $rowsV = [];
+    foreach ($ev['video'] ?? [] as $id => $n) {
+        $rowsV[mb_strimwidth($vt[(string)$id] ?? ('Video ' . $id . ' (nicht mehr im Kanal)'), 0, 60, '…')] = $n;
+    }
+    arsort($rowsV);
+    echo '<h3>Videos abgespielt</h3>' . stat_bar_list(array_slice($rowsV, 0, 10, true), $t['v']);
+    $cons = [];
+    foreach ($ev['consent'] ?? [] as $k => $n) {
+        $cons[($k === 'spotify' ? 'Spotify' : 'YouTube') . ' erlaubt'] = $n;
+    }
+    echo $cons ? '<h3>Einwilligungen</h3>' . stat_bar_list($cons, $t['v']) : '';
     $contact = [];
-    foreach ($ev['mail'] ?? [] as $k => $n) {
-        $contact['E-Mail: ' . stat_label('mail', (string)$k)] = $n;
+    foreach ($ev['agency'] ?? [] as $k => $n) {
+        $contact['Agentur: ' . ($ag[(string)$k] ?? ('#' . $k))] = $n;
     }
     foreach ($ev['social'] ?? [] as $k => $n) {
         $contact['Profil: ' . $k] = $n;
     }
-    foreach ($ev['cv'] ?? [] as $n) {
-        $contact['Lebenslauf (PDF)'] = $n;
+    foreach ($ev['form'] ?? [] as $n) {
+        $contact['Kontaktformular gesendet'] = $n;
     }
     arsort($contact);
     echo '<h3>Kontakt &amp; Profile</h3>' . stat_bar_list($contact, $t['v']);
-    $pod = [];
-    foreach ($ev['podcast'] ?? [] as $k => $n) {
-        $pod[(string)$k] = $n;
-    }
-    arsort($pod);
-    echo '<h3>Podcast-Plattformen</h3>' . stat_bar_list($pod, 0);
     $lang = [];
     foreach ($ev['lang'] ?? [] as $k => $n) {
         $lang['Wechsel zu ' . ($k === 'en' ? 'Englisch' : 'Deutsch')] = $n;
     }
     echo $lang ? '<h3>Sprache</h3>' . stat_bar_list($lang, 0) : '';
-    echo '</section>';
-
-    // Erreichte Abschnitte
-    $sec = [];
-    foreach (STAT_LABELS['section'] as $k => $l) {
-        $sec[$l] = (int)($ev['section'][$k] ?? 0);
-    }
-    echo '<section class="card"><h2>Wie weit wird gescrollt?</h2><p class="hint">Anteil der Besuche, die den Abschnitt erreicht haben.</p>';
-    echo $t['v'] ? stat_bar_list($sec, $t['v']) : '<p class="hint">Noch keine Daten.</p>';
     echo '</section>';
 
     // Geräte

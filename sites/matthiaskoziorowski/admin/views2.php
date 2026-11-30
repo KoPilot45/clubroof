@@ -78,6 +78,21 @@ function view_home(array $user): void
 
     echo '<div class="dash-cols"><div class="dash-col">';
 
+    // Nächste Auftritte (aus dem Google Kalender)
+    require_once dirname(__DIR__) . '/lib/events.php';
+    $next = events_upcoming(3);
+    echo '<section class="card" id="termine"><h2>Nächste Auftritte</h2><p class="hint">Aus dem Google Kalender.</p>';
+    if ($next) {
+        echo '<ul class="plain">';
+        foreach ($next as $ev) {
+            echo '<li><strong>' . e(date('d.m.Y', (int)$ev['_start'])) . '</strong> · ' . e(event_title($ev)) . '<br><small>' . e(event_place($ev)) . '</small></li>';
+        }
+        echo '</ul>';
+    } else {
+        echo '<p class="hint">Keine kommenden Termine.</p>';
+    }
+    echo '<p><a class="btn small ghost" href="' . list_url('events') . '">Alle Termine</a></p></section>';
+
     // Aufgaben: Entwürfe
     if ($drafts) {
         echo '<section class="card warnbox" id="entwuerfe"><h2>Offene Entwürfe (' . count($drafts) . ')</h2><p class="hint">Diese Änderungen sind noch nicht öffentlich.</p><ul class="plain">';
@@ -143,6 +158,24 @@ function view_home(array $user): void
     echo '<p class="hint">Unübersetzte Felder zeigen auf der englischen Seite den deutschen Text. Alle Übersetzungen pflegst du in der <a href="' . a('p=translate') . '">Übersetzungstabelle</a>. <a href="' . AR_BASE . '/en/" target="_blank" rel="noopener">Englische Seite ansehen ↗</a></p></section>';
 
     echo '</div><div class="dash-col">';
+
+    // Verbindungen
+    require_once dirname(__DIR__) . '/lib/http.php';
+    $integ = setting('integrations', true);
+    $cal = sync_state('calendar');
+    $yt = sync_state('youtube');
+    $ms = json_arr(settings_rows()['_mail']['data'] ?? null);
+    $conn = [
+        ['Google Kalender', !empty($cal['ok']) && google_key('calendar') !== '', !empty($cal['at']) ? ($cal['ok'] ? ($cal['count'] ?? 0) . ' Termine · Abruf ' . date('d.m. H:i', (int)$cal['at']) . ' Uhr' : 'Fehler: ' . ($cal['error'] ?? '')) : 'noch nicht abgerufen', list_url('events')],
+        ['YouTube-Kanal', !empty($yt['ok']) && google_key('youtube') !== '', !empty($yt['at']) ? ($yt['ok'] ? ($yt['count'] ?? 0) . ' Videos · Abruf ' . date('d.m. H:i', (int)$yt['at']) . ' Uhr' : 'Fehler: ' . ($yt['error'] ?? '')) : 'noch nicht abgerufen', list_url('videos')],
+        ['Spotify', trim((string)(setting('media', true)['spotify_artist'] ?? '')) !== '', 'Künstlerprofil ' . (trim((string)(setting('media', true)['spotify_artist'] ?? '')) !== '' ? 'eingetragen' : 'fehlt'), a('p=group&g=media')],
+        ['Mailversand', !empty($ms['ok']), !empty($ms['at']) ? ($ms['ok'] ? 'Letzter Versand ok · ' : 'Letzter Versand fehlgeschlagen · ') . date('d.m. H:i', (int)$ms['at']) . ' Uhr' : 'noch kein Versand', a('p=check')],
+    ];
+    echo '<section class="card" id="verbindungen"><h2>Verbindungen</h2><ul class="plain conn">';
+    foreach ($conn as [$name, $ok, $txt, $href]) {
+        echo '<li><span class="dotc ' . ($ok ? 'ok' : 'warn') . '" aria-hidden="true"></span><a href="' . e($href) . '">' . e($name) . '</a><br><small>' . e($txt) . '</small></li>';
+    }
+    echo '</ul></section>';
 
     // Aktivität
     echo '<section class="card"><h2>Letzte Änderungen</h2>';

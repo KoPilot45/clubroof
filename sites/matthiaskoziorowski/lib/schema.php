@@ -61,7 +61,7 @@ function schema(): array
 
     // ---------- Listen ----------
     $s['collections']['quotes'] = [
-        'label' => 'Pressestimmen', 'singular' => 'Pressestimme', 'title' => 'medium', 'sub' => ['production', 'issue'], 'star' => 'favorite', 'star_multi' => true,
+        'label' => 'Pressestimmen', 'singular' => 'Pressestimme', 'title' => 'medium', 'filter' => ['field' => 'favorite', 'type' => 'bool', 'label' => 'Favoriten'], 'sub' => ['production', 'issue'], 'star' => 'favorite', 'star_multi' => true,
         'star_label' => 'Favorit: erscheint im Zitat-Slider der Startseite',
         'help' => 'Alle Rezensionen. Mit dem Stern markierst du Favoriten: Sie wechseln im Zitat-Slider auf der Startseite. Die Reihenfolge hier ist die Reihenfolge auf der Presse-Seite (neueste zuerst).',
         'fields' => [
@@ -74,7 +74,7 @@ function schema(): array
         ],
     ];
     $s['collections']['repertoire'] = [
-        'label' => 'Repertoire', 'singular' => 'Eintrag', 'title' => 'work', 'sub' => ['composer', 'role'],
+        'label' => 'Repertoire', 'singular' => 'Eintrag', 'title' => 'work', 'sub' => ['composer', 'role'], 'filter' => ['field' => 'category', 'type' => 'select'], 'quick_add' => true,
         'help' => 'Drei Listen in einer: Oper & Operette, Partien in Vorbereitung und Konzert & Oratorium. Bei Konzert bleibt die Partie leer. Die Reihenfolge ist die Reihenfolge auf der Seite.',
         'fields' => [
             f('select', 'category', 'Liste', ['options' => repertoire_categories(), 'default' => 'oper', 'required' => true]),
@@ -111,19 +111,19 @@ function schema(): array
         ],
     ];
     $s['collections']['videos'] = [
-        'label' => 'Videos (YouTube)', 'singular' => 'Video', 'title' => 'title', 'sub' => ['yt_date'],
+        'label' => 'Videos (YouTube)', 'singular' => 'Video', 'title' => 'title', 'sub' => ['yt_date'], 'no_add' => true,
         'help' => 'Kommt automatisch aus dem YouTube-Kanal. Hier kannst du Videos ausblenden, die Reihenfolge ändern oder den Titel für die Seite kürzen. Neue Videos erscheinen von selbst.',
         'fields' => [
-            f('text', 'title', 'Titel bei YouTube', ['required' => true, 'max' => 200, 'tr' => false, 'hint' => 'Kommt von YouTube und wird beim Abruf aktualisiert.']),
+            f('text', 'title', 'Titel bei YouTube', ['required' => true, 'max' => 200, 'tr' => false, 'readonly' => true, 'hint' => 'Kommt von YouTube und wird beim Abruf aktualisiert.']),
             f('text', 'title_site', 'Titel für die Seite (optional)', ['max' => 200, 'tr' => false, 'hint' => 'Leer = Titel von YouTube.']),
-            f('text', 'yt_id', 'YouTube-ID', ['required' => true, 'max' => 20, 'tr' => false]),
-            f('text', 'yt_date', 'Veröffentlicht am', ['max' => 20, 'tr' => false]),
+            f('text', 'yt_id', 'YouTube-ID', ['required' => true, 'max' => 20, 'tr' => false, 'readonly' => true]),
+            f('text', 'yt_date', 'Veröffentlicht am', ['max' => 20, 'tr' => false, 'readonly' => true]),
             f('image', 'thumb', 'Vorschaubild (lokale Kopie)'),
             f('bool', 'published', 'Auf der Seite anzeigen', ['default' => true, 'hidden' => true]),
         ],
     ];
     $s['collections']['events'] = [
-        'label' => 'Auftritte (Google Kalender)', 'singular' => 'Termin', 'title' => 'title', 'sub' => ['when', 'location'],
+        'label' => 'Auftritte (Google Kalender)', 'singular' => 'Termin', 'title' => 'title', 'sub' => ['when', 'location'], 'no_add' => true,
         'help' => 'Die Termine kommen aus dem Google Kalender. Änderungen machst du dort. Hier kannst du einen Termin nur ausblenden.',
         'fields' => [
             f('text', 'title', 'Titel', ['required' => true, 'max' => 240, 'tr' => false, 'readonly' => true]),

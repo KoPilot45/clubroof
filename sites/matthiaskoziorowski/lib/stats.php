@@ -219,7 +219,7 @@ function stats_event(): never
     $key = strtolower((string)($_POST['k'] ?? ''));
     if ($type === 'human') {
         // Interaktion im Browser (Scrollen, Tippen, Klicken) = „echter“ Besuch; ohne Kennung, höchstens einmal je Gerät und Stunde
-        if ($ok && preg_match('~^(home|impressum|datenschutz)(-en)?$~', $key) && trim((string)($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '')) !== '' && stats_ensure_dir() && stats_is_new_visit('human')) {
+        if ($ok && preg_match('~^[a-z]{2,20}(-en)?$~', $key) && trim((string)($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '')) !== '' && stats_ensure_dir() && stats_is_new_visit('human')) {
             [$dev, $br, $os] = ua_family($ua);
             $r = strtolower((string)($_POST['r'] ?? ''));
             $ref = preg_match('~^[a-z0-9.-]{1,60}$~', $r) ? stats_ref_domain('https://' . $r) : '';
@@ -228,13 +228,21 @@ function stats_event(): never
         exit;
     }
     $rules = [
-        'clip' => '~^\d{1,9}$~', 'mail' => '~^(kopfzeile|kontakt|menue)$~', 'social' => '~^[a-z0-9-]{1,30}$~', 'cv' => '~^pdf$~',
-        'podcast' => '~^[a-z0-9-]{1,30}$~', 'section' => '~^(arbeiten|podcast|ueber|lebenslauf|offtherecord|kontakt)$~', 'lang' => '~^(de|en)$~',
+        'video' => '~^[a-z0-9_-]{6,20}$~', 'consent' => '~^(youtube|spotify)$~', 'agency' => '~^\d{1,9}$~', 'social' => '~^[a-z0-9-]{1,30}$~',
+        'lang' => '~^(de|en)$~', 'form' => '~^sent$~',
     ];
     if ($ok && isset($rules[$type]) && preg_match($rules[$type], $key) && stats_ensure_dir() && stats_is_new_visit('ev|' . $type . '|' . $key)) {
         stats_append('events-' . date('Y-m') . '.dat', date('Y-m-d H') . "\t" . $type . "\t" . $key);
     }
     exit;
+}
+
+/** Ereignis auf dem Server zählen (zum Beispiel gesendetes Formular): anonym, höchstens einmal je Gerät und Stunde. */
+function stats_count_event(string $type, string $key): void
+{
+    if (stats_enabled() && stats_ensure_dir() && stats_is_new_visit('ev|' . $type . '|' . $key)) {
+        stats_append('events-' . date('Y-m') . '.dat', date('Y-m-d H') . "\t" . $type . "\t" . $key);
+    }
 }
 
 /** Nicht vorhandene Adresse protokollieren (ohne IP). */

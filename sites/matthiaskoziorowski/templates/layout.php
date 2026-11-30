@@ -43,7 +43,7 @@ $asset = fn(string $f) => AR_BASE . '/assets/' . $f . '?v=' . @filemtime(AR_ROOT
 <?php if ($jsonld !== ''): ?><script type="application/ld+json"><?= $jsonld ?></script>
 <?php endif; ?>
 </head>
-<body class="<?= $isHome ? 'home' : 'sub' ?>" data-route="<?= e($route) ?>" data-lb="<?= e(tr('Bild vergrößern')) ?>|<?= e(tr('Vorheriges Foto')) ?>|<?= e(tr('Nächstes Foto')) ?>|<?= e(tr('Foto schließen')) ?>|<?= e(tr('von')) ?>">
+<body class="<?= $isHome ? 'home' : 'sub' ?>" data-route="<?= e($route) ?>" data-stat="<?= e(AR_BASE . '/stat.php') ?>" data-page="<?= e($route . ($L === 'en' ? '-en' : '')) ?>" data-lb="<?= e(tr('Bild vergrößern')) ?>|<?= e(tr('Vorheriges Foto')) ?>|<?= e(tr('Nächstes Foto')) ?>|<?= e(tr('Foto schließen')) ?>|<?= e(tr('von')) ?>">
 <a class="skip" href="#inhalt"><?= e($site['skip_label']) ?></a>
 <header class="hd<?= $isHome ? ' over' : '' ?>" id="kopf" data-hd>
   <div class="hd-in">
@@ -53,7 +53,7 @@ $asset = fn(string $f) => AR_BASE . '/assets/' . $f . '?v=' . @filemtime(AR_ROOT
       <a href="<?= e(lang_url($L, $k)) ?>"<?= $route === $k ? ' aria-current="page"' : '' ?>><?= e(tr($p[2])) ?></a>
 <?php endforeach; ?>
     </nav>
-    <div class="lang" aria-label="<?= e(tr('Sprache')) ?>"><a href="<?= e(lang_url('de', $route === 'notfound' ? 'home' : $route)) ?>" lang="de" hreflang="de"<?= $L === 'de' ? ' aria-current="true"' : '' ?>>DE</a> / <a href="<?= e(lang_url('en', $route === 'notfound' ? 'home' : $route)) ?>" lang="en" hreflang="en"<?= $L === 'en' ? ' aria-current="true"' : '' ?>>EN</a></div>
+    <div class="lang" aria-label="<?= e(tr('Sprache')) ?>"><a href="<?= e(lang_url('de', $route === 'notfound' ? 'home' : $route)) ?>" data-ev="lang:de" lang="de" hreflang="de"<?= $L === 'de' ? ' aria-current="true"' : '' ?>>DE</a> / <a href="<?= e(lang_url('en', $route === 'notfound' ? 'home' : $route)) ?>" data-ev="lang:en" lang="en" hreflang="en"<?= $L === 'en' ? ' aria-current="true"' : '' ?>>EN</a></div>
     <button class="burger" type="button" aria-expanded="false" aria-controls="mnav" aria-label="<?= e(tr('Menü öffnen')) ?>"><i></i><i></i><i></i></button>
   </div>
 </header>
@@ -62,7 +62,7 @@ $asset = fn(string $f) => AR_BASE . '/assets/' . $f . '?v=' . @filemtime(AR_ROOT
 <?php foreach (site_pages() as $k => $p): ?>
   <a class="m" href="<?= e(lang_url($L, $k)) ?>"<?= $route === $k ? ' aria-current="page"' : '' ?>><?= e(tr($k === 'media' ? 'Media' : $p[2])) ?></a>
 <?php endforeach; ?>
-  <div class="lang"><a href="<?= e(lang_url('de', $route === 'notfound' ? 'home' : $route)) ?>"<?= $L === 'de' ? ' aria-current="true"' : '' ?>>DE</a> / <a href="<?= e(lang_url('en', $route === 'notfound' ? 'home' : $route)) ?>"<?= $L === 'en' ? ' aria-current="true"' : '' ?>>EN</a></div>
+  <div class="lang"><a href="<?= e(lang_url('de', $route === 'notfound' ? 'home' : $route)) ?>" data-ev="lang:de"<?= $L === 'de' ? ' aria-current="true"' : '' ?>>DE</a> / <a href="<?= e(lang_url('en', $route === 'notfound' ? 'home' : $route)) ?>" data-ev="lang:en"<?= $L === 'en' ? ' aria-current="true"' : '' ?>>EN</a></div>
 </div>
 
 <main id="inhalt">
@@ -97,10 +97,10 @@ if ($route === 'notfound') {
         <h3><?= e($footer['follow']) ?></h3>
         <ul>
 <?php foreach ($social as $s): ?>
-          <li><a href="<?= e($s['url']) ?>" target="_blank" rel="noopener noreferrer"><?= e($s['label']) ?></a></li>
+          <li><a href="<?= e($s['url']) ?>" data-ev="social:<?= e(trim((string)preg_replace('~[^a-z0-9]+~', '-', strtolower((string)$s['label'])), '-')) ?>" target="_blank" rel="noopener noreferrer"><?= e($s['label']) ?></a></li>
 <?php endforeach; ?>
         </ul>
-        <p style="margin-top:22px;font-size:14px;color:var(--on-ink-mute)"><a href="<?= e(lang_url('de', $route === 'notfound' ? 'home' : $route)) ?>"<?= $L === 'de' ? ' style="color:var(--on-ink)"' : '' ?>>DE</a> / <a href="<?= e(lang_url('en', $route === 'notfound' ? 'home' : $route)) ?>"<?= $L === 'en' ? ' style="color:var(--on-ink)"' : '' ?>>EN</a></p>
+        <p style="margin-top:22px;font-size:14px;color:var(--on-ink-mute)"><a href="<?= e(lang_url('de', $route === 'notfound' ? 'home' : $route)) ?>" data-ev="lang:de"<?= $L === 'de' ? ' style="color:var(--on-ink)"' : '' ?>>DE</a> / <a href="<?= e(lang_url('en', $route === 'notfound' ? 'home' : $route)) ?>" data-ev="lang:en"<?= $L === 'en' ? ' style="color:var(--on-ink)"' : '' ?>>EN</a></p>
       </div>
     </div>
     <div class="ft-b">

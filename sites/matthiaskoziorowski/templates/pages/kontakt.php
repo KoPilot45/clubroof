@@ -13,7 +13,7 @@ $mail = trim((string)$contact['email']);
       <h2><?= e($a['name']) ?></h2>
       <?php if (trim((string)$a['person']) !== ''): ?><div class="sub"><?= e($a['person']) ?></div><?php endif; ?>
       <address><?= addr_html((string)$a['address']) ?><?php foreach (['phone', 'mobile'] as $f): if (trim((string)$a[$f]) !== ''): ?><br><?= e($a[$f]) ?><?php endif; endforeach; ?><?php if (str_contains((string)$a['email'], '@')): ?><br><?= mail_span(trim((string)$a['email'])) ?><?php endif; ?></address>
-      <?php $u = safe_url((string)$a['url']); if ($u): ?><a class="link" href="<?= e($u) ?>" target="_blank" rel="noopener noreferrer"><?= e(preg_replace('~^https?://(www\.)?|/$~', '', $u)) ?></a><?php endif; ?>
+      <?php $u = safe_url((string)$a['url']); if ($u): ?><a class="link" href="<?= e($u) ?>" data-ev="agency:<?= (int)$a['_id'] ?>" target="_blank" rel="noopener noreferrer"><?= e(preg_replace('~^https?://(www\.)?|/$~', '', $u)) ?></a><?php endif; ?>
     </div>
 <?php endforeach; ?>
   </div>

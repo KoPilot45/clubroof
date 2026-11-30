@@ -88,6 +88,33 @@
     } catch (e) { /* Rückfallanzeige bleibt */ }
   });
 
+  // ---- Anonyme Zählung (ohne Cookies, ohne Kennung; „Do Not Track“ wird respektiert) ----
+  var statUrl = document.body.getAttribute('data-stat');
+  var send = function (type, key, extra) {
+    if (!statUrl || navigator.doNotTrack === '1' || !navigator.sendBeacon) return;
+    try {
+      var fd = new FormData();
+      fd.append('e', type); fd.append('k', key);
+      if (extra) Object.keys(extra).forEach(function (n) { fd.append(n, extra[n]); });
+      navigator.sendBeacon(statUrl, fd);
+    } catch (e) { /* ignorieren */ }
+  };
+  // „Echter Besuch“: erst nach Scrollen, Tippen oder Klicken (unterscheidet Menschen von automatischen Abrufen)
+  var humanSent = false;
+  var human = function () {
+    if (humanSent) return;
+    humanSent = true;
+    var ref = ''; try { ref = document.referrer ? new URL(document.referrer).host : ''; } catch (e) { ref = ''; }
+    send('human', document.body.getAttribute('data-page') || 'home', { r: ref === location.host ? '' : ref });
+  };
+  ['scroll', 'click', 'keydown', 'touchstart'].forEach(function (ev) { window.addEventListener(ev, human, { once: true, passive: true }); });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('[data-ev]') : null;
+    if (!a) return;
+    var p = a.getAttribute('data-ev').split(':');
+    send(p[0], p.slice(1).join(':'));
+  });
+
   // ---- Einwilligung für externe Medien (YouTube, Spotify): nichts wird vorher geladen, nichts wird an Server gesendet ----
   var KEY = 'mk-consent';
   var store = function (area) {
@@ -100,6 +127,7 @@
   var allowed = function (s) { return !!(persist.get()[s] || session.get()[s]); };
   var allow = function (s, always) {
     var st = always ? persist : session, o = st.get(); o[s] = 1; st.set(o);
+    send('consent', s);
     apply(s);
   };
   var revoke = function (s) {
@@ -164,7 +192,10 @@
         items.forEach(function (x) { x.classList.toggle('on', x === it); if (x === it) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); });
         if (cap) cap.textContent = it.getAttribute('data-title');
         if (th && it.getAttribute('data-img')) th.src = it.getAttribute('data-img');
-        if (allowed('youtube')) playVideo(box, it.getAttribute('data-id'), it.getAttribute('data-title'), true);
+        if (allowed('youtube')) {
+          playVideo(box, it.getAttribute('data-id'), it.getAttribute('data-title'), true);
+          send('video', it.getAttribute('data-id').toLowerCase());
+        }
       });
     });
   });

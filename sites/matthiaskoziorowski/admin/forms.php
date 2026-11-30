@@ -66,6 +66,10 @@ function render_field(array $f, mixed $val, array $vals = []): void
     if (!empty($f['hidden'])) {
         return;
     }
+    if (!empty($f['readonly'])) {
+        echo '<div class="field"><span class="lbl">' . e($f['label']) . '</span><div class="ro-v">' . e(is_scalar($val) ? (string)$val : '') . '</div><span class="hint">Kommt automatisch und wird beim nächsten Abruf aktualisiert.</span></div>';
+        return;
+    }
     $open = '';
     $close = '';
     foreach (['show_if', 'show_if2'] as $sk) {
@@ -382,13 +386,36 @@ function view_list(array $user, string $coll): void
         $cnt['draft'] += (!$r['_live'] || $r['_draft']) ? 1 : 0;
         $cnt['hidden'] += ($hasPub && !$r['published']) ? 1 : 0;
     }
-    echo '<div class="toolbar"><a class="btn" href="' . a('p=edit&c=' . $coll) . '">' . aicon('plus') . ' ' . e($def['singular']) . ' hinzufügen</a>';
+    $noAdd = !empty($def['no_add']);
+    echo '<div class="toolbar">' . ($noAdd ? '' : '<a class="btn" href="' . a('p=edit&c=' . $coll) . '">' . aicon('plus') . ' ' . e($def['singular']) . ' hinzufügen</a>');
     if (count($rows) > 6) {
         echo '<input type="search" id="rowfilter" placeholder="In dieser Liste suchen …" aria-label="Liste durchsuchen">';
     }
     echo '<a class="btn ghost" href="' . e(preview_url(preview_anchor($coll))) . '" target="_blank" rel="noopener">Vorschau ' . aicon('external', 14) . '</a></div>';
-    if ($rows && ($cnt['draft'] || $cnt['hidden'])) {
+    $flt = $def['filter'] ?? null;
+    $fchips = [];
+    if ($flt && $rows) {
+        if ($flt['type'] === 'bool') {
+            $n = count(array_filter($rows, fn($r) => !empty($r[$flt['field']])));
+            $fchips['f-on'] = [$flt['label'] ?? 'Markiert', $n];
+        } else {
+            foreach ($def['fields'] as $f) {
+                if ($f['key'] === $flt['field']) {
+                    foreach ($f['options'] as $k => $l) {
+                        $fchips['f-' . $k] = [$l, count(array_filter($rows, fn($r) => (string)($r[$flt['field']] ?? '') === (string)$k))];
+                    }
+                }
+            }
+        }
+    }
+    if (!empty($def['quick_add'])) {
+        quick_add_form($user, $coll);
+    }
+    if ($rows && ($cnt['draft'] || $cnt['hidden'] || $fchips)) {
         echo '<div class="chips" role="group" aria-label="Filtern"><button type="button" class="chip on" data-f="all">Alle <span>' . $cnt['all'] . '</span></button>';
+        foreach ($fchips as $tok => [$lbl, $n]) {
+            echo '<button type="button" class="chip" data-f="' . e($tok) . '">' . e($lbl) . ' <span>' . $n . '</span></button>';
+        }
         if ($cnt['draft']) {
             echo '<button type="button" class="chip" data-f="draft">Entwürfe <span>' . $cnt['draft'] . '</span></button>';
         }
@@ -446,6 +473,37 @@ function list_embedded(array $user, array $def): void
 }
 
 /** Eine Zeile der Listenansicht. $embedded = ohne Auswahlfeld und Ziehgriff (zweite Liste auf derselben Seite). */
+/** Schlagwort einer Zeile für die Filterknöpfe (z. B. „ f-oper“, „ f-on“). */
+function list_filter_token(array $def, array $r): string
+{
+    $fl = $def['filter'] ?? null;
+    if (!$fl) {
+        return '';
+    }
+    $v = $r[$fl['field']] ?? '';
+    return $fl['type'] === 'bool' ? (!empty($v) ? ' f-on' : '') : ' f-' . preg_replace('~[^a-z0-9_-]~i', '', (string)$v);
+}
+
+/** Schnell-Hinzufügen (Repertoire): eine Zeile ausfüllen, Enter drücken. */
+function quick_add_form(array $user, string $coll): void
+{
+    $def = schema()['collections'][$coll];
+    $cat = '';
+    foreach ($def['fields'] as $f) {
+        if ($f['key'] === 'category') {
+            $cat = '<select name="category" aria-label="Liste">';
+            foreach ($f['options'] as $k => $l) {
+                $cat .= '<option value="' . e($k) . '">' . e($l) . '</option>';
+            }
+            $cat .= '</select>';
+        }
+    }
+    echo '<form method="post" action="' . a() . '" class="quick card wide"><input type="hidden" name="action" value="save_item"><input type="hidden" name="coll" value="' . e($coll) . '"><input type="hidden" name="mode" value="publish">' . csrf_field($user)
+        . '<strong>Schnell hinzufügen</strong><div class="quick-r">' . $cat
+        . '<input type="text" name="composer" placeholder="Komponist" aria-label="Komponist" maxlength="80" required><input type="text" name="work" placeholder="Werk" aria-label="Werk" maxlength="160" required><input type="text" name="role" placeholder="Partie (bei Konzert leer)" aria-label="Partie" maxlength="120">'
+        . '<button class="btn small">Hinzufügen</button></div></form>';
+}
+
 function list_row(array $user, array $def, string $coll, array $r, int $i, int $count, string $imgKey, bool $hasPub, bool $embedded = false): void
 {
     $isLogoThumb = false;
@@ -458,7 +516,7 @@ function list_row(array $user, array $def, string $coll, array $r, int $i, int $
     $sub = array_filter(array_map(fn($k) => (string)($r[$k] ?? ''), $def['sub']));
     $hidden = $hasPub && !$r['published'];
     $isDraft = !$r['_live'] || $r['_draft'];
-    $state = ($isDraft ? 'draft ' : '') . ($hidden ? 'hidden' : '');
+    $state = ($isDraft ? 'draft ' : '') . ($hidden ? 'hidden' : '') . list_filter_token($def, $r);
     $edit = a('p=edit&c=' . $coll . '&id=' . $r['_id']);
     echo '<li id="i' . $r['_id'] . '" class="row' . ($hidden ? ' off' : '') . '" data-id="' . $r['_id'] . '" data-state="' . e(trim($state)) . '"' . ' draggable="true"' . '>';
     if (!$embedded) {
