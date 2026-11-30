@@ -24,26 +24,32 @@ function repertoire_categories(): array
 function site_pages(): array
 {
     return [
-        'home' => ['/', '/home-en/', 'Home'],
-        'vita' => ['/vita/', '/vita-en/', 'Vita'],
-        'presse' => ['/presse/', '/press-en/', 'Presse'],
-        'repertoire' => ['/repertoire/', '/repertoire-en/', 'Repertoire'],
-        'auftritte' => ['/auftritte/', '/performances-en/', 'Auftritte'],
-        'media' => ['/media-galerie/', '/media-gallery-en/', 'Media'],
-        'kontakt' => ['/kontakt/', '/contact-en/', 'Kontakt'],
+        'home' => ['/', '/en/', 'Home'],
+        'vita' => ['/vita/', '/en/vita/', 'Vita'],
+        'presse' => ['/presse/', '/en/press/', 'Presse'],
+        'repertoire' => ['/repertoire/', '/en/repertoire/', 'Repertoire'],
+        'auftritte' => ['/auftritte/', '/en/performances/', 'Auftritte'],
+        'media' => ['/media-galerie/', '/en/media-gallery/', 'Media'],
+        'kontakt' => ['/kontakt/', '/en/contact/', 'Kontakt'],
     ];
 }
 
 /** Rechtliche Seiten: Schlüssel => [Adresse Deutsch, Adresse Englisch]. */
 function legal_pages(): array
 {
-    return ['impressum' => ['/impressum/', '/imprint-en/'], 'datenschutz' => ['/datenschutzerklaerung/', '/data-privacy-statement-en/']];
+    return ['impressum' => ['/impressum/', '/en/imprint/'], 'datenschutz' => ['/datenschutzerklaerung/', '/en/data-privacy-statement/']];
 }
 
 /** Frühere Adressen der WordPress-Seite, die dauerhaft weitergeleitet werden: Pfad => Ziel. */
 function legacy_redirects(): array
 {
-    return ['/apperances-en/' => '/performances-en/', '/cookie-richtlinie-eu/' => '/datenschutzerklaerung/', '/en/' => '/home-en/'];
+    return [
+        '/cookie-richtlinie-eu/' => '/datenschutzerklaerung/',
+        // Englische Seiten sind nach /en/ umgezogen
+        '/home-en/' => '/en/', '/vita-en/' => '/en/vita/', '/press-en/' => '/en/press/', '/repertoire-en/' => '/en/repertoire/',
+        '/performances-en/' => '/en/performances/', '/apperances-en/' => '/en/performances/', '/media-gallery-en/' => '/en/media-gallery/',
+        '/contact-en/' => '/en/contact/', '/imprint-en/' => '/en/imprint/', '/data-privacy-statement-en/' => '/en/data-privacy-statement/',
+    ];
 }
 
 function f(string $type, string $key, string $label, array $o = []): array
@@ -212,11 +218,7 @@ function schema(): array
             f('text', 'press_intro', 'Presse: Einleitung', ['max' => 200, 'default' => 'Eine Auswahl an Rezensionen.']),
             f('text', 'rep_title', 'Repertoire: Titel', ['max' => 60, 'default' => 'Repertoire']),
             f('text', 'rep_intro', 'Repertoire: Zeile über dem Titel', ['max' => 80, 'default' => 'Auf der Bühne und im Konzert']),
-            f('image', 'rep_photo', 'Repertoire: Bildband unter dem Titel (breit)'),
-            f('text', 'rep_photo_alt', 'Repertoire: Bildbeschreibung (Alt-Text)', ['max' => 160]),
             f('text', 'ev_title', 'Auftritte: Titel', ['max' => 60, 'default' => 'Auftritte']),
-            f('image', 'ev_photo', 'Auftritte: Bildband unter dem Titel (breit)'),
-            f('text', 'ev_photo_alt', 'Auftritte: Bildbeschreibung (Alt-Text)', ['max' => 160]),
             f('text', 'ev_past', 'Auftritte: Link zu vergangenen Terminen', ['max' => 60, 'default' => 'Vergangene Auftritte ansehen', 'dict' => true]),
             f('text', 'media_title', 'Media: Titel', ['max' => 60, 'default' => 'Media & Galerie']),
             f('text', 'media_intro', 'Media: Einleitung', ['max' => 200, 'default' => 'Hörproben und Fotos.']),

@@ -31,7 +31,7 @@ function get(string $url, bool $follow = false): array
 
 // 1. Alle Adressen antworten
 $pages = ['/', '/vita/', '/presse/', '/repertoire/', '/auftritte/', '/media-galerie/', '/kontakt/', '/impressum/', '/datenschutzerklaerung/',
-    '/home-en/', '/vita-en/', '/press-en/', '/repertoire-en/', '/performances-en/', '/media-gallery-en/', '/contact-en/', '/imprint-en/', '/data-privacy-statement-en/'];
+    '/en/', '/en/vita/', '/en/press/', '/en/repertoire/', '/en/performances/', '/en/media-gallery/', '/en/contact/', '/en/imprint/', '/en/data-privacy-statement/'];
 $html = [];
 foreach ($pages as $p) {
     $r = get($base . $p);
@@ -43,7 +43,7 @@ foreach ($pages as $p) {
 }
 // 2. Weiterleitungen und 404
 $r = get($base . '/apperances-en/');
-ok($r['code'] === 301 && str_ends_with($r['loc'], '/performances-en/'), 'Alte englische Adresse wird weitergeleitet');
+ok($r['code'] === 301 && str_ends_with($r['loc'], '/en/performances/'), 'Alte englische Adresse wird weitergeleitet');
 $r = get($base . '/cookie-richtlinie-eu/');
 ok($r['code'] === 301 && str_ends_with($r['loc'], '/datenschutzerklaerung/'), 'Alte Cookie-Seite wird weitergeleitet');
 $r = get($base . '/vita');
@@ -69,21 +69,21 @@ ok(str_contains($html['/media-galerie/'], 'data-ov="youtube"') && str_contains($
 ok(!str_contains($html['/media-galerie/'], 'ytimg.com') && !str_contains($html['/media-galerie/'], 'youtube-nocookie.com/embed'), 'Media: Vorschaubilder liegen lokal, kein YouTube-Player im Quelltext');
 ok(str_contains($html['/'], 'data-consent-open') || true, 'Footer: Link „Externe Medien“');
 ok(!preg_match('~AIza[0-9A-Za-z_-]{20,}~', implode('', $html)), 'Kein API-Schlüssel im ausgelieferten HTML');
-ok(str_contains($html['/home-en/'], 'hreflang="de"') && str_contains($html['/home-en/'], 'lang="en"'), 'Englisch: hreflang und Sprache');
+ok(str_contains($html['/en/'], 'hreflang="de"') && str_contains($html['/en/'], 'lang="en"'), 'Englisch: hreflang und Sprache');
 ok(str_contains($html['/'], 'application/ld+json') && str_contains($html['/'], '"@type":"Person"'), 'Startseite: strukturierte Daten (Person)');
 ok(str_contains($html['/'], 'google-site-verification'), 'Startseite: Google-Bestätigung');
 
 // 3a. Englisch und Beschreibungen je Seite
-ok(str_contains($html['/vita-en/'], 'hails from Essen') && str_contains($html['/press-en/'], 'Drum Major') && str_contains($html['/home-en/'], 'mellifluous'), 'Englisch: Vita, Presse und Hero sind übersetzt');
-ok(str_contains($html['/repertoire-en/'], 'Opera &amp; operetta') && !str_contains($html['/home-en/'], 'Über Matthias') && !str_contains($html['/home-en/'], 'Kommende Auftritte'), 'Englisch: Beschriftungen sind übersetzt');
+ok(str_contains($html['/en/vita/'], 'hails from Essen') && str_contains($html['/en/press/'], 'Drum Major') && str_contains($html['/en/'], 'mellifluous'), 'Englisch: Vita, Presse und Hero sind übersetzt');
+ok(str_contains($html['/en/repertoire/'], 'Opera &amp; operetta') && !str_contains($html['/en/'], 'Über Matthias') && !str_contains($html['/en/'], 'Kommende Auftritte'), 'Englisch: Beschriftungen sind übersetzt');
 $descs = [];
-foreach (['/', '/vita/', '/presse/', '/repertoire/', '/auftritte/', '/media-galerie/', '/kontakt/', '/vita-en/', '/press-en/'] as $p) {
+foreach (['/', '/vita/', '/presse/', '/repertoire/', '/auftritte/', '/media-galerie/', '/kontakt/', '/en/vita/', '/en/press/'] as $p) {
     preg_match('~name="description" content="([^"]*)"~', $html[$p], $dm);
     $descs[$p] = $dm[1] ?? '';
 }
 ok(count(array_unique($descs)) === count($descs) && !in_array('', $descs, true), 'SEO: jede Seite hat eine eigene Beschreibung');
 // Alle Adressen der alten WordPress-Seite führen weiter (Treffer oder 301)
-foreach (['/', '/data-privacy-statement-en/', '/datenschutzerklaerung/', '/media-gallery-en/', '/home-en/', '/imprint-en/', '/impressum/', '/cookie-richtlinie-eu/', '/contact-en/', '/auftritte/', '/apperances-en/', '/media-galerie/', '/kontakt/', '/presse/', '/press-en/', '/vita/', '/vita-en/', '/repertoire/', '/repertoire-en/'] as $old) {
+foreach (['/', '/data-privacy-statement-en/', '/datenschutzerklaerung/', '/media-gallery-en/', '/home-en/', '/imprint-en/', '/impressum/', '/cookie-richtlinie-eu/', '/contact-en/', '/auftritte/', '/apperances-en/', '/media-galerie/', '/kontakt/', '/presse/', '/press-en/', '/vita/', '/vita-en/', '/repertoire/', '/repertoire-en/', '/performances-en/'] as $old) {
     ok(in_array(get($base . $old)['code'], [200, 301], true), "Alte Adresse $old führt weiter");
 }
 
@@ -114,7 +114,7 @@ $r = post($base . '/kontakt/', ['t' => '1.abc', 'privacy' => '1'] + $base_f);
 ok($r['code'] === 303, 'Formular: ungültiger Zeitstempel wird still abgelehnt');
 
 // 4. Technische Dateien
-foreach (['/robots.txt' => 'Sitemap:', '/sitemap.xml' => '/vita-en/', '/llms.txt' => '# Matthias Koziorowski'] as $p => $needle) {
+foreach (['/robots.txt' => 'Sitemap:', '/sitemap.xml' => '/en/vita/', '/llms.txt' => '# Matthias Koziorowski'] as $p => $needle) {
     $r = get($base . $p);
     ok($r['code'] === 200 && str_contains($r['body'], $needle), "$p liefert den erwarteten Inhalt");
 }

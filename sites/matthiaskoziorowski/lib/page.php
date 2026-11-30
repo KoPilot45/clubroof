@@ -41,7 +41,7 @@ if (defined('AR_PREVIEW')) {
     if (defined('MK_NOT_FOUND') || !isset($map[$canon])) {
         $status = 404;
         $route = 'notfound';
-        $lang = str_ends_with($canon, '-en/') ? 'en' : 'de';
+        $lang = str_starts_with($canon, '/en/') ? 'en' : 'de';
     } else {
         [$route, $lang] = $map[$canon];
         if ($rel !== $canon && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {

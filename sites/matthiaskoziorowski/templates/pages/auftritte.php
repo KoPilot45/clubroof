@@ -31,9 +31,6 @@ $list = $past ? events_past() : $monthEvents;
 ?>
 <section class="pg-hero"><div class="wrap">
   <h1 class="pg-title"><?= e($pages['ev_title']) ?></h1>
-<?php if (upload_url((string)$pages['ev_photo'])): ?>
-  <figure class="pg-band rv"><?= pic((string)$pages['ev_photo'], (string)$pages['ev_photo_alt'], '', '(max-width: 1200px) 100vw, 1136px') ?></figure>
-<?php endif; ?>
 <?php if (!$past): ?>
   <div class="ev-wrap">
     <div class="cal" role="group" aria-label="<?= e($mname . ' ' . $y) ?>">
@@ -79,6 +76,25 @@ $list = $past ? events_past() : $monthEvents;
 <?php endforeach; ?>
   </div>
 <?php endif; ?>
+<?php if (!$past): $all = events_upcoming(); if ($all): $byMonth = []; foreach ($all as $ev) { $byMonth[date('Y-m', (int)$ev['_start'])][] = $ev; } $first1 = true; ?>
+  <section class="ev-all" aria-labelledby="ev-all-t">
+    <h2 id="ev-all-t" class="sec-t"><?= e(tr('Alle Auftritte')) ?></h2>
+<?php foreach ($byMonth as $ym => $evs): [$yy, $mm2] = array_map('intval', explode('-', $ym)); ?>
+    <div class="tl-m">
+      <div class="tl-h"><span class="it"><?= e(month_names()[$mm2 - 1]) ?></span> <small><?= (int)$yy ?></small></div>
+      <ol class="tl">
+<?php foreach ($evs as $ev): ?>
+        <li class="tl-i<?= $first1 ? ' first' : '' ?>">
+          <div class="tl-d"><?= e(date_long((int)$ev['_start'])) ?><?= event_time_range($ev) !== '' ? ' · ' . e(event_time_range($ev)) : '' ?></div>
+          <div class="tl-t"><?= e(event_title($ev)) ?></div>
+          <div class="tl-w"><?php if (trim((string)$ev['location']) !== ''): ?><span><?= e((string)$ev['location']) ?></span><?php endif; ?><a class="link" href="<?= e(AR_BASE . '/ics.php?e=' . (int)$ev['_id']) ?>"><?= e(tr('Im Kalender speichern')) ?></a></div>
+        </li>
+<?php $first1 = false; endforeach; ?>
+      </ol>
+    </div>
+<?php endforeach; ?>
+  </section>
+<?php endif; endif; ?>
   <p style="margin-top:32px"><a class="link" href="<?= e($past ? $base : $base . $sep . 'vergangene=1') ?>"><?= $past ? e($pages['ev_title']) : e($pages['ev_past']) ?></a></p>
 </div></section>
 <div style="height:72px"></div>

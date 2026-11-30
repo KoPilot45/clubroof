@@ -80,9 +80,9 @@ p{margin:0 0 1em}
 /* Zitat-Slider */
 .qs{text-align:center;padding:64px 0 72px;position:relative}
 .qs-mark{font-family:var(--serif);font-size:120px;line-height:.6;color:var(--gold);height:56px}
-.qs-list{position:relative}
-.q{display:none;margin:14px auto 0;max-width:880px}
-.q.on{display:block}
+.qs-list{position:relative;display:grid}
+.q{grid-area:1/1;margin:14px auto 0;max-width:880px;width:100%;visibility:hidden;opacity:0;transition:opacity .5s ease,visibility 0s .5s}
+.q.on{visibility:visible;opacity:1;transition:opacity .6s ease}
 .q blockquote{margin:0;font-family:var(--serif);font-size:38px;line-height:1.3}
 .q .src{margin-top:28px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-d)}
 .q .prod{margin-top:6px;font-size:14px;color:var(--mute)}
@@ -91,7 +91,7 @@ p{margin:0 0 1em}
 .qs-dots{display:flex;gap:10px}
 .qs-dots button{width:10px;height:2px;border:0;padding:0;background:#bdb7ab;cursor:pointer;height:14px;background:linear-gradient(#bdb7ab,#bdb7ab) center/100% 2px no-repeat}
 .qs-dots button.on{width:26px;background:linear-gradient(var(--gold-d),var(--gold-d)) center/100% 2px no-repeat}
-.qs-more{position:absolute;right:0;bottom:24px}
+.qs-more{display:inline-block;margin-top:30px}
 
 /* Termine: Teaser */
 .next-grid{display:flex;gap:24px;align-items:stretch}
@@ -315,7 +315,6 @@ p{margin:0 0 1em}
   .vita-side img{width:100%;height:auto;max-height:440px}
   .sec-h h2,.about-h h2{font-size:34px} .pg-title{font-size:46px}
   .q blockquote{font-size:27px}
-  .qs-more{position:static;margin-top:24px;display:inline-block}
   .pl-i{flex-direction:column;gap:12px} .pl-m{width:auto} .pl-q{font-size:23px}
   .tab{padding:12px 16px;font-size:19px;flex:1 1 100%;margin-left:0;margin-top:-1px}
   .rep thead{display:none} .rep,.rep tbody,.rep tr,.rep td{display:block;width:100%}
@@ -341,9 +340,6 @@ p{margin:0 0 1em}
 .about-ph{width:340px;flex:none;margin:0;overflow:hidden;background:var(--ink)}
 .about-ph img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 25%;transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
 .about-ph:hover img{transform:scale(1.04)}
-.pg-band{margin:34px 0 0;overflow:hidden;background:var(--ink)}
-.pg-band img{width:100%;height:clamp(220px,34vw,420px);object-fit:cover;object-position:50% 45%;transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
-.pg-band:hover img{transform:scale(1.03)}
 .hero-photo img{object-position:50% 30%}
 
 @media (max-width:860px){.hero-photo img{object-position:50% 18%;filter:brightness(.55)}}
@@ -412,7 +408,6 @@ img{animation:mk-fade .9s ease both}
 .qs-btn:hover{transform:scale(1.1)}
 .qs-dots button{transition:transform .25s,background .25s}
 .qs-dots button:hover{transform:scale(1.35)}
-.q.on blockquote{animation:mk-up .8s cubic-bezier(.2,.7,.2,1) both}
 .tab{transition:color .25s,border-color .25s,background .25s}
 .ft a{transition:color .25s}
 .ft a:hover{padding-left:2px}
@@ -425,3 +420,20 @@ img{animation:mk-fade .9s ease both}
   .rv-h{opacity:1;transform:none}
   @view-transition{navigation:none}
 }
+
+/* ----- Auftritte: Alle Auftritte als Zeitleiste ----- */
+.ev-all{margin-top:72px;padding-top:8px}
+.ev-all .sec-t{font-size:44px;margin-bottom:34px}
+.tl-m{display:grid;grid-template-columns:300px 1fr;gap:0 40px;margin-bottom:34px}
+.tl-h{font-family:var(--serif);font-size:44px;line-height:1.1;padding-top:6px}
+.tl-h small{font-size:20px;color:var(--gold-d);font-style:normal}
+.tl{list-style:none;margin:0;padding:0 0 0 34px;position:relative;border-left:1px solid var(--line)}
+.tl-i{position:relative;padding:0 0 30px}
+.tl-i:last-child{padding-bottom:6px}
+.tl-i::before{content:"";position:absolute;left:-40px;top:7px;width:11px;height:11px;border-radius:50%;background:var(--text)}
+.tl-i.first::before{background:var(--gold)}
+.tl-d{font-size:15px;color:var(--mute)}
+.tl-t{font-family:var(--serif);font-size:30px;line-height:1.2;margin-top:4px}
+.tl-w{margin-top:8px;font-size:15px;display:flex;gap:10px 26px;flex-wrap:wrap;align-items:baseline}
+.tl-w .link{font-size:12px}
+@media (max-width:860px){.tl-m{grid-template-columns:1fr;gap:12px}.tl-h{font-size:36px}.tl-t{font-size:26px}}

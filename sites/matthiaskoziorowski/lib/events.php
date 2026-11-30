@@ -38,7 +38,9 @@ function events_past(): array
 /** Titel „Werk (Komponist) – Partie“ bleibt, wie im Kalender geschrieben. */
 function event_title(array $e): string
 {
-    return trim((string)$e['title']);
+    $t = trim((string)$e['title']);
+    // Zusammengesetzte Zeichen (c + Hatschek) zu einem Zeichen (č) vereinen, damit die Schrift sie sauber setzt
+    return class_exists('Normalizer') ? (string)(Normalizer::normalize($t, Normalizer::FORM_C) ?: $t) : $t;
 }
 
 /** Ganztägiger Termin? (Der Kalender liefert dann nur ein Datum ohne Uhrzeit.) */

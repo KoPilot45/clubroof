@@ -65,8 +65,6 @@ function seed_defaults(PDO $pdo): void
         'repertoire_note' => 'Zu seinem breit gefächerten Bühnenrepertoire gehören Partien wie Max (Der Freischütz), Hoffmann (Hoffmanns Erzählungen), Erik (Der fliegende Holländer), Alfredo (La Traviata), Hans (Die verkaufte Braut), Prinz (Rusalka), Dimitrij (Boris Godunow), Jim (Aufstieg und Fall der Stadt Mahagonny), Lensky (Eugen Onegin) und Števa (Jenufa), aber auch Eisenstein (Die Fledermaus), Candide und Danilo (Die lustige Witwe). Im Konzertbereich zählen u. a. die Tenorpartien in Brittens War-Requiem, Dvořáks Stabat Mater, Mendelssohns Lobgesang, Beethovens 9. Sinfonie, Mahlers Lied von der Erde und Verdis Requiem zu seinem Repertoire.',
     ]);
     $set('pages', [
-        'rep_photo' => $gal[5], 'rep_photo_alt' => 'Matthias Koziorowski mit Wagner-Klavierauszügen und losen Notenblättern am Pool', 'rep_photo_alt_en' => 'Matthias Koziorowski with Wagner vocal scores and loose sheets of music by the pool',
-        'ev_photo' => $gal[4], 'ev_photo_alt' => 'Matthias Koziorowski im grünen Anzug im Gras vor blühenden Hortensien', 'ev_photo_alt_en' => 'Matthias Koziorowski in a green suit lying on the grass in front of blooming hydrangeas',
     ]);
     $set('contact', []);
     $set('media', []);

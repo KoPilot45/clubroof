@@ -53,6 +53,11 @@ function run_migrations(PDO $pdo): void
         $applied[] = 'resets_v1';
     }
 
+    // Englische Seiten liegen unter /en/: Seitenverzeichnis, Cache und Suchdateien neu schreiben
+    if (!in_array('en_folder_v1', $applied, true)) {
+        $applied[] = 'en_folder_v1';
+    }
+
     if (count($applied) !== $before) {
         $json = json_encode($applied);
         $exists = $pdo->query("SELECT 1 FROM ar_settings WHERE grp = '_migrations'")->fetchColumn();

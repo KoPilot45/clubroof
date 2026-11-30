@@ -87,7 +87,7 @@ function llms_txt(): ?string
     foreach (site_pages() as $key => $paths) {
         $md .= '- [' . $paths[2] . '](' . abs_url($paths[0]) . ")\n";
     }
-    $md .= '- [English version](' . abs_url('/home-en/') . ")\n- [Impressum](" . abs_url('/impressum/') . ")\n";
+    $md .= '- [English version](' . abs_url('/en/') . ")\n- [Impressum](" . abs_url('/impressum/') . ")\n";
     if (trim((string)$seo['llms_extra']) !== '') {
         $md .= "\n## Hinweise\n\n" . trim((string)$seo['llms_extra']) . "\n";
     }

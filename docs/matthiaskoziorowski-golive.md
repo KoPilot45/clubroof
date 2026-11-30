@@ -60,8 +60,8 @@ Von Hand:
 - [ ] Startseite, Vita, Presse, Repertoire, Auftritte, Media, Kontakt auf dem Handy ansehen.
 - [ ] Auftritte: Monatskalender blättern, „Vergangene Auftritte“ öffnen.
 - [ ] Media: Zustimmung für YouTube geben, Video abspielen; Spotify; Widerruf über „Externe Medien“ im Footer.
-- [ ] Englisch: `/home-en/` und Sprachumschalter.
-- [ ] Alte Adressen: `/apperances-en/` und `/cookie-richtlinie-eu/` leiten weiter.
+- [ ] Englisch: `/en/` und Sprachumschalter.
+- [ ] Alte Adressen: die alten Adressen (`/home-en/`, `/vita-en/` … `/apperances-en/`, `/cookie-richtlinie-eu/`) leiten per 301 auf `/en/…` bzw. die Datenschutzseite weiter.
 - [ ] `https://matthiaskoziorowski.de/` (ohne www) leitet auf `https://www.…` weiter.
 - [ ] Google Search Console (Bestätigung steckt schon in der Seite): `sitemap.xml` einreichen, Adressprüfung für die Startseite.
 - [ ] Impressum und Datenschutz lesen.
