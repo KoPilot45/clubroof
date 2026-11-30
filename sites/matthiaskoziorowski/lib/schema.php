@@ -35,6 +35,29 @@ function site_pages(): array
     ];
 }
 
+/** Seiten im Menü in der im Backend gewählten Reihenfolge: Schlüssel => [Adresse DE, Adresse EN, Menütext in der aktuellen Sprache]. */
+function nav_pages(): array
+{
+    $all = site_pages();
+    $out = [];
+    try {
+        foreach (items_shown('navigation') as $it) {
+            $k = (string)($it['page'] ?? '');
+            if (isset($all[$k]) && !isset($out[$k]) && trim((string)$it['label']) !== '') {
+                $out[$k] = [$all[$k][0], $all[$k][1], tr((string)$it['label'])];
+            }
+        }
+    } catch (Throwable $e) {
+        $out = [];
+    }
+    if (!$out) {
+        foreach ($all as $k => $p) {
+            $out[$k] = [$p[0], $p[1], tr($p[2])];
+        }
+    }
+    return $out;
+}
+
 /** Rechtliche Seiten: Schlüssel => [Adresse Deutsch, Adresse Englisch]. */
 function legal_pages(): array
 {
@@ -107,7 +130,7 @@ function schema(): array
         ],
     ];
     $s['collections']['gallery'] = [
-        'label' => 'Galerie (Fotos)', 'singular' => 'Foto', 'title' => 'alt', 'sub' => ['credit'],
+        'label' => 'Galerie (Fotos)', 'singular' => 'Foto', 'title' => 'alt', 'sub' => ['credit'], 'no_dup' => true, 'edit_icon' => true,
         'help' => 'Die Fotos der Galerie. Neue Fotos ersetzen später den Bestand. Die Reihenfolge ist die Reihenfolge in der Lightbox.',
         'fields' => [
             f('image', 'image', 'Foto', ['required' => true]),
@@ -118,8 +141,8 @@ function schema(): array
         ],
     ];
     $s['collections']['videos'] = [
-        'label' => 'Videos (YouTube)', 'singular' => 'Video', 'title' => 'title', 'sub' => ['yt_date'], 'no_add' => true,
-        'help' => 'Kommt automatisch aus dem YouTube-Kanal. Hier kannst du Videos ausblenden, die Reihenfolge ändern oder den Titel für die Seite kürzen. Neue Videos erscheinen von selbst.',
+        'label' => 'Videos (YouTube)', 'singular' => 'Video', 'title' => 'title', 'sub' => ['yt_date'], 'no_add' => true, 'no_edit' => true, 'no_dup' => true,
+        'help' => 'Kommt automatisch aus dem YouTube-Kanal. Hier kannst du Videos ausblenden und die Reihenfolge ändern. Neue Videos erscheinen von selbst.',
         'fields' => [
             f('text', 'title', 'Titel bei YouTube', ['required' => true, 'max' => 200, 'tr' => false, 'readonly' => true, 'hint' => 'Kommt von YouTube und wird beim Abruf aktualisiert.']),
             f('text', 'title_site', 'Titel für die Seite (optional)', ['max' => 200, 'tr' => false, 'hint' => 'Leer = Titel von YouTube.']),
@@ -130,7 +153,7 @@ function schema(): array
         ],
     ];
     $s['collections']['events'] = [
-        'label' => 'Auftritte (Google Kalender)', 'singular' => 'Termin', 'title' => 'title', 'sub' => ['when', 'location'], 'no_add' => true,
+        'label' => 'Auftritte (Google Kalender)', 'singular' => 'Termin', 'title' => 'title', 'sub' => ['when', 'location'], 'no_add' => true, 'no_edit' => true, 'no_dup' => true, 'no_move' => true,
         'help' => 'Die Termine kommen aus dem Google Kalender. Änderungen machst du dort. Hier kannst du einen Termin nur ausblenden.',
         'fields' => [
             f('text', 'title', 'Titel', ['required' => true, 'max' => 240, 'tr' => false, 'readonly' => true]),
@@ -149,6 +172,17 @@ function schema(): array
             f('text', 'label', 'Beschriftung', ['required' => true, 'max' => 30, 'tr' => false, 'hint' => 'z. B. Instagram, Facebook, YouTube.']),
             f('url', 'url', 'Link zum Profil', ['required' => true]),
             f('bool', 'published', 'Auf der Seite anzeigen', ['default' => true, 'hidden' => true]),
+        ],
+    ];
+
+    $s['collections']['navigation'] = [
+        'label' => 'Navigation', 'singular' => 'Menüpunkt', 'title' => 'label', 'sub' => ['page'],
+        'no_add' => true, 'no_dup' => true, 'no_trash' => true,
+        'help' => 'Menüpunkte in Kopfzeile, Mobilmenü und Footer. Reihenfolge ändern (Pfeile oder Ziehen), umbenennen (Bearbeiten) oder ausblenden. Die Adresse der Seite bleibt gleich.',
+        'fields' => [
+            f('text', 'label', 'Menütext', ['required' => true, 'max' => 24, 'hint' => 'So heißt der Menüpunkt in der Navigation.']),
+            f('text', 'page', 'Seite', ['max' => 40, 'tr' => false, 'readonly' => true]),
+            f('bool', 'published', 'Im Menü anzeigen', ['default' => true, 'hidden' => true]),
         ],
     ];
 
@@ -401,7 +435,8 @@ function admin_nav(): array
             ['c', 'agencies', 'Agenturen', 'Management und Agenturen.'],
             ['c', 'social', 'Social-Media-Profile', 'Instagram, Facebook, YouTube.'],
         ]],
-        'seite' => ['Seite', 'palette', 'Name und Footer.', [
+        'seite' => ['Seite', 'palette', 'Name, Navigation und Footer.', [
+            ['c', 'navigation', 'Navigation', 'Menüpunkte umbenennen, Reihenfolge ändern, ausblenden.'],
             ['g', 'site', 'Name & Kopfzeile', 'Name, Untertitel.'],
             ['g', 'footer', 'Footer', 'Copyright und Beschriftungen.'],
         ]],

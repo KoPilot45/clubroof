@@ -484,8 +484,8 @@ function view_list(array $user, string $coll): void
     if ($hasPub) {
         echo '<button class="btn small ghost" name="op" value="show">Einblenden</button><button class="btn small ghost" name="op" value="hide">Ausblenden</button>';
     }
-    echo '<button class="btn small danger-o" name="op" value="trash" data-confirm="Die ausgewählten Einträge in den Papierkorb verschieben?">In den Papierkorb</button></form>';
-    echo '<ol class="rows sortable cards" id="rows" data-coll="' . e($coll) . '" data-csrf="' . e($user['csrf']) . '" data-url="' . e(a()) . '">';
+    if (empty($def['no_trash'])) echo '<button class="btn small danger-o" name="op" value="trash" data-confirm="Die ausgewählten Einträge in den Papierkorb verschieben?">In den Papierkorb</button>';
+    echo '</form><ol class="rows sortable cards" id="rows" data-coll="' . e($coll) . '" data-csrf="' . e($user['csrf']) . '" data-url="' . e(a()) . '">';
     foreach ($rows as $i => $r) {
         list_row($user, $def, $coll, $r, $i, count($rows), $imgKey, $hasPub);
     }
@@ -568,16 +568,23 @@ function list_row(array $user, array $def, string $coll, array $r, int $i, int $
     $isDraft = !$r['_live'] || $r['_draft'];
     $state = ($isDraft ? 'draft ' : '') . ($hidden ? 'hidden' : '') . list_filter_token($def, $r);
     $edit = a('p=edit&c=' . $coll . '&id=' . $r['_id']);
-    echo '<li id="i' . $r['_id'] . '" class="row' . ($hidden ? ' off' : '') . '" data-id="' . $r['_id'] . '" data-state="' . e(trim($state)) . '"' . ' draggable="true"' . '>';
+    $noEdit = !empty($def['no_edit']);
+    $noDup = !empty($def['no_dup']);
+    $noMove = !empty($def['no_move']);
+    $noTrash = !empty($def['no_trash']);
+    echo '<li id="i' . $r['_id'] . '" class="row' . ($hidden ? ' off' : '') . '" data-id="' . $r['_id'] . '" data-state="' . e(trim($state)) . '"' . ($noMove ? '' : ' draggable="true"') . '>';
     if (!$embedded) {
         echo '<input type="checkbox" class="sel" name="ids[]" value="' . $r['_id'] . '" form="bulkform" aria-label="' . e($title) . ' auswählen">';
     }
-    echo '<span class="grip" aria-hidden="true" title="Ziehen zum Sortieren">⠿</span>';
+    if (!$noMove) {
+        echo '<span class="grip" aria-hidden="true" title="Ziehen zum Sortieren">⠿</span>';
+    }
     echo '<span class="no">' . sprintf('%02d', $i + 1) . '</span>';
     if ($imgKey !== '' && !empty($r[$imgKey])) {
         echo '<img class="thumb' . ($isLogoThumb ? ' logo' : '') . '" src="' . e(upload_url((string)$r[$imgKey])) . '" alt="" loading="lazy" width="56" height="56">';
     }
-    echo '<a class="r-main" href="' . e($edit) . '"><strong>' . e(mb_strimwidth($title, 0, 90, '…')) . '</strong>';
+    echo $noEdit ? '<span class="r-main"><strong>' : '<a class="r-main" href="' . e($edit) . '"><strong>';
+    echo e(mb_strimwidth($title, 0, 90, '…')) . '</strong>';
     if ($sub) {
         echo '<small>' . e(implode(' · ', $sub)) . '</small>';
     }
@@ -597,7 +604,7 @@ function list_row(array $user, array $def, string $coll, array $r, int $i, int $
     if ($r['_updated_by'] !== '' && $r['_updated_by'] !== 'seed') {
         echo '<span class="muted2">' . e(who_name($r['_updated_by'])) . ', ' . e(date('d.m.Y', $r['_updated'])) . '</span>';
     }
-    echo '</span></a><span class="r-act">';
+    echo $noEdit ? '</span></span><span class="r-act">' : '</span></a><span class="r-act">';
     if (!empty($def['star'])) {
         $isStar = !empty($r[$def['star']]);
         echo '<form method="post" action="' . a() . '" class="inline star-f">' . csrf_field($user) . '<input type="hidden" name="action" value="toggle_featured"><input type="hidden" name="id" value="' . $r['_id'] . '"><button class="star' . ($isStar ? ' on' : '') . '" aria-pressed="' . ($isStar ? 'true' : 'false') . '" aria-label="' . e($title) . ' markieren" title="' . ($isStar ? 'Favorit – zum Aufheben klicken' : (($def['star_label'] ?? '') !== '' ? $def['star_label'] : 'Als Featured hervorheben (immer nur eine Referenz)')) . '">' . aicon('star', 18) . '</button></form>';
@@ -605,16 +612,29 @@ function list_row(array $user, array $def, string $coll, array $r, int $i, int $
     if ($hasPub) {
         echo '<form method="post" action="' . a() . '" class="inline tgl-f">' . csrf_field($user) . '<input type="hidden" name="action" value="toggle_pub"><input type="hidden" name="id" value="' . $r['_id'] . '"><input type="hidden" name="to" value="' . ($hidden ? '1' : '0') . '"><button class="tgl' . ($hidden ? '' : ' on') . '" role="switch" aria-checked="' . ($hidden ? 'false' : 'true') . '" aria-label="' . e($title) . ' auf der Seite anzeigen" title="' . ($hidden ? 'Ausgeblendet – zum Einblenden klicken' : 'Sichtbar – zum Ausblenden klicken') . '"><span></span></button></form>';
     }
-    echo '<a class="btn small ghost" href="' . e($edit) . '">' . aicon('edit', 15) . ' Bearbeiten</a>';
+    if (!$noEdit) {
+        echo !empty($def['edit_icon'])
+            ? '<a class="btn small ghost ibtn-edit" href="' . e($edit) . '" aria-label="Bearbeiten: ' . e($title) . '" title="Bearbeiten">' . aicon('edit', 16) . '</a>'
+            : '<a class="btn small ghost" href="' . e($edit) . '">' . aicon('edit', 15) . ' Bearbeiten</a>';
+    }
+    $trashForm = '<form method="post" action="' . a() . '"' . ($noMove && $noDup ? ' class="inline"' : '') . '>' . csrf_field($user) . '<input type="hidden" name="action" value="trash"><input type="hidden" name="id" value="' . $r['_id'] . '">';
+    if ($noMove && $noDup && !$noTrash) {
+        // Nur „Löschen“ übrig: direkt als Knopf statt im Menü
+        echo $trashForm . '<button class="btn small ghost danger ibtn-edit" aria-label="Löschen: ' . e($title) . '" title="In den Papierkorb (lässt sich wiederherstellen)">' . aicon('trash', 16) . '</button></form>';
+        echo '</span></li>';
+        return;
+    }
     echo '<details class="more"><summary aria-label="Weitere Aktionen für ' . e($title) . '">' . aicon('dots') . '</summary><div class="more-m">';
     foreach (['up' => ['up', 'Nach oben'], 'down' => ['down', 'Nach unten']] as $dir => [$ic, $lab]) {
-        if (($dir === 'up' && $i === 0) || ($dir === 'down' && $i === $count - 1)) {
+        if ($noMove || ($dir === 'up' && $i === 0) || ($dir === 'down' && $i === $count - 1)) {
             continue;
         }
         echo '<form method="post" action="' . a() . '">' . csrf_field($user) . '<input type="hidden" name="action" value="move"><input type="hidden" name="id" value="' . $r['_id'] . '"><input type="hidden" name="dir" value="' . $dir . '"><button>' . aicon($ic, 16) . $lab . '</button></form>';
     }
-    echo '<form method="post" action="' . a() . '">' . csrf_field($user) . '<input type="hidden" name="action" value="duplicate"><input type="hidden" name="id" value="' . $r['_id'] . '"><button>' . aicon('copy', 16) . 'Duplizieren</button></form>';
-    echo '<form method="post" action="' . a() . '">' . csrf_field($user) . '<input type="hidden" name="action" value="trash"><input type="hidden" name="id" value="' . $r['_id'] . '"><button class="danger">' . aicon('trash', 16) . 'In den Papierkorb</button></form>';
+    if (!$noDup) {
+        echo '<form method="post" action="' . a() . '">' . csrf_field($user) . '<input type="hidden" name="action" value="duplicate"><input type="hidden" name="id" value="' . $r['_id'] . '"><button>' . aicon('copy', 16) . 'Duplizieren</button></form>';
+    }
+    if (!$noTrash) echo '<form method="post" action="' . a() . '">' . csrf_field($user) . '<input type="hidden" name="action" value="trash"><input type="hidden" name="id" value="' . $r['_id'] . '"><button class="danger">' . aicon('trash', 16) . 'In den Papierkorb</button></form>';
     echo '</div></details></span></li>';
 }
 

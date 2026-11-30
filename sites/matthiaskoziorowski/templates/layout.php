@@ -51,8 +51,8 @@ $asset = fn(string $f) => AR_BASE . '/assets/' . $f . '?v=' . @filemtime(AR_ROOT
   <div class="hd-in">
     <a class="logo" href="<?= e(lang_url($L, 'home')) ?>"><span class="it"><?= e(mb_substr($site['first'], 0, 1)) ?>.</span> <?= e($site['last']) ?></a>
     <nav class="nav" aria-label="<?= e(tr('Hauptnavigation')) ?>">
-<?php foreach (site_pages() as $k => $p): ?>
-      <a href="<?= e(lang_url($L, $k)) ?>"<?= $route === $k ? ' aria-current="page"' : '' ?>><?= e(tr($p[2])) ?></a>
+<?php foreach (nav_pages() as $k => $p): ?>
+      <a href="<?= e(lang_url($L, $k)) ?>"<?= $route === $k ? ' aria-current="page"' : '' ?>><?= e($p[2]) ?></a>
 <?php endforeach; ?>
     </nav>
     <div class="lang" aria-label="<?= e(tr('Sprache')) ?>"><a href="<?= e(lang_url('de', $route === 'notfound' ? 'home' : $route)) ?>" data-ev="lang:de" lang="de" hreflang="de"<?= $L === 'de' ? ' aria-current="true"' : '' ?>>DE</a> / <a href="<?= e(lang_url('en', $route === 'notfound' ? 'home' : $route)) ?>" data-ev="lang:en" lang="en" hreflang="en"<?= $L === 'en' ? ' aria-current="true"' : '' ?>>EN</a></div>
@@ -61,8 +61,8 @@ $asset = fn(string $f) => AR_BASE . '/assets/' . $f . '?v=' . @filemtime(AR_ROOT
 </header>
 <div class="mnav" id="mnav" hidden role="dialog" aria-modal="true" aria-label="<?= e(tr('Mobile Navigation')) ?>">
   <div class="mnav-top"><a class="logo" href="<?= e(lang_url($L, 'home')) ?>"><span class="it"><?= e(mb_substr($site['first'], 0, 1)) ?>.</span> <?= e($site['last']) ?></a><button class="mclose" type="button" aria-label="<?= e(tr('Menü schließen')) ?>">×</button></div>
-<?php foreach (site_pages() as $k => $p): ?>
-  <a class="m" href="<?= e(lang_url($L, $k)) ?>"<?= $route === $k ? ' aria-current="page"' : '' ?>><?= e(tr($k === 'media' ? 'Media' : $p[2])) ?></a>
+<?php foreach (nav_pages() as $k => $p): ?>
+  <a class="m" href="<?= e(lang_url($L, $k)) ?>"<?= $route === $k ? ' aria-current="page"' : '' ?>><?= e($p[2]) ?></a>
 <?php endforeach; ?>
   <div class="lang"><a href="<?= e(lang_url('de', $route === 'notfound' ? 'home' : $route)) ?>" data-ev="lang:de"<?= $L === 'de' ? ' aria-current="true"' : '' ?>>DE</a> / <a href="<?= e(lang_url('en', $route === 'notfound' ? 'home' : $route)) ?>" data-ev="lang:en"<?= $L === 'en' ? ' aria-current="true"' : '' ?>>EN</a></div>
 </div>
@@ -90,8 +90,8 @@ if ($route === 'notfound') {
       <div>
         <h2 class="ft-h"><?= e($footer['pages_label']) ?></h2>
         <ul class="two">
-<?php foreach (site_pages() as $k => $p): ?>
-          <li><a href="<?= e(lang_url($L, $k)) ?>"><?= e(tr($p[2])) ?></a></li>
+<?php foreach (nav_pages() as $k => $p): ?>
+          <li><a href="<?= e(lang_url($L, $k)) ?>"><?= e($p[2]) ?></a></li>
 <?php endforeach; ?>
         </ul>
       </div>

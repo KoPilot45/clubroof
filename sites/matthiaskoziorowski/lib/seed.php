@@ -85,6 +85,8 @@ function seed_defaults(PDO $pdo): void
     $set('footer', []);
     $set('legal', legal_defaults());
 
+    $add('navigation', array_map(fn($k, $p) => ['label' => $p[2], 'page' => $k, 'published' => true], array_keys(site_pages()), site_pages()));
+
     $add('social', [
         ['label' => 'Instagram', 'url' => 'https://www.instagram.com/matthiaskoziorowski/', 'published' => true],
         ['label' => 'Facebook', 'url' => 'https://www.facebook.com/matthias.koziorowski', 'published' => true],

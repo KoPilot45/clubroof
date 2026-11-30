@@ -234,6 +234,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         case 'trash':
             $it = item((int)($_POST['id'] ?? 0));
+            if ($it && !empty($s['collections'][$it['coll']]['no_trash'])) {
+                $back(list_url($it['coll']), 'Dieser Eintrag lässt sich nicht löschen – blende ihn stattdessen aus.', 'err');
+            }
             if ($it) {
                 trash_item((int)$it['_id']);
                 audit($who, 'trash', $it['coll'] . '#' . $it['_id']);
@@ -360,6 +363,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     continue;
                 }
                 $coll = $it['coll'];
+                if ($op === 'trash' && !empty($s['collections'][$coll]['no_trash'])) {
+                    continue;
+                }
                 if ($op === 'trash') {
                     trash_item($iid);
                     audit($who, 'trash', $coll . '#' . $iid);
@@ -393,6 +399,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $back(AR_BASE . '/admin/', 'Eintrag nicht gefunden.', 'err');
             }
             $def = $s['collections'][$it['coll']];
+            if (!empty($def['no_dup'])) {
+                $back(list_url($it['coll']), 'Dieser Eintrag lässt sich nicht duplizieren.', 'err');
+            }
             $data = array_filter($it, fn($k) => $k !== 'coll' && $k[0] !== '_', ARRAY_FILTER_USE_KEY);
             $tk = $def['title'];
             $data[$tk] = mb_substr((string)($data[$tk] ?? ''), 0, 180) . ' (Kopie)';
@@ -408,6 +417,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         case 'move':
             $it = item((int)($_POST['id'] ?? 0));
+            if ($it && !empty($s['collections'][$it['coll']]['no_move'])) {
+                header('Location: ' . list_url($it['coll']));
+                exit;
+            }
             if ($it) {
                 move_item((int)$it['_id'], ($_POST['dir'] ?? '') === 'up' ? 'up' : 'down');
                 header('Location: ' . list_url($it['coll']) . '#i' . $it['_id']);
@@ -781,6 +794,10 @@ switch ($p) {
         if (!isset($s['collections'][$c])) {
             view_home($user);
             break;
+        }
+        if (!empty($s['collections'][$c]['no_edit']) || (!empty($s['collections'][$c]['no_add']) && !(int)($_GET['id'] ?? 0))) {
+            header('Location: ' . list_url($c));
+            exit;
         }
         $id = (int)($_GET['id'] ?? 0) ?: null;
         if ($id) {

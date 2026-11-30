@@ -161,6 +161,23 @@ function run_migrations(PDO $pdo): void
         $applied[] = 'en_folder_v1';
     }
 
+    // Navigation: Menüpunkte als bearbeitbare Liste (nur anlegen, wenn noch keine vorhanden sind)
+    if (!in_array('navigation_v1', $applied, true)) {
+        $applied[] = 'navigation_v1';
+        try {
+            $n = (int)$pdo->query("SELECT COUNT(*) FROM ar_items WHERE coll = 'navigation'")->fetchColumn();
+            if ($n === 0) {
+                $ins = $pdo->prepare('INSERT INTO ar_items (coll, data, sort, created_at, updated_at, updated_by) VALUES (?,?,?,?,?,?)');
+                $i = 0;
+                foreach (site_pages() as $k => $p) {
+                    $ins->execute(['navigation', json_encode(['label' => $p[2], 'page' => $k, 'published' => true], JSON_UNESCAPED_UNICODE), ++$i, time(), time(), 'migration']);
+                }
+            }
+        } catch (Throwable $e) {
+            error_log('navigation_v1: ' . $e->getMessage());
+        }
+    }
+
     if (count($applied) !== $before) {
         $json = json_encode($applied);
         $exists = $pdo->query("SELECT 1 FROM ar_settings WHERE grp = '_migrations'")->fetchColumn();
