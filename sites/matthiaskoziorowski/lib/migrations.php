@@ -111,6 +111,16 @@ function run_migrations(PDO $pdo): void
         }
     }
 
+    // Neue Fotos (Nr. 6–10) und Bildplätze auf den Unterseiten: nur ergänzen, vorhandene Einträge und eigene Änderungen bleiben unberührt
+    if (!in_array('photos_v2', $applied, true)) {
+        $applied[] = 'photos_v2';
+        try {
+            migrate_photos_v2($pdo);
+        } catch (Throwable $e) {
+            error_log('photos_v2: ' . $e->getMessage());
+        }
+    }
+
     // Englische Seiten liegen unter /en/: Seitenverzeichnis, Cache und Suchdateien neu schreiben
     if (!in_array('en_folder_v1', $applied, true)) {
         $applied[] = 'en_folder_v1';
@@ -195,6 +205,81 @@ function migrate_en_dictionary(): void
                 q('UPDATE ar_settings SET data = ? WHERE grp = ?', [enc($d), $g]);
             } else {
                 q('INSERT INTO ar_settings (grp, data, updated_at, updated_by) VALUES (?,?,?,?)', [$g, enc($d), time(), 'migration']);
+            }
+        }
+    }
+}
+
+/** Fotos aus seed-assets in die Mediathek und Galerie übernehmen und leere Bildplätze füllen (nichts wird überschrieben). */
+function migrate_photos_v2(PDO $pdo): void
+{
+    $alts = [
+        6 => ['Matthias Koziorowski im bunten Strickpullover und Jeans in einem roten Sessel vor rotem Hintergrund', 'Matthias Koziorowski in a colourful knitted sweater and jeans, sitting in a red armchair against a red backdrop'],
+        7 => ['Matthias Koziorowski im grünen Frack mit Beethoven-Notenheft im Gras, daneben ein weißer Stuhl auf rotem Papier', 'Matthias Koziorowski in a green tailcoat holding a Beethoven score on the lawn, next to a white chair on red paper'],
+        8 => ['Matthias Koziorowski sitzt mit den Füßen im Pool, umgeben von schwimmenden Notenblättern', 'Matthias Koziorowski sitting at the pool with his feet in the water, surrounded by floating sheets of music'],
+        9 => ['Matthias Koziorowski treibt im Anzug auf dem Rücken im grünen Wasser', 'Matthias Koziorowski floating on his back in a suit in green water'],
+        10 => ['Matthias Koziorowski mit Sonnenbrille im grünen Anzug vor Hortensien', 'Matthias Koziorowski wearing sunglasses and a green suit in front of hydrangeas'],
+    ];
+    $up = AR_ROOT . '/uploads';
+    if (!is_dir($up)) {
+        @mkdir($up, 0755, true);
+    }
+    $file = fn(int $n) => sprintf('mk-galerie-%02d.webp', $n);
+    $have = [];
+    foreach ($pdo->query("SELECT data FROM ar_items WHERE coll = 'gallery'")->fetchAll() as $r) {
+        $d = json_decode((string)$r['data'], true);
+        $have[(string)($d['image'] ?? '')] = true;
+    }
+    $max = (int)$pdo->query("SELECT COALESCE(MAX(sort), 0) FROM ar_items WHERE coll = 'gallery'")->fetchColumn();
+    $now = time();
+    $defaults = field_defaults(schema()['collections']['gallery']['fields']);
+    $ins = $pdo->prepare('INSERT INTO ar_items (coll, data, sort, created_at, updated_at, updated_by) VALUES (?,?,?,?,?,?)');
+    foreach ($alts as $n => [$de, $en]) {
+        $name = $file($n);
+        $src = AR_ROOT . '/seed-assets/' . sprintf('galerie-%02d.webp', $n);
+        if (!is_file($up . '/' . $name) && is_file($src)) {
+            @copy($src, $up . '/' . $name);
+        }
+        if (!is_file($up . '/' . $name) || isset($have[$name])) {
+            continue;
+        }
+        $data = array_merge($defaults, ['image' => $name, 'alt' => $de, 'alt_en' => $en]);
+        $ins->execute(['gallery', json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ++$max, $now, $now, 'migration']);
+    }
+    // Bildplätze: nur füllen, wenn noch leer
+    $slots = [
+        'vita' => ['band_photo' => [9, 'Matthias Koziorowski treibt im Anzug auf dem Rücken im grünen Wasser', 'Matthias Koziorowski floating on his back in a suit in green water']],
+        'pages' => [
+            'press_photo' => [10, 'Matthias Koziorowski mit Sonnenbrille im grünen Anzug vor Hortensien', 'Matthias Koziorowski wearing sunglasses and a green suit in front of hydrangeas'],
+            'rep_photo' => [5, 'Matthias Koziorowski mit Wagner-Klavierauszügen und losen Notenblättern am Pool', 'Matthias Koziorowski with Wagner vocal scores and loose sheets of music by the pool'],
+            'ev_photo' => [8, 'Matthias Koziorowski sitzt mit den Füßen im Pool, umgeben von schwimmenden Notenblättern', 'Matthias Koziorowski sitting at the pool with his feet in the water, surrounded by floating sheets of music'],
+            'contact_photo' => [4, 'Matthias Koziorowski im grünen Anzug im Gras vor blühenden Hortensien', 'Matthias Koziorowski in a green suit lying on the grass in front of blooming hydrangeas'],
+        ],
+    ];
+    foreach ($slots as $grp => $fields) {
+        $row = $pdo->prepare('SELECT data FROM ar_settings WHERE grp = ?');
+        $row->execute([$grp]);
+        $raw = $row->fetchColumn();
+        $d = $raw === false ? [] : (json_decode((string)$raw, true) ?: []);
+        $ch = false;
+        foreach ($fields as $key => [$n, $de, $en]) {
+            $cur = trim((string)($d[$key] ?? ''));
+            // Leer oder noch der frühere, seit dem Entfernen der Bildbänder unsichtbare Startwert (Auftritte: Foto 4)
+            $oldSeed = $key === 'ev_photo' && $cur === $file(4);
+            if (($cur !== '' && !$oldSeed) || !is_file($up . '/' . $file($n))) {
+                continue;
+            }
+            $d[$key] = $file($n);
+            $d[$key . '_alt'] = $de;
+            $d[$key . '_alt_en'] = $en;
+            $ch = true;
+        }
+        if ($ch) {
+            $json = json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            if ($raw === false) {
+                $pdo->prepare("INSERT INTO ar_settings (grp, data, updated_at, updated_by) VALUES (?,?,?,'migration')")->execute([$grp, $json, time()]);
+            } else {
+                $pdo->prepare('UPDATE ar_settings SET data = ?, updated_at = ? WHERE grp = ?')->execute([$json, time(), $grp]);
             }
         }
     }
