@@ -148,5 +148,7 @@ Phase 4 (Google Kalender: Abruf, Monatskalender, Archiv) und Phase 5 (YouTube-Ab
 Spotify-Bereich, Einwilligung als Overlay mit Widerruf im Footer, Lightbox) sind umgesetzt. Schlüssel liegen nur in `config.php`
 (`google_calendar_key`, `google_youtube_key`).
 
-Noch offen: Phase 3 (Kontaktformular), 6 (Englisch prüfen, SEO je Seite, Weiterleitungsliste), 7 (Backend im Design von Matthias,
+Phase 3 (Kontaktformular mit unsichtbarem Spamschutz, Zeitprüfung, Begrenzung, Versand mit Antwortadresse) ist umgesetzt.
+
+Noch offen: Phase 6 (Englisch prüfen, SEO je Seite, Weiterleitungsliste), 7 (Backend im Design von Matthias,
 Mobil-Feinschliff), 8 (Go-live).

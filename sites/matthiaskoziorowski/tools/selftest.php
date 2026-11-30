@@ -73,6 +73,32 @@ ok(str_contains($html['/home-en/'], 'hreflang="de"') && str_contains($html['/hom
 ok(str_contains($html['/'], 'application/ld+json') && str_contains($html['/'], '"@type":"Person"'), 'Startseite: strukturierte Daten (Person)');
 ok(str_contains($html['/'], 'google-site-verification'), 'Startseite: Google-Bestätigung');
 
+// 3b. Kontaktformular (ohne echten Versand: nur Fehlerfälle und stille Ablehnung)
+function post(string $url, array $data): array
+{
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_HEADER => true, CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query($data), CURLOPT_TIMEOUT => 20]);
+    $raw = (string)curl_exec($ch);
+    $hs = (int)curl_getinfo($ch, CURLINFO_HEADER_SIZE);
+    $r = ['code' => (int)curl_getinfo($ch, CURLINFO_HTTP_CODE), 'head' => substr($raw, 0, $hs), 'body' => substr($raw, $hs)];
+    curl_close($ch);
+    return $r;
+}
+ok(preg_match('~name="t" value="([^"]+)"~', $html['/kontakt/'], $tm) === 1 && str_contains($html['/kontakt/'], 'name="website"') && str_contains($html['/kontakt/'], 'name="privacy"'), 'Kontakt: Formular mit Zeitstempel, Köderfeld und Datenschutz-Häkchen');
+ok(!str_contains($html['/kontakt/'], 'Rechenaufgabe') && !preg_match('~[0-9] \+ [0-9] =~', $html['/kontakt/']), 'Kontakt: keine Rechenaufgabe');
+sleep(5);
+$base_f = ['name' => 'Test', 'email' => 'test@example.org', 'subject' => 'Hallo', 'message' => 'Text', 't' => $tm[1] ?? ''];
+$r = post($base . '/kontakt/', $base_f);
+ok($r['code'] === 200 && str_contains($r['body'], 'Datenschutzerklärung bestätigen'), 'Formular: ohne Datenschutz-Häkchen kommt eine Fehlermeldung');
+$r = post($base . '/kontakt/', ['email' => 'kaputt', 'privacy' => '1'] + $base_f);
+ok($r['code'] === 200 && str_contains($r['body'], 'gültige E-Mail-Adresse'), 'Formular: ungültige E-Mail-Adresse wird abgelehnt');
+$r = post($base . '/kontakt/', ['name' => '', 'privacy' => '1'] + $base_f);
+ok($r['code'] === 200 && str_contains($r['body'], 'Pflichtfelder'), 'Formular: Pflichtfelder werden geprüft');
+$r = post($base . '/kontakt/', ['website' => 'http://spam.example', 'privacy' => '1'] + $base_f);
+ok($r['code'] === 303 && str_contains($r['head'], 'gesendet=1'), 'Formular: Köderfeld wird still abgelehnt (kein Fehler für Bots)');
+$r = post($base . '/kontakt/', ['t' => '1.abc', 'privacy' => '1'] + $base_f);
+ok($r['code'] === 303, 'Formular: ungültiger Zeitstempel wird still abgelehnt');
+
 // 4. Technische Dateien
 foreach (['/robots.txt' => 'Sitemap:', '/sitemap.xml' => '/vita-en/', '/llms.txt' => '# Matthias Koziorowski'] as $p => $needle) {
     $r = get($base . $p);

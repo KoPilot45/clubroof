@@ -27,7 +27,7 @@ function mail_clean(string $s): string
 }
 
 /** Verschickt eine Text-Mail. Rückgabe true bei Erfolg. */
-function send_mail(string $to, string $subject, string $body, array $attachments = []): bool
+function send_mail(string $to, string $subject, string $body, array $attachments = [], string $replyTo = ''): bool
 {
     $to = mail_clean($to);
     $subject = mail_clean($subject);
@@ -42,7 +42,7 @@ function send_mail(string $to, string $subject, string $body, array $attachments
         $dir = AR_ROOT . '/data';
         @mkdir($dir, 0750, true);
         $att = $attachments ? 'Anhang: ' . implode(', ', array_column($attachments, 'name')) . "\n" : '';
-        return file_put_contents($dir . '/mail.log', "--- " . date('c') . " an $to\nBetreff: $subject\n$att$body\n\n", FILE_APPEND | LOCK_EX) !== false;
+        return file_put_contents($dir . '/mail.log', "--- " . date('c') . " an $to\nBetreff: $subject\n" . ($replyTo !== '' ? "Antwort an: $replyTo\n" : '') . "$att$body\n\n", FILE_APPEND | LOCK_EX) !== false;
     }
 
     $headers = [
@@ -50,6 +50,10 @@ function send_mail(string $to, string $subject, string $body, array $attachments
         'MIME-Version: 1.0',
         'X-Auto-Response-Suppress: All',
     ];
+    $replyTo = mail_clean($replyTo);
+    if ($replyTo !== '' && filter_var($replyTo, FILTER_VALIDATE_EMAIL)) {
+        $headers[] = 'Reply-To: ' . $replyTo;
+    }
     $encSubject = mb_encode_mimeheader($subject, 'UTF-8');
     $text = chunk_split(base64_encode(str_replace("\n", "\r\n", str_replace("\r\n", "\n", $body))));
     if ($attachments) {

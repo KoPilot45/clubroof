@@ -6,6 +6,7 @@ require __DIR__ . '/render.php';
 require __DIR__ . '/events.php';
 require __DIR__ . '/calendar.php';
 require __DIR__ . '/youtube.php';
+require __DIR__ . '/contact.php';
 
 // ---------- Adresse → Seite und Sprache ----------
 
@@ -96,6 +97,17 @@ function emit_html(string $html, bool $noindex, int $status = 200): never
     exit;
 }
 
+// Kontaktformular: Nachricht verarbeiten (danach Weiterleitung, damit ein Neuladen nichts doppelt sendet)
+$formResult = null;
+if ($route === 'kontakt' && !defined('AR_PREVIEW') && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+    $formResult = contact_handle($_POST);
+    if ($formResult['sent']) {
+        header('Location: ' . AR_BASE . page_path($lang, 'kontakt') . '?gesendet=1#formular', true, 303);
+        exit;
+    }
+}
+$formSent = $route === 'kontakt' && ($_GET['gesendet'] ?? '') === '1';
+
 // Termine bei Bedarf aus dem Kalender holen (höchstens alle X Minuten)
 if ($status === 200 && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
     calendar_maybe_sync();
@@ -106,7 +118,7 @@ if ($status === 200 && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
 
 // Zwischenspeicher: Besucher belasten die Datenbank nicht (wird bei jeder Änderung im Admin geleert)
 $cacheKey = $route . '-' . current_lang();
-$cacheable = $status === 200 && !defined('AR_PREVIEW') && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && $route !== 'auftritte';
+$cacheable = $status === 200 && !defined('AR_PREVIEW') && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && !in_array($route, ['auftritte', 'kontakt'], true);
 if ($cacheable) {
     $hit = read_page_cache($cacheKey);
     if ($hit) {
