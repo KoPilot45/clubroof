@@ -87,12 +87,13 @@ function contact_handle(array $post): array
     throttle_hit($dev);
     throttle_hit($adr);
     throttle_hit($dupe);
-    $body = "Neue Nachricht über das Kontaktformular von matthiaskoziorowski.de\n\n"
-        . 'Name: ' . mail_clean($v['name']) . "\n"
-        . 'E-Mail: ' . mail_clean($v['email']) . "\n"
-        . 'Betreff: ' . mail_clean($v['subject']) . "\n\n"
-        . $v['message'] . "\n\n--\nGesendet am " . date('d.m.Y H:i') . " Uhr. Antworten geht direkt an den Absender.\n";
-    $ok = send_mail($to, '[Website] ' . $v['subject'], $body, [], $v['email']);
+    $ok = send_styled_mail($to, '[Website] ' . $v['subject'], [
+        'section' => 'Kontaktformular', 'heading' => 'Neue Nachricht',
+        'rows' => ['Name' => mail_clean($v['name']), 'E-Mail' => mail_clean($v['email']), 'Betreff' => mail_clean($v['subject'])],
+        'message' => $v['message'],
+        'button' => ['Antworten', 'mailto:' . rawurlencode(mail_clean($v['email'])) . '?subject=' . rawurlencode('Re: ' . mail_clean($v['subject']))],
+        'footer' => 'Gesendet am ' . date('d.m.Y, H:i') . ' Uhr über matthiaskoziorowski.de. „Antworten“ in deinem Mail-Programm geht ebenfalls direkt an den Absender.',
+    ], $v['email']);
     if (!$ok) {
         error_log('Kontaktformular: Versand fehlgeschlagen (' . mail_last_error() . ')');
         return $res('Das Senden hat nicht geklappt. Bitte schreiben Sie direkt an die E-Mail-Adresse.');

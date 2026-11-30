@@ -41,11 +41,13 @@ function login_request(string $email): void
     q('INSERT INTO ar_login_codes (email, code_hash, expires, created_at) VALUES (?,?,?,?)', [$email, hmac($email . '|' . $code), time() + 60 * (int)cfg('code_valid_minutes', 10), time()]);
     $min = (int)cfg('code_valid_minutes', 10);
     $pretty = substr($code, 0, 4) . ' ' . substr($code, 4);
-    $ok = send_mail($email, 'Dein Anmeldecode: ' . $pretty,
-        "Hallo" . ($user['name'] ? ' ' . $user['name'] : '') . ",\n\n" .
-        "dein Anmeldecode für die Verwaltung von matthiaskoziorowski.de lautet:\n\n    $pretty\n\n" .
-        "Er ist $min Minuten gültig und kann nur einmal verwendet werden.\n" .
-        "Wenn du dich nicht anmelden wolltest, ignoriere diese Mail – ohne den Code kann sich niemand anmelden.\n");
+    $ok = send_styled_mail($email, 'Dein Anmeldecode: ' . $pretty, [
+        'section' => 'Verwaltung', 'heading' => 'Dein Anmeldecode',
+        'paras' => ['Hallo' . ($user['name'] ? ' ' . $user['name'] : '') . ', gib diesen Code auf der Anmeldeseite ein:'],
+        'code' => $pretty,
+        'button' => ['Zur Anmeldung', mail_site_base() . '/admin/'],
+        'note' => "Der Code ist $min Minuten gültig und kann nur einmal verwendet werden.\nWenn du dich nicht anmelden wolltest, ignoriere diese Mail: ohne den Code kann sich niemand anmelden.",
+    ]);
     if (!$ok) {
         audit($email, 'login_mail_failed', mail_last_error());
     }
@@ -99,7 +101,12 @@ function login_verify(string $email, string $code, string $password = ''): bool
     } catch (Throwable $e) {
         error_log('Backup: ' . $e->getMessage());
     }
-    send_mail($email, 'Neue Anmeldung bei der Verwaltung', "Es gab soeben eine Anmeldung bei der Verwaltung von matthiaskoziorowski.de (" . date('d.m.Y H:i') . " Uhr).\nWar das nicht du? Dann bitte sofort melden.\n");
+    send_styled_mail($email, 'Neue Anmeldung bei der Verwaltung', [
+        'section' => 'Verwaltung', 'heading' => 'Neue Anmeldung',
+        'paras' => ['Soeben gab es eine Anmeldung bei der Verwaltung von matthiaskoziorowski.de.'],
+        'rows' => ['Zeit' => date('d.m.Y, H:i') . ' Uhr', 'Gerät' => ua_label((string)($_SERVER['HTTP_USER_AGENT'] ?? ''))],
+        'note' => 'War das nicht du? Dann bitte sofort den Inhaber informieren und das Passwort ändern.',
+    ]);
     return true;
 }
 

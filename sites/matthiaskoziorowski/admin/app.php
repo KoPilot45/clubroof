@@ -775,7 +775,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 q('UPDATE ar_users SET pw_hash = NULL WHERE id = ?', [(int)$tu['id']]);
                 q('DELETE FROM ar_sessions WHERE user_id = ? AND token_hash <> ?', [(int)$tu['id'], current_token_hash()]);
                 audit($who, 'password_cleared', $tu['email']);
-                send_mail((string)$tu['email'], 'Passwort in der Verwaltung zurückgesetzt', "Der Inhaber hat dein Passwort für die Verwaltung von matthiaskoziorowski.de entfernt. Du meldest dich jetzt nur mit dem E-Mail-Code an und kannst unter „Mein Konto“ ein neues Passwort festlegen.\n");
+                send_styled_mail((string)$tu['email'], 'Passwort in der Verwaltung zurückgesetzt', [
+                    'section' => 'Verwaltung', 'heading' => 'Passwort entfernt',
+                    'paras' => ['Der Inhaber hat dein Passwort für die Verwaltung von matthiaskoziorowski.de entfernt.', 'Du meldest dich jetzt mit dem E-Mail-Code an und legst danach unter „Mein Konto“ ein neues Passwort fest.'],
+                    'button' => ['Zur Anmeldung', mail_site_base() . '/admin/'],
+                ]);
                 $back(AR_BASE . '/admin/?p=users', 'Passwort von ' . $tu['email'] . ' entfernt. Die Person wurde per Mail informiert.');
             }
             $back(AR_BASE . '/admin/?p=users', 'Zugang nicht gefunden.', 'err');
@@ -794,7 +798,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         case 'test_mail':
-            $ok = send_mail($user['email'], 'Testmail der Verwaltung', "Wenn du diese Mail liest, funktioniert der Mailversand.\n");
+            $ok = send_styled_mail($user['email'], 'Testmail der Verwaltung', [
+                'section' => 'Verwaltung', 'heading' => 'Testmail',
+                'paras' => ['Wenn du diese Mail liest, funktioniert der Mailversand der Website.'],
+            ]);
             $back(AR_BASE . '/admin/?p=check', $ok ? 'Testmail wurde verschickt – bitte Postfach prüfen.' : 'Mailversand fehlgeschlagen. Siehe Hinweise unten.', $ok ? 'ok' : 'err');
     }
     fatal('Unbekannte Aktion.', 400);
