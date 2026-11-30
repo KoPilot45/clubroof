@@ -53,6 +53,19 @@ function run_migrations(PDO $pdo): void
         $applied[] = 'resets_v1';
     }
 
+    // Vita: Schreibweise wie im Dokument von Matthias (Rolle ohne Anführungszeichen) auch in bestehenden Daten
+    if (!in_array('vita_text_v1', $applied, true)) {
+        try {
+            foreach ($pdo->query("SELECT grp, data, draft FROM ar_settings WHERE grp = 'vita'")->fetchAll() as $r) {
+                $fix = fn($t) => $t === null ? null : str_replace(['Erik („Der fliegende Holländer“)', 'Erik (“The Flying Dutchman”)'], ['Erik (Der fliegende Holländer)', 'Erik (The Flying Dutchman)'], (string)$t);
+                $pdo->prepare("UPDATE ar_settings SET data = ?, draft = ? WHERE grp = 'vita'")->execute([$fix($r['data']), $fix($r['draft'])]);
+            }
+        } catch (Throwable $e) {
+            error_log('vita_text_v1: ' . $e->getMessage());
+        }
+        $applied[] = 'vita_text_v1';
+    }
+
     // Englische Seiten liegen unter /en/: Seitenverzeichnis, Cache und Suchdateien neu schreiben
     if (!in_array('en_folder_v1', $applied, true)) {
         $applied[] = 'en_folder_v1';
