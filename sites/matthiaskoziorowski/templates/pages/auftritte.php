@@ -35,7 +35,7 @@ $list = $past ? events_past() : $monthEvents;
   <div class="ev-hero rv">
     <div class="ev-hero-t">
       <div class="ev-hero-top"><span><?= e($hero['next_label']) ?></span><span><?= $L === 'en' ? ($nd <= 0 ? 'today' : 'in ' . $nd . ($nd === 1 ? ' day' : ' days')) : ($nd <= 0 ? 'heute' : 'in ' . $nd . ($nd === 1 ? ' Tag' : ' Tagen')) ?></span></div>
-      <div class="ev-hero-d"><b><?= e(date('j', (int)$nextEvent['_start'])) ?></b><span><?= e(month_names()[(int)date('n', (int)$nextEvent['_start']) - 1] . ' ' . date('Y', (int)$nextEvent['_start'])) ?></span></div>
+      <div class="ev-hero-d"><b><?= e(date('j', (int)$nextEvent['_start'])) ?></b><span><?= e(weekday_name((int)$nextEvent['_start']) . ' · ' . month_names()[(int)date('n', (int)$nextEvent['_start']) - 1] . ' ' . date('Y', (int)$nextEvent['_start'])) ?></span></div>
       <div class="ev-hero-n"><?= e(event_title($nextEvent)) ?></div>
       <div class="ev-hero-w"><?= e(implode(' · ', array_filter([(string)$nextEvent['location'], event_time_range($nextEvent)]))) ?></div>
     </div>
@@ -43,37 +43,62 @@ $list = $past ? events_past() : $monthEvents;
   </div>
 <?php endif; ?>
 <?php if (!$past): ?>
-  <div class="ev-wrap" id="kalender">
-    <div class="cal" role="group" aria-label="<?= e($mname . ' ' . $y) ?>">
-      <div class="cal-nav">
-<?php if ($canPrev): ?><a href="<?= e($base . $sep . 'm=' . $prev . '#kalender') ?>" aria-label="<?= e(tr('Zurück')) ?>">←</a><?php else: ?><span aria-hidden="true">←</span><?php endif; ?>
-        <strong><?= e($mname . ' ' . $y) ?></strong>
-<?php if ($canNext): ?><a href="<?= e($base . $sep . 'm=' . $next . '#kalender') ?>" aria-label="<?= e(tr('Weiter')) ?>">→</a><?php else: ?><span aria-hidden="true">→</span><?php endif; ?>
-      </div>
-      <div class="cal-g cal-wd" aria-hidden="true"><?php foreach (weekday_short() as $w): ?><span><?= e($w) ?></span><?php endforeach; ?></div>
-      <div class="cal-g">
-<?php for ($i = 1; $i < $first; $i++): ?><span class="cal-d blank"></span><?php endfor; ?>
-<?php for ($d = 1; $d <= $last; $d++): $has = isset($days[$d]); ?>
-<?php if ($has): ?><a class="cal-d on<?= $d === $todayD ? ' today' : '' ?>" href="#t<?= $d ?>"><span><?= $d ?></span><i aria-hidden="true"></i></a>
-<?php else: ?><span class="cal-d<?= $d === $todayD ? ' today' : '' ?>"><?= $d ?></span>
-<?php endif; ?>
-<?php endfor; ?>
-      </div>
+<?php
+// Zeitstrahl: alle kommenden Termine auf einer Linie, ab dem 1. des aktuellen Monats, mindestens sechs Monate
+$up = events_upcoming();
+if ($up):
+    $t0 = strtotime(date('Y-m-01'));
+    $lastTs = (int)end($up)['_start'];
+    $nMonths = max(6, ((int)date('Y', $lastTs) - (int)date('Y', $t0)) * 12 + (int)date('n', $lastTs) - (int)date('n', $t0) + 1);
+    $tEnd = strtotime('+' . $nMonths . ' months', $t0);
+    $totalDays = max(1, (int)round(($tEnd - $t0) / 86400));
+    $pct = fn(int $ts): float => round(max(0, min(100, (($ts - $t0) / 86400) / $totalDays * 100)), 3);
+    $markers = [];
+    foreach ($up as $ev) {
+        $dayNo = (int)floor(((int)$ev['_start'] - $t0) / 86400);
+        $k = count($markers) - 1;
+        if ($k >= 0 && $dayNo - $markers[$k]['last'] <= 2) {
+            $markers[$k]['evs'][] = $ev;
+            $markers[$k]['last'] = $dayNo;
+        } else {
+            $markers[] = ['evs' => [$ev], 'last' => $dayNo];
+        }
+    }
+    $mNames = [];
+    for ($i = 0; $i < $nMonths; $i++) {
+        $mt = strtotime('+' . $i . ' months', $t0);
+        $mNames[] = month_names()[(int)date('n', $mt) - 1] . ' ' . date('Y', $mt);
+    }
+?>
+  <section class="tls" id="kalender" data-tls data-n="<?= $nMonths ?>" data-names="<?= e(json_encode($mNames, JSON_UNESCAPED_UNICODE)) ?>" style="--n:<?= $nMonths ?>" aria-label="<?= e(tr('Kalender')) ?>">
+    <div class="tls-head">
+      <span class="tls-range" data-range aria-live="polite"><?= e($mNames[0] . ' – ' . $mNames[min(5, $nMonths - 1)]) ?></span>
+      <span class="tls-btns"><button type="button" class="tls-b" data-prev aria-label="<?= e(tr('Zurück')) ?>" disabled>‹</button><button type="button" class="tls-b" data-next aria-label="<?= e(tr('Weiter')) ?>"<?= $nMonths <= 6 ? ' disabled' : '' ?>>›</button></span>
     </div>
-    <div class="ev-month">
-      <h2 class="vh"><?= e($L === 'en' ? 'Performances in ' . $mname : 'Termine im ' . $mname) ?></h2>
-<?php if (!$list): ?>
-      <p class="empty" style="margin-top:12px"><?= e(tr('Keine Termine in diesem Monat.')) ?></p>
-<?php endif; ?>
-<?php foreach ($list as $ev): $d0 = (int)date('j', (int)$ev['_start']); ?>
-      <article class="ev-m"<?= (int)date('n', (int)$ev['_start']) === $m ? ' id="t' . $d0 . '"' : '' ?>>
-        <div class="ev-m-d"><?= e(date_long((int)$ev['_start'])) ?><?= event_time_range($ev) !== '' ? ' · ' . e(event_time_range($ev)) : '' ?></div>
-        <div class="ev-m-t"><?= e(event_title($ev)) ?></div>
-<?php if (trim((string)$ev['location']) !== ''): ?><div class="ev-m-w"><?= e((string)$ev['location']) ?></div><?php endif; ?>
-      </article>
+    <div class="tls-vp" data-vp tabindex="-1"><div class="tls-track"><div class="tls-in"><span class="tls-line"></span>
+<?php for ($i = 0; $i < $nMonths; $i++): $mt = strtotime('+' . $i . ' months', $t0); ?>
+      <span class="tls-m" style="left:<?= $pct($mt) ?>%"><?= e(month_names()[(int)date('n', $mt) - 1]) ?><?= (int)date('n', $mt) === 1 || $i === 0 ? ' ' . date('Y', $mt) : '' ?></span>
+<?php endfor; ?>
+<?php foreach ($markers as $mi => $mk): $evs = $mk['evs']; $first = $evs[0]; $cnt = count($evs);
+    $lbl = $cnt === 1 ? date_wd((int)$first['_start']) . ': ' . event_title($first) : $cnt . ' ' . tr('Termine') . ', ' . date_long((int)$first['_start']) . ' – ' . date_long((int)end($evs)['_start']); ?>
+      <button type="button" class="tls-dot<?= $mi === 0 ? ' on first' : '' ?><?= $cnt > 1 ? ' multi' : '' ?>" data-i="<?= $mi ?>" style="left:<?= $pct((int)$first['_start'] + (int)((((int)end($evs)['_start']) - (int)$first['_start']) / 2)) ?>%" aria-label="<?= e($lbl) ?>"><i><?= $cnt > 1 ? $cnt : '' ?></i></button>
+<?php endforeach; ?>
+    </div></div></div>
+    <div class="tls-cards">
+<?php foreach ($markers as $mi => $mk): ?>
+      <div class="tls-card" data-pane="<?= $mi ?>"<?= $mi === 0 ? '' : ' hidden' ?>>
+<?php foreach ($mk['evs'] as $ev): ?>
+        <div class="tls-ev">
+          <div class="tls-d"><?= e(date_wd((int)$ev['_start'])) ?><?= event_time_range($ev) !== '' ? ' · ' . e(event_time_range($ev)) : '' ?></div>
+          <div class="tls-t"><?= e(event_title($ev)) ?></div>
+          <div class="tls-w"><?php if (trim((string)$ev['location']) !== ''): ?><span><?= e((string)$ev['location']) ?></span><?php endif; ?><a class="link" href="<?= e(AR_BASE . '/ics.php?e=' . (int)$ev['_id']) ?>"><?= e(tr('Im Kalender speichern')) ?></a></div>
+        </div>
+<?php endforeach; ?>
+      </div>
 <?php endforeach; ?>
     </div>
-  </div>
+  </section>
+<?php endif; ?>
 <?php else: ?>
   <div class="ev-l">
 <?php if (!$list): ?><p class="empty"><?= e(tr('Keine vergangenen Termine.')) ?></p><?php endif; ?>
@@ -82,7 +107,7 @@ $list = $past ? events_past() : $monthEvents;
       <div class="dd"><?= e(date('j', (int)$ev['_start'])) ?> <span><?= e(month_short()[(int)date('n', (int)$ev['_start']) - 1] . ' ' . date('Y', (int)$ev['_start'])) ?></span></div>
       <div class="tt"><?= e(event_title($ev)) ?></div>
       <div class="wh"><?= e((string)$ev['location']) ?></div>
-      <div class="tm"><?= e(event_time_range($ev)) ?></div>
+      <div class="tm"><?= e(weekday_abbr((int)$ev['_start']) . (event_time_range($ev) !== '' ? ', ' . event_time_range($ev) : '')) ?></div>
     </article>
 <?php endforeach; ?>
   </div>
@@ -96,7 +121,7 @@ $list = $past ? events_past() : $monthEvents;
       <ol class="tl">
 <?php foreach ($evs as $ev): ?>
         <li class="tl-i<?= $first1 ? ' first' : '' ?>">
-          <div class="tl-d"><?= e(date_long((int)$ev['_start'])) ?><?= event_time_range($ev) !== '' ? ' · ' . e(event_time_range($ev)) : '' ?></div>
+          <div class="tl-d"><?= e(date_wd((int)$ev['_start'])) ?><?= event_time_range($ev) !== '' ? ' · ' . e(event_time_range($ev)) : '' ?></div>
           <div class="tl-t"><?= e(event_title($ev)) ?></div>
           <div class="tl-w"><?php if (trim((string)$ev['location']) !== ''): ?><span><?= e((string)$ev['location']) ?></span><?php endif; ?><a class="link" href="<?= e(AR_BASE . '/ics.php?e=' . (int)$ev['_id']) ?>"><?= e(tr('Im Kalender speichern')) ?></a></div>
         </li>

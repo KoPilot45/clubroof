@@ -266,6 +266,43 @@
     });
   });
 
+  // ---- Zeitstrahl auf der Seite „Auftritte“: Punkte wählen den Termin, Pfeile und Wischen verschieben die Monate ----
+  $$('[data-tls]').forEach(function (box) {
+    var vp = $('[data-vp]', box), track = $('.tls-track', box);
+    var dots = $$('.tls-dot', box), panes = $$('.tls-card', box);
+    var prev = $('[data-prev]', box), next = $('[data-next]', box), range = $('[data-range]', box);
+    var n = parseInt(box.getAttribute('data-n'), 10), names = [];
+    try { names = JSON.parse(box.getAttribute('data-names') || '[]'); } catch (e) { names = []; }
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function pick(i) {
+      dots.forEach(function (d, k) { d.classList.toggle('on', k === i); });
+      panes.forEach(function (p, k) { p.hidden = k !== i; });
+    }
+    dots.forEach(function (d, i) {
+      d.addEventListener('click', function () { pick(i); });
+      d.addEventListener('mouseenter', function () { if (window.matchMedia('(hover: hover)').matches) pick(i); });
+      d.addEventListener('focus', function () { pick(i); });
+    });
+    function monthW() { return track.scrollWidth / n; }
+    function vis() { return Math.max(1, Math.round(vp.clientWidth / monthW())); }
+    function update() {
+      var mw = monthW(), first = Math.max(0, Math.min(n - 1, Math.round(vp.scrollLeft / mw))), last = Math.min(n - 1, first + vis() - 1);
+      if (range && names.length) range.textContent = names[first] + (last > first ? ' – ' + names[last] : '');
+      prev.disabled = vp.scrollLeft <= 2;
+      next.disabled = vp.scrollLeft >= vp.scrollWidth - vp.clientWidth - 2;
+    }
+    function step(dir) {
+      var by = monthW() * (vis() >= 3 ? 3 : 1) * dir;
+      vp.scrollBy({ left: by, behavior: reduce ? 'auto' : 'smooth' });
+    }
+    prev.addEventListener('click', function () { step(-1); });
+    next.addEventListener('click', function () { step(1); });
+    var tick = 0;
+    vp.addEventListener('scroll', function () { cancelAnimationFrame(tick); tick = requestAnimationFrame(update); }, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  });
+
   // ---- Einblenden beim Scrollen (nur Elemente unterhalb des sichtbaren Bereichs; ohne JavaScript bleibt alles sichtbar) ----
   (function () {
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

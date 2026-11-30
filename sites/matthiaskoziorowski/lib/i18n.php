@@ -5,7 +5,7 @@ declare(strict_types=1);
 function ui_en(): array
 {
     return [
-        'Alle Auftritte' => 'All performances', 'Im Kalender speichern' => 'Save to calendar',
+        'Alle Auftritte' => 'All performances', 'Kalender' => 'Calendar', 'Termine' => 'Dates', 'Im Kalender speichern' => 'Save to calendar',
         'Hauptnavigation' => 'Main navigation', 'Menü' => 'Menu', 'Menü öffnen' => 'Open menu', 'Menü schließen' => 'Close menu',
         'Mobile Navigation' => 'Mobile navigation', 'Sprache' => 'Language', 'Deutsch' => 'Deutsch', 'Englisch' => 'English',
         'Seite nicht gefunden' => 'Page not found', 'Diese Seite gibt es *nicht* (mehr).' => 'This page does *not* exist (any more).',

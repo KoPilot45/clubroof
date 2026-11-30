@@ -82,7 +82,7 @@ if ($route === 'notfound') {
         <div class="ft-n"><span class="it"><?= e($site['first']) ?></span> <?= e($site['last']) ?></div>
         <div class="tag"><?= e($site['tagline']) ?></div>
 <?php if ($nextEvent): ?>
-        <p class="nx"><?= e($hero['next_label']) ?>: <?= e(date_long((int)$nextEvent['_start'])) ?>, <?= e(event_title($nextEvent)) ?><?= $nextEvent['location'] !== '' ? ', ' . e(explode(',', (string)$nextEvent['location'])[0]) : '' ?>.</p>
+        <p class="nx"><?= e($hero['next_label']) ?>: <?= e(date_wd((int)$nextEvent['_start'])) ?>, <?= e(event_title($nextEvent)) ?><?= $nextEvent['location'] !== '' ? ', ' . e(explode(',', (string)$nextEvent['location'])[0]) : '' ?>.</p>
 <?php endif; ?>
       </div>
       <div>

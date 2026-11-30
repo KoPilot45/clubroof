@@ -281,6 +281,28 @@ function weekday_short(): array
     return current_lang() === 'en' ? ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'] : ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 }
 
+/** Wochentag ausgeschrieben („Sonntag“ bzw. „Sunday“). */
+function weekday_name(int $ts): string
+{
+    $n = (int)date('N', $ts) - 1;
+    return current_lang() === 'en'
+        ? ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][$n]
+        : ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'][$n];
+}
+
+/** Wochentag abgekürzt („So“ bzw. „Sun“). */
+function weekday_abbr(int $ts): string
+{
+    $n = (int)date('N', $ts) - 1;
+    return current_lang() === 'en' ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][$n] : ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'][$n];
+}
+
+/** „Sonntag, 20. Dezember 2026“ bzw. „Sunday, 20 December 2026“. */
+function date_wd(int $ts): string
+{
+    return weekday_name($ts) . ', ' . date_long($ts);
+}
+
 /** „20. Dezember 2026“ bzw. „20 December 2026“ aus einem Zeitstempel. */
 function date_long(int $ts): string
 {
