@@ -115,8 +115,8 @@ if ($route === 'kontakt' && !defined('AR_PREVIEW') && ($_SERVER['REQUEST_METHOD'
 }
 $formSent = $route === 'kontakt' && ($_GET['gesendet'] ?? '') === '1';
 
-// Termine und Videos bei Bedarf holen: erst NACH der Antwort an den Besucher (er wartet nicht darauf), höchstens alle X Minuten
-if ($status === 200 && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && !defined('AR_PREVIEW') && (sync_due('calendar') || sync_due('youtube'))) {
+// Termine und Videos holt der Cronjob (cron.php). Nur als Notfall (Cronjob seit über 36 Stunden ohne Abruf) holt ein Seitenaufruf sie nach der Antwort an den Besucher
+if ($status === 200 && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && !defined('AR_PREVIEW') && (sync_stale('calendar') || sync_stale('youtube'))) {
     register_shutdown_function(function () {
         if (function_exists('fastcgi_finish_request')) {
             fastcgi_finish_request();

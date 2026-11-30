@@ -143,7 +143,7 @@ function calendar_store(array $events): int
 /** Vor dem Ausliefern einer Seite: Termine bei Bedarf aktualisieren (höchstens alle X Minuten, mit kurzer Wartezeit). */
 function calendar_maybe_sync(): void
 {
-    if (defined('AR_PREVIEW') || !sync_due('calendar')) {
+    if (defined('AR_PREVIEW') || !sync_stale('calendar')) {
         return;
     }
     $id = trim((string)(setting('integrations')['calendar_id'] ?? ''));

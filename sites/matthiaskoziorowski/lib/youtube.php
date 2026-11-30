@@ -184,7 +184,7 @@ function youtube_store(array $videos): int
 /** Vor dem Ausliefern der Media-Seite: Videos bei Bedarf aktualisieren. */
 function youtube_maybe_sync(): void
 {
-    if (defined('AR_PREVIEW') || !sync_due('youtube')) {
+    if (defined('AR_PREVIEW') || !sync_stale('youtube')) {
         return;
     }
     if (trim((string)(setting('integrations')['channel_id'] ?? '')) === '' || google_key('youtube') === '') {

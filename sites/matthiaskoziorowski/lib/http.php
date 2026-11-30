@@ -76,6 +76,16 @@ function sync_state_set(string $service, array $state): void
 }
 
 /** Ist der letzte Abruf älter als die eingestellte Zeit? (Fehlversuche erst nach 10 Minuten wiederholen.) */
+/**
+ * Seitenaufrufe holen nur noch Daten, wenn der Cronjob sie lange nicht aktualisiert hat (Notfall, Standard 36 Stunden).
+ * Den normalen Abruf übernimmt cron.php; so wartet kein Besucher darauf.
+ */
+function sync_stale(string $service): bool
+{
+    $st = sync_state($service);
+    return time() - (int)($st['at'] ?? 0) >= 36 * 3600;
+}
+
 function sync_due(string $service): bool
 {
     $st = sync_state($service);
