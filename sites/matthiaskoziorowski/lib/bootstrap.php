@@ -20,6 +20,24 @@ ini_set('log_errors', '1');
     define('AR_BASE', rtrim(str_replace('\\', '/', $dir), '/'));
 })();
 
+// Schwere Fehler (die sonst nur „500“ zeigen) in data/fatal.log festhalten; bei 'debug' => true zusätzlich anzeigen.
+register_shutdown_function(function () {
+    $e = error_get_last();
+    if ($e && in_array($e['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_RECOVERABLE_ERROR], true)) {
+        $line = date('c') . ' ' . ($_SERVER['REQUEST_URI'] ?? '') . ' ' . $e['message'] . ' in ' . basename((string)$e['file']) . ':' . $e['line'] . "\n";
+        @file_put_contents(AR_ROOT . '/data/fatal.log', $line, FILE_APPEND | LOCK_EX);
+        try {
+            if (cfg('debug')) {
+                if (!headers_sent()) {
+                    header('Content-Type: text/plain; charset=utf-8');
+                }
+                echo $line;
+            }
+        } catch (Throwable $t) {
+        }
+    }
+});
+
 function fatal(string $msg, int $code = 500): never
 {
     http_response_code($code);
