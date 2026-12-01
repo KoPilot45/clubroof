@@ -649,7 +649,7 @@ img{animation:mk-fade .9s ease both}
   .m-name span:first-child{display:block}
   .m-name .it{display:block;font-style:italic;padding-left:.64em}
   /* nur bei geöffnetem Menü: Name hell oben links über der Fläche */
-  body.menu-open .m-name{display:block;position:fixed;z-index:65;color:var(--on-ink)}
+  body.menu-open .m-name{display:block;position:fixed;z-index:65;color:var(--on-ink);top:calc(32px + env(safe-area-inset-top,0px));left:calc(var(--pad) + 8px);font-size:34px}
   .hd,.hd.over,.hd.over.stuck{top:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:12px;right:12px;z-index:70;background:rgba(14,13,12,.94);background-image:none;border:1px solid rgba(200,164,106,.55);animation:none}
   .hd-in,.hd.over .hd-in,.hd.over.stuck .hd-in{height:54px;padding:0 6px 0 16px}
   .hd .logo,.hd .logo-ph{display:none}
