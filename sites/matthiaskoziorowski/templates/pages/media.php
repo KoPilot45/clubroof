@@ -68,13 +68,14 @@ $overlay = function (string $svc, string $title, string $text, string $yes) use 
   <div class="wrap">
     <div class="sec-h"><h2><?= e($media['gallery_title']) ?></h2></div>
 <?php if ($gal): ?>
+<?php $cr = array_values(array_unique(array_filter(array_map(fn($g) => trim((string)$g['credit']), $gal)))); if (count($cr) === 1): $c1 = array_values(array_filter($gal, fn($g) => trim((string)$g['credit']) === $cr[0]))[0]; $cl = safe_url((string)$c1['credit_url']); ?>
+    <p class="credit credit-top"><?= e(tr('Fotos:')) ?> <?php if ($cl): ?><a href="<?= e($cl) ?>" target="_blank" rel="noopener noreferrer"><?= e($cr[0]) ?></a><?php else: ?><?= e($cr[0]) ?><?php endif; ?></p>
+<?php endif; ?>
     <div class="gal" data-gallery>
 <?php foreach ($gal as $g): ?>
       <a href="<?= e(upload_url((string)$g['image'])) ?>" data-alt="<?= e($g['alt']) ?>" data-credit="<?= e($g['credit']) ?>"><?= pic((string)$g['image'], (string)$g['alt'], '', '(max-width: 480px) 100vw, (max-width: 860px) 50vw, 33vw') ?></a>
 <?php endforeach; ?>
     </div>
-<?php $cr = array_values(array_unique(array_filter(array_map(fn($g) => trim((string)$g['credit']), $gal)))); if (count($cr) === 1): $c1 = array_values(array_filter($gal, fn($g) => trim((string)$g['credit']) === $cr[0]))[0]; $cl = safe_url((string)$c1['credit_url']); ?>
-    <p class="credit"><?= e(tr('Fotos:')) ?> <?php if ($cl): ?><a href="<?= e($cl) ?>" target="_blank" rel="noopener noreferrer"><?= e($cr[0]) ?></a><?php else: ?><?= e($cr[0]) ?><?php endif; ?></p>
-<?php endif; endif; ?>
+<?php endif; ?>
   </div>
 </section>

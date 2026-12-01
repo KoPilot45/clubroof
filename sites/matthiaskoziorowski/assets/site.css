@@ -640,3 +640,4 @@ img{animation:mk-fade .9s ease both}
 .to-top:hover .tt-n{filter:brightness(1.12)}
 @media (max-width:1599px){.to-top{display:none}}
 @media (prefers-reduced-motion:reduce){.to-top{transition:none}}
+.credit-top{margin:-4px 0 22px}
