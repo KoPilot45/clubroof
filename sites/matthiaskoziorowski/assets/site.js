@@ -19,6 +19,7 @@
       mnav.hidden = !open;
       burger.setAttribute('aria-expanded', open ? 'true' : 'false');
       document.body.style.overflow = open ? 'hidden' : '';
+      document.body.classList.toggle('menu-open', open);
       if (open) { var c = $('.mclose', mnav); if (c) c.focus(); } else { burger.focus(); }
     };
     burger.addEventListener('click', function () { setMenu(mnav.hidden); });
