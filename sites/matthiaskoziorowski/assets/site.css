@@ -615,9 +615,6 @@ img{animation:mk-fade .9s ease both}
 .tl-anim.in .tl-i::before{transform:scale(1)}
 .tl-h-anim{opacity:.01;transform:translateY(8px);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
 .tl-h-anim.in{opacity:1;transform:none}
-/* Bilder mit leichtem Parallax-Effekt (Bildbänder); der Ausschnitt ist 14 % größer als sichtbar */
-.vita-band img{transition:none}
-.vita-band:hover img{transform:none}
 
 /* Galerie-Lightbox: Vorschau-Leiste (Filmstreifen) unten */
 .lb-in{padding-bottom:150px}

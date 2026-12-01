@@ -397,30 +397,6 @@
     });
   })();
 
-  // Parallax: breite Bilder (Bildbänder) bewegen sich beim Scrollen minimal langsamer als die Seite
-  (function () {
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var els = $$('.band-img, .vita-band img');
-    if (reduce || !els.length || !window.requestAnimationFrame) { return; }
-    var ticking = false;
-    function update() {
-      ticking = false;
-      var vh = window.innerHeight;
-      els.forEach(function (img) {
-        var box = img.parentNode.getBoundingClientRect();
-        if (box.bottom < -40 || box.top > vh + 40) { return; }
-        var p = Math.max(0, Math.min(1, (vh - box.top) / (vh + box.height)));
-        var off = (p - 0.5) * -0.09 * box.height;
-        img.style.transform = 'translate3d(0,' + off.toFixed(1) + 'px,0) scale(1.14)';
-      });
-    }
-    function req() { if (!ticking) { ticking = true; window.requestAnimationFrame(update); } }
-    window.addEventListener('scroll', req, { passive: true });
-    window.addEventListener('resize', req);
-    els.forEach(function (img) { img.style.willChange = 'transform'; });
-    update();
-  })();
-
   // Scroll-Fortschritt unten rechts: Notenkopf wandert über fünf Linien, Klick führt zum Seitenanfang (am Handy ausgeblendet, siehe CSS)
   (function () {
     if (!window.requestAnimationFrame) { return; }
