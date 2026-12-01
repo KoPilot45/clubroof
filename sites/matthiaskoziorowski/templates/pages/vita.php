@@ -6,9 +6,6 @@
 <?php if (upload_url((string)$vita['portrait'])): ?>
       <?= pic((string)$vita['portrait'], (string)$vita['portrait_alt'], '', '(max-width: 860px) 100vw, 360px', true, (string)($vita['portrait_focus'] ?? '')) ?>
 <?php endif; ?>
-<?php if (trim((string)$vita['credit']) !== ''): $cu = safe_url((string)$vita['credit_url']); ?>
-      <div class="credit"><?= e(tr('Foto:')) ?> <?php if ($cu): ?><a href="<?= e($cu) ?>" target="_blank" rel="noopener noreferrer"><?= e($vita['credit']) ?></a><?php else: ?><?= e($vita['credit']) ?><?php endif; ?></div>
-<?php endif; ?>
     </div>
     <div class="vita-main">
       <div class="vita-lead"><?= e($vita['lead']) ?></div>

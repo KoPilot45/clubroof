@@ -231,8 +231,6 @@ function schema(): array
             f('image', 'band_photo', 'Breites Foto zwischen den Textblöcken (leer = Texte in zwei Spalten)'),
             f('text', 'band_photo_alt', 'Bildbeschreibung des breiten Fotos (Alt-Text)', ['max' => 160]),
             f('text', 'portrait_alt', 'Bildbeschreibung (Alt-Text)', ['max' => 160, 'required' => true]),
-            f('text', 'credit', 'Fotonachweis', ['max' => 80, 'default' => 'Klaudia Taday', 'tr' => false]),
-            f('url', 'credit_url', 'Fotonachweis: Link', ['default' => 'https://www.klaudiataday.com/']),
             f('section', '', 'Angaben nur für Suchmaschinen (auf der Seite nicht sichtbar)'),
             f('text', 'born', 'Geboren', ['max' => 80, 'default' => '27.06.1986 in Essen']),
             f('text', 'voice', 'Stimmfach', ['max' => 40, 'default' => 'Tenor']),
@@ -302,6 +300,7 @@ function schema(): array
         'fields' => [
             f('textarea', 'address', 'Adresse', ['rows' => 2, 'max' => 200, 'default' => "Brunostr. 22\n45130 Essen", 'tr' => false]),
             f('text', 'phone', 'Telefon / Mobil', ['max' => 40, 'default' => '+49 (0)163 8665511', 'tr' => false]),
+            f('text', 'form_to', 'Empfänger des Kontaktformulars (optional)', ['max' => 120, 'tr' => false, 'hint' => 'Leer = Nachrichten gehen an die E-Mail-Adresse unten. Hier lässt sich eine andere Adresse eintragen, zum Beispiel zum Testen; die öffentlich angezeigte Adresse bleibt unverändert.']),
             f('text', 'email', 'E-Mail-Adresse', ['max' => 120, 'default' => 'mail@matthiaskoziorowski.de', 'hint' => 'Steht nicht im Seitenquelltext lesbar (Spam-Schutz). An diese Adresse gehen auch die Nachrichten aus dem Formular.']),
             f('text', 'direct_title', 'Überschrift „Direkt“', ['max' => 60, 'default' => 'Direkt an Matthias']),
             f('text', 'agencies_title', 'Überschrift Agenturen', ['max' => 60, 'default' => 'Management']),

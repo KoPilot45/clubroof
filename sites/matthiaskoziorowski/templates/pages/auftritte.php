@@ -41,9 +41,6 @@ $list = $past ? events_past() : $monthEvents;
     </div>
     <div class="ev-hero-p"><?= pic((string)$pages['ev_photo'], (string)$pages['ev_photo_alt'], '', '(max-width: 860px) 100vw, 480px', false, (string)($pages['ev_photo_focus'] ?? '')) ?></div>
   </div>
-<?php $pc = photo_credit_html($contact); if ($pc !== ''): ?>
-  <p class="ph-note"><?= $pc ?></p>
-<?php endif; ?>
 <?php endif; ?>
 <?php if (!$past): ?>
 <?php

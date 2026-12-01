@@ -84,9 +84,6 @@ $L = current_lang();
 <?php endforeach; ?>
       </div>
     </div>
-<?php $pc = photo_credit_html($contact); if ($pc !== ''): ?>
-    <p class="ph-note"><?= $pc ?></p>
-<?php endif; ?>
 <?php else: ?>
     <p class="empty"><?= e(tr('Keine kommenden Termine.')) ?></p>
 <?php endif; ?>

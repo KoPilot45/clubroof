@@ -65,7 +65,8 @@ function contact_handle(array $post): array
     if (empty($post['privacy'])) {
         return $res('Bitte die Datenschutzerklärung bestätigen.');
     }
-    $to = trim((string)setting('contact')['email']);
+    $cs = setting('contact');
+    $to = trim((string)($cs['form_to'] ?? '')) !== '' ? trim((string)$cs['form_to']) : trim((string)$cs['email']);
     if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
         error_log('Kontaktformular: keine Empfängeradresse eingetragen');
         return $res('Das Senden hat nicht geklappt. Bitte schreiben Sie direkt an die E-Mail-Adresse.');
