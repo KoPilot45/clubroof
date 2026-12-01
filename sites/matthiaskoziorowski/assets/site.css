@@ -641,6 +641,5 @@ img{animation:mk-fade .9s ease both}
 .to-top .tt-g{stroke:currentColor;stroke-width:1;fill:none}
 .to-top .tt-n{fill:currentColor}
 .to-top:hover .tt-n{filter:brightness(1.12)}
-@media (max-width:860px){.to-top{display:none}}
+@media (max-width:1599px){.to-top{display:none}}
 @media (prefers-reduced-motion:reduce){.to-top{transition:none}}
-@media (min-width:861px){.ft-b{padding-right:200px}}
