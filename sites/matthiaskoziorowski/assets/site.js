@@ -259,19 +259,38 @@
 
   // Lightbox für die Galerie
   $$('[data-gallery]').forEach(function (g) {
-    var links = $$('a', g), cur = 0, lb = null, img, cap;
+    var links = $$('a', g), cur = 0, lb = null, img, cap, strip = null;
     var t = (document.body.getAttribute('data-lb') || 'Bild vergrößern|Vorheriges Foto|Nächstes Foto|Foto schließen|von').split('|');
     var show = function (n) {
       cur = (n + links.length) % links.length;
       var a = links[cur];
       img.src = a.getAttribute('href'); img.alt = a.getAttribute('data-alt') || '';
       cap.textContent = (cur + 1) + ' ' + t[4] + ' ' + links.length + (a.getAttribute('data-credit') ? ' · ' + a.getAttribute('data-credit') : '') + (img.alt ? ' · ' + img.alt : '');
+      // Vorschau-Leiste: aktuelles Foto hervorheben und in die Mitte rücken
+      if (strip) {
+        $$('.lb-t', strip).forEach(function (b, i) {
+          b.classList.toggle('on', i === cur);
+          if (i === cur) { b.setAttribute('aria-current', 'true'); strip.scrollLeft = b.offsetLeft - strip.clientWidth / 2 + b.offsetWidth / 2; } else { b.removeAttribute('aria-current'); }
+        });
+      }
     };
     var build = function () {
       lb = document.createElement('dialog'); lb.className = 'lb'; lb.setAttribute('aria-label', t[0]);
       lb.innerHTML = '<div class="lb-in"><img alt=""><button type="button" class="lb-x"></button><button type="button" class="lb-p"></button><button type="button" class="lb-n"></button><div class="lb-cap" aria-live="polite"></div></div>';
       document.body.appendChild(lb);
       img = $('img', lb); cap = $('.lb-cap', lb);
+      // Vorschau-Leiste mit allen Fotos (die kleinen Bilder der Galerie werden wiederverwendet, es wird nichts nachgeladen)
+      if (links.length > 1) {
+        strip = document.createElement('div'); strip.className = 'lb-strip';
+        links.forEach(function (a, i) {
+          var th = $('img', a), b = document.createElement('button'), im = document.createElement('img');
+          b.type = 'button'; b.className = 'lb-t'; b.setAttribute('aria-label', (i + 1) + ' ' + t[4] + ' ' + links.length);
+          im.alt = ''; im.src = th ? (th.currentSrc || th.src) : a.getAttribute('href'); im.loading = 'lazy'; im.decoding = 'async';
+          b.appendChild(im); b.addEventListener('click', function () { show(i); });
+          strip.appendChild(b);
+        });
+        $('.lb-in', lb).appendChild(strip);
+      }
       var x = $('.lb-x', lb), p = $('.lb-p', lb), n = $('.lb-n', lb);
       x.textContent = '×'; x.setAttribute('aria-label', t[3]); p.textContent = '‹'; p.setAttribute('aria-label', t[1]); n.textContent = '›'; n.setAttribute('aria-label', t[2]);
       x.addEventListener('click', function () { lb.close(); });
@@ -399,6 +418,36 @@
     window.addEventListener('scroll', req, { passive: true });
     window.addEventListener('resize', req);
     els.forEach(function (img) { img.style.willChange = 'transform'; });
+    update();
+  })();
+
+  // Scroll-Fortschritt unten rechts: Notenkopf wandert über fünf Linien, Klick führt zum Seitenanfang (am Handy ausgeblendet, siehe CSS)
+  (function () {
+    if (!window.requestAnimationFrame) { return; }
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var label = document.body.getAttribute('data-top') || 'Zum Seitenanfang';
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'to-top'; btn.setAttribute('aria-label', label); btn.title = label;
+    var lines = '<path d="M0 9h160M0 14h160M0 19h160M0 24h160M0 29h160"/>';
+    btn.innerHTML = '<svg viewBox="0 0 160 34" width="160" height="34" aria-hidden="true" focusable="false">'
+      + '<g class="tt-l">' + lines + '</g><clipPath id="tt-c"><rect class="tt-cl" x="0" y="0" width="0" height="34"/></clipPath><g class="tt-g" clip-path="url(#tt-c)">' + lines + '</g>'
+      + '<g class="tt-n"><g transform="translate(0 2) scale(.0545)"><path d="M132 93L428 0 404 100 158 178V478H132Z"/><path d="M378 108 404 100V420H378Z"/>'
+      + '<ellipse cx="74" cy="492" rx="84" ry="58" transform="rotate(-22 74 492)"/><ellipse cx="352" cy="405" rx="84" ry="58" transform="rotate(-22 352 405)"/></g></g></svg>';
+    document.body.appendChild(btn);
+    var note = btn.querySelector('.tt-n'), clip = btn.querySelector('.tt-cl'), ticking = false;
+    function update() {
+      ticking = false;
+      var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      var p = Math.max(0, Math.min(1, window.scrollY / max));
+      var x = 2 + p * 134;
+      note.setAttribute('transform', 'translate(' + x.toFixed(1) + ' 0)');
+      clip.setAttribute('width', (x + 12).toFixed(1));
+      btn.classList.toggle('on', window.scrollY > 240);
+    }
+    function req() { if (!ticking) { ticking = true; window.requestAnimationFrame(update); } }
+    window.addEventListener('scroll', req, { passive: true });
+    window.addEventListener('resize', req);
+    btn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
     update();
   })();
 

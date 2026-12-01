@@ -618,3 +618,28 @@ img{animation:mk-fade .9s ease both}
 /* Bilder mit leichtem Parallax-Effekt (Bildbänder); der Ausschnitt ist 14 % größer als sichtbar */
 .vita-band img{transition:none}
 .vita-band:hover img{transform:none}
+
+/* Galerie-Lightbox: Vorschau-Leiste (Filmstreifen) unten */
+.lb-in{padding-bottom:150px}
+.lb-strip{position:absolute;left:0;right:0;bottom:0;height:106px;display:flex;gap:8px;align-items:center;padding:0 16px;overflow-x:auto;scrollbar-width:none;background:linear-gradient(0deg,rgba(14,13,12,.95),rgba(14,13,12,0))}
+.lb-strip::-webkit-scrollbar{display:none}
+.lb .lb-t{position:relative;flex:none;width:64px;height:64px;padding:0;border:1px solid transparent;opacity:.45;background:none;cursor:pointer;transition:opacity .25s,transform .25s,border-color .25s}
+.lb .lb-t img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;display:block}
+.lb .lb-t:hover{opacity:.85}
+.lb .lb-t.on{opacity:1;border-color:var(--gold);transform:translateY(-4px)}
+.lb .lb-t:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.lb-strip::before,.lb-strip::after{content:"";flex:1 0 0}
+.lb-cap{bottom:104px}
+@media (max-width:860px){.lb-in{padding:56px 8px 140px}.lb .lb-t{width:56px;height:56px}.lb-strip{height:96px}.lb-cap{bottom:94px}}
+
+/* Scroll-Fortschritt unten rechts: Noten auf fünf Linien, Klick zum Seitenanfang; am Handy ausgeblendet */
+.to-top{position:fixed;right:24px;bottom:24px;z-index:40;display:flex;align-items:center;padding:7px 10px;border:1px solid var(--line);background:rgba(243,242,238,.92);color:#1c1a17;cursor:pointer;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .4s ease,transform .4s ease,border-color .25s}
+.to-top.on{opacity:1;transform:none;pointer-events:auto}
+.to-top:hover{border-color:var(--gold-d)}
+.to-top:focus-visible{outline:2px solid var(--gold-d);outline-offset:2px}
+.to-top svg{display:block;overflow:visible}
+.to-top .tt-l{stroke:currentColor;stroke-opacity:.3;stroke-width:1;fill:none}
+.to-top .tt-g{stroke:var(--gold-d);stroke-width:1;fill:none}
+.to-top .tt-n{fill:currentColor}
+@media (max-width:860px){.to-top{display:none}}
+@media (prefers-reduced-motion:reduce){.to-top{transition:none}}

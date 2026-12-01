@@ -45,7 +45,7 @@ $asset = fn(string $f) => AR_BASE . '/assets/' . $f . '?v=' . @filemtime(AR_ROOT
 <?php if ($jsonld !== ''): ?><script type="application/ld+json"><?= $jsonld ?></script>
 <?php endif; ?>
 </head>
-<body class="<?= $isHome ? 'home' : 'sub' ?>" data-route="<?= e($route) ?>" data-stat="<?= e(AR_BASE . '/stat.php') ?>" data-page="<?= e($route . ($L === 'en' ? '-en' : '')) ?>" data-lb="<?= e(tr('Bild vergrößern')) ?>|<?= e(tr('Vorheriges Foto')) ?>|<?= e(tr('Nächstes Foto')) ?>|<?= e(tr('Foto schließen')) ?>|<?= e(tr('von')) ?>">
+<body class="<?= $isHome ? 'home' : 'sub' ?>" data-route="<?= e($route) ?>" data-stat="<?= e(AR_BASE . '/stat.php') ?>" data-page="<?= e($route . ($L === 'en' ? '-en' : '')) ?>" data-top="<?= e(tr('Zum Seitenanfang')) ?>" data-lb="<?= e(tr('Bild vergrößern')) ?>|<?= e(tr('Vorheriges Foto')) ?>|<?= e(tr('Nächstes Foto')) ?>|<?= e(tr('Foto schließen')) ?>|<?= e(tr('von')) ?>">
 <a class="skip" href="#inhalt"><?= e(tr('Zum Inhalt springen')) ?></a>
 <header class="hd<?= $isHome ? ' over' : '' ?>" id="kopf" data-hd>
   <div class="hd-in">
