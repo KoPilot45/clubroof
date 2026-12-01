@@ -95,9 +95,9 @@ function schema(): array
         'star_label' => 'Favorit: erscheint im Zitat-Slider der Startseite',
         'help' => 'Alle Rezensionen. Mit dem Stern markierst du Favoriten: Sie wechseln im Zitat-Slider auf der Startseite. Die Reihenfolge hier ist die Reihenfolge auf der Presse-Seite (neueste zuerst).',
         'fields' => [
-            f('text', 'medium', 'Medium', ['required' => true, 'max' => 120, 'tr' => false, 'hint' => 'z. B. „Frankfurter Allgemeine Zeitung“ oder „ORF Radio Ö1“.']),
-            f('text', 'issue', 'Datum oder Ausgabe', ['max' => 60, 'tr' => false, 'hint' => 'z. B. „04.04.2026“ oder „Ausgabe 12/24“.']),
-            f('text', 'production', 'Produktion', ['max' => 160, 'tr' => false, 'hint' => 'z. B. „Der Kreidekreis“, Deutsche Oper am Rhein Düsseldorf.']),
+            f('text', 'medium', 'Medium', ['required' => true, 'max' => 120, 'tr' => true, 'tr_opt' => true, 'hint' => 'z. B. „Frankfurter Allgemeine Zeitung“ oder „ORF Radio Ö1“.']),
+            f('text', 'issue', 'Datum oder Ausgabe', ['max' => 60, 'tr' => true, 'tr_opt' => true, 'hint' => 'z. B. „04.04.2026“ oder „Ausgabe 12/24“.']),
+            f('text', 'production', 'Produktion', ['max' => 160, 'tr' => true, 'tr_opt' => true, 'hint' => 'z. B. „Der Kreidekreis“, Deutsche Oper am Rhein Düsseldorf.']),
             f('textarea', 'text', 'Zitat', ['required' => true, 'max' => 1500, 'rows' => 6, 'hint' => 'Wörtlich übernehmen. Auslassungen mit […] kennzeichnen.']),
             f('bool', 'favorite', 'Favorit (Startseite)', ['hidden' => true]),
             f('bool', 'published', 'Auf der Seite anzeigen', ['default' => true, 'hidden' => true]),
@@ -109,7 +109,7 @@ function schema(): array
         'fields' => [
             f('select', 'category', 'Liste', ['options' => repertoire_categories(), 'default' => 'oper', 'required' => true]),
             f('text', 'composer', 'Komponist', ['required' => true, 'max' => 80, 'tr' => false, 'hint' => 'Schreibweise wie „L. Janáček“.']),
-            f('text', 'work', 'Werk', ['required' => true, 'max' => 160, 'tr' => false]),
+            f('text', 'work', 'Werk', ['required' => true, 'max' => 160, 'tr' => true, 'tr_opt' => true]),
             f('text', 'role', 'Partie', ['max' => 120, 'tr' => false]),
             f('bool', 'published', 'Auf der Seite anzeigen', ['default' => true, 'hidden' => true]),
         ],
@@ -120,8 +120,8 @@ function schema(): array
         'fields' => [
             f('text', 'name', 'Name', ['required' => true, 'max' => 120, 'tr' => false]),
             f('text', 'role', 'Zusatzzeile (unter dem Namen)', ['max' => 80, 'hint' => 'Erscheint klein unter Name und Ansprechpartner, z. B. „Local Management Italien“. Leer lassen, wenn nichts erscheinen soll.']),
-            f('text', 'person', 'Ansprechperson / Zusatz', ['max' => 120, 'tr' => false]),
-            f('textarea', 'address', 'Adresse', ['rows' => 3, 'max' => 300, 'tr' => false]),
+            f('text', 'person', 'Ansprechperson / Zusatz', ['max' => 120, 'tr' => true, 'tr_opt' => true]),
+            f('textarea', 'address', 'Adresse', ['rows' => 3, 'max' => 300, 'tr' => true, 'tr_opt' => true]),
             f('text', 'phone', 'Telefon', ['max' => 60, 'tr' => false]),
             f('text', 'mobile', 'Mobil', ['max' => 60, 'tr' => false]),
             f('text', 'email', 'E-Mail', ['max' => 120, 'tr' => false, 'hint' => 'Steht nicht im Seitenquelltext lesbar (Spam-Schutz).']),
@@ -202,7 +202,7 @@ function schema(): array
         'help' => 'Das Erste, was Besucher sehen: Name, Zitat und Bühnenfoto. Der nächste Termin kommt automatisch aus dem Kalender.',
         'fields' => [
             f('markup', 'quote', 'Zitat', ['max' => 300, 'hint' => 'Ein kurzes Zitat aus der Presse. ' . MARKUP_HINT]),
-            f('text', 'quote_source', 'Quelle des Zitats', ['max' => 120, 'tr' => false]),
+            f('text', 'quote_source', 'Quelle des Zitats', ['max' => 120, 'tr' => true, 'tr_opt' => true]),
             f('image', 'photo', 'Bühnenfoto (breit, rechts im Hero)'),
             f('text', 'photo_alt', 'Bildbeschreibung (Alt-Text)', ['max' => 160, 'required' => true]),
             f('text', 'next_label', 'Beschriftung „Nächster Termin“', ['max' => 30, 'default' => 'Nächster Termin', 'dict' => true]),

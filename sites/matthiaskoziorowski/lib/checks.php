@@ -17,6 +17,9 @@ function translation_progress(): array
             if ($de === '') {
                 continue;
             }
+            if (!empty($f['tr_opt']) && trim((string)($vals[$f['key'] . '_en'] ?? '')) === '') {
+                continue; // freiwillige Übersetzung: leer = deutscher Text, zählt nicht als offen
+            }
             $total++;
             if (trim((string)($vals[$f['key'] . '_en'] ?? '')) !== '') {
                 $done++;
@@ -82,6 +85,9 @@ function translation_rows(): array
                 continue;
             }
             $enV = (string)($vals[$f['key'] . '_en'] ?? '');
+            if (!empty($f['tr_opt']) && trim($enV) === '') {
+                continue; // freiwillige Übersetzung: leer = deutscher Text, nicht als offen aufführen
+            }
             $srcV = (string)($vals[$f['key'] . '_en_src'] ?? '');
             $out[] = [
                 'key' => $kind . ':' . $ref . ':' . $f['key'], 'area' => $area, 'area_key' => $areaKey, 'item' => $item, 'label' => $f['label'],
