@@ -19,9 +19,10 @@ $mail = trim((string)$contact['email']);
 <?php if (trim((string)$pages['contact_intro']) !== ''): ?><p class="pg-intro"><?= e($pages['contact_intro']) ?></p><?php endif; ?>
 <?php endif; ?>
 <?php if ($ags): ?>
-  <div class="ag">
+<?php $agN = count($ags); $agCols = $agN === 1 ? 1 : ($agN === 2 || $agN === 4 ? 2 : 3); ?>
+  <div class="ag ag-n<?= min($agN, 4) ?>" style="--ag-cols:<?= $agCols ?>">
 <?php foreach ($ags as $a): ?>
-    <div class="ag-c">
+    <div class="ag-c" id="ag-<?= (int)$a['_id'] ?>">
       <h2><?= e($a['name']) ?></h2>
       <?php if (trim((string)$a['person']) !== ''): ?><div class="sub"><?= e($a['person']) ?></div><?php endif; ?>
       <?php if (trim((string)$a['role']) !== ''): ?><div class="sub"><?= e($a['role']) ?></div><?php endif; ?>

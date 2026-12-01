@@ -80,7 +80,8 @@ if ($route === 'notfound') {
 
 <footer class="ft">
   <div class="wrap">
-    <div class="ft-g">
+<?php $ftAgs = items_shown('agencies'); ?>
+    <div class="ft-g<?= $ftAgs ? ' has-ag' : '' ?>">
       <div>
         <div class="ft-n"><span class="it"><?= e($site['first']) ?></span> <?= e($site['last']) ?></div>
         <div class="tag"><?= e($site['tagline']) ?></div>
@@ -105,6 +106,17 @@ if ($route === 'notfound') {
         </ul>
         <p style="margin-top:22px;font-size:14px;color:var(--on-ink-mute)"><a href="<?= e(lang_url('de', $route === 'notfound' ? 'home' : $route)) ?>" data-ev="lang:de"<?= $L === 'de' ? ' style="color:var(--on-ink)"' : '' ?>>DE</a> / <a href="<?= e(lang_url('en', $route === 'notfound' ? 'home' : $route)) ?>" data-ev="lang:en"<?= $L === 'en' ? ' style="color:var(--on-ink)"' : '' ?>>EN</a></p>
       </div>
+<?php if ($ftAgs): ?>
+      <div class="ft-ag">
+        <p class="ft-h"><?= e($footer['agencies_label']) ?></p>
+        <ul>
+<?php foreach ($ftAgs as $a): $sub = implode(' · ', array_filter([trim((string)$a['person']), trim((string)$a['role'])])); ?>
+          <li><a href="<?= e(lang_url($L, 'kontakt')) ?>#ag-<?= (int)$a['_id'] ?>"><b><?= e($a['name']) ?></b><?php if ($sub !== ''): ?><small><?= e($sub) ?></small><?php endif; ?></a></li>
+<?php endforeach; ?>
+        </ul>
+        <a class="ft-more" href="<?= e(lang_url($L, 'kontakt')) ?>"><?= e($footer['agencies_more']) ?> →</a>
+      </div>
+<?php endif; ?>
     </div>
     <div class="ft-b">
       <span><?= e($footer['copyright']) ?><?php $pc = photo_credit_html($contact); if ($pc !== ''): ?> · <?= $pc ?><?php endif; ?></span>

@@ -358,6 +358,8 @@ function schema(): array
             f('text', 'media_settings', 'Link „Externe Medien“', ['max' => 40, 'default' => 'Externe Medien', 'dict' => true]),
             f('text', 'foot_imprint', 'Link zum Impressum', ['max' => 30, 'default' => 'Impressum', 'dict' => true]),
             f('text', 'foot_privacy', 'Link zum Datenschutz', ['max' => 30, 'default' => 'Datenschutz', 'dict' => true]),
+            f('text', 'agencies_label', 'Überschrift „Management“ (Spalte mit den Agenturen)', ['max' => 30, 'default' => 'Management', 'dict' => true, 'hint' => 'Die Agenturen erscheinen automatisch aus der Liste „Agenturen“ (Kontakt). Ausgeblendete fehlen, ohne Agentur entfällt die Spalte.']),
+            f('text', 'agencies_more', 'Link unter den Agenturen', ['max' => 30, 'default' => 'Alle Kontakte', 'dict' => true]),
         ],
     ];
     $s['groups']['seo'] = [

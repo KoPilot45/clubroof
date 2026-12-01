@@ -28,7 +28,7 @@ function ui_en(): array
         'Home' => 'Home', 'Vita' => 'Biography', 'Presse' => 'Press', 'Repertoire' => 'Repertoire', 'Auftritte' => 'Performances', 'Media' => 'Media', 'Kontakt' => 'Contact',
         'Zum Inhalt springen' => 'Skip to content', 'Zum Kalender hinzufügen' => 'Add to calendar', 'Uhr' => '',
         'Direkt' => 'Direct', 'Telefon' => 'Phone', 'Mobil' => 'Mobile', 'Webseite' => 'Website', 'Adresse' => 'Address',
-        'Alle Videos' => 'All videos', 'Video abspielen' => 'Play video', 'Bild vergrößern' => 'Enlarge image', 'Zum Seitenanfang' => 'Back to top', 'Bild' => 'Image',
+        'Alle Videos' => 'All videos', 'Alle Kontakte' => 'All contacts', 'Management' => 'Management', 'Video abspielen' => 'Play video', 'Bild vergrößern' => 'Enlarge image', 'Zum Seitenanfang' => 'Back to top', 'Bild' => 'Image',
         'Nach oben' => 'Back to top', 'E-Mail-Adresse wird geladen …' => 'Loading email address …',
         'Bitte JavaScript aktivieren, um die E-Mail-Adresse zu sehen – oder im Impressum nachsehen.' => 'Please enable JavaScript to see the email address – or check the imprint.',
     ];

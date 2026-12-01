@@ -664,3 +664,21 @@ img{animation:mk-fade .9s ease both}
   .burger[aria-expanded=true] i:nth-child(2){opacity:0}
   .burger[aria-expanded=true] i:nth-child(3){width:26px;transform:translateY(-8px) rotate(-45deg)}
 }
+
+/* Footer: Spalte „Management“ mit den Agenturen (nur Name und Zusatzzeile, Link zur Kontaktseite) */
+.ft-g.has-ag{grid-template-columns:1.2fr 1fr 1fr 1.2fr;gap:48px}
+.ft-ag ul{gap:0}
+.ft-ag li{margin-bottom:14px}
+.ft-ag li a{display:block}
+.ft-ag li b{display:block;font:400 18px/1.25 var(--serif);color:var(--on-ink)}
+.ft-ag li small{display:block;margin-top:2px;font-size:13px;color:var(--on-ink-mute)}
+.ft-ag li a:hover b{color:var(--gold)}
+.ft-ag .ft-more{display:inline-block;margin-top:2px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.ft-ag .ft-more:hover{color:var(--on-ink)}
+@media (max-width:1100px){.ft-g.has-ag{grid-template-columns:1fr 1fr}}
+@media (max-width:860px){.ft-g.has-ag{grid-template-columns:1fr;gap:36px}}
+/* Kontakt: Spaltenzahl der Agentur-Kacheln richtet sich nach der Anzahl (1: eine, 2 und 4: zwei, sonst drei) */
+@media (min-width:1101px){.ag{grid-template-columns:repeat(var(--ag-cols,3),minmax(0,1fr))}}
+@media (min-width:861px){.ag-n1{max-width:520px}}
+@media (min-width:861px) and (max-width:1100px){.ag-n1{grid-template-columns:1fr}}
+.ag-c{scroll-margin-top:calc(var(--hd) + 24px)}
