@@ -26,6 +26,12 @@ if (trim((string)(setting('integrations')['channel_id'] ?? '')) !== '' && google
     $yt = youtube_sync(true);
     echo 'YouTube: ' . ($yt['ok'] ? $yt['count'] . " Videos\n" : $yt['error'] . "\n");
 }
+// Google Search Console (Suchdaten), nur wenn die Schlüsseldatei vorhanden ist
+require __DIR__ . '/lib/gsc.php';
+if (gsc_configured()) {
+    $gs = gsc_sync();
+    echo 'Search Console: ' . ($gs['ok'] ? $gs['count'] . " Tage\n" : $gs['error'] . "\n");
+}
 // Sicherung höchstens einmal pro Woche (der Aufruf selbst darf stündlich laufen)
 $lastBackup = backup_last();
 if (!$lastBackup || time() - $lastBackup > 6 * 86400 + 12 * 3600) {

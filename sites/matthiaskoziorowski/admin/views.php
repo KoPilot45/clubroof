@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/forms.php';
 require_once __DIR__ . '/views2.php';
 require_once __DIR__ . '/login_views.php';
+require_once __DIR__ . '/gsc_views.php';
 require_once __DIR__ . '/stats_views.php';
 require_once __DIR__ . '/ui.php';
 require_once __DIR__ . '/translate.php';

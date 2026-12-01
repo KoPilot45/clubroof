@@ -48,6 +48,10 @@ return [
     // Öffentliche Adresse (für Mails/Metadaten). Leer = automatisch.
     'site_url' => 'https://www.matthiaskoziorowski.de',
 
+    // Google Search Console (optional): Schlüsseldatei des Dienstkontos als data/gsc-key.json ablegen (nie ins Repository).
+    // 'gsc_site' = Property, z. B. 'https://www.matthiaskoziorowski.de/' (Standard: site_url) oder 'sc-domain:matthiaskoziorowski.de'.
+    // 'gsc_site' => '',
+
     // Sicherheit
     'session_idle_minutes' => 60,   // Abmeldung nach Inaktivität
     'session_max_hours'    => 12,   // maximale Sitzungsdauer

@@ -805,6 +805,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $back(AR_BASE . '/admin/?p=users', 'Sperre aufgehoben.');
         }
 
+        case 'gsc_sync_now': {
+            $r = gsc_sync();
+            audit($who, 'gsc_sync', $r['ok'] ? $r['count'] . ' Tage' : $r['error']);
+            $back(AR_BASE . '/admin/?p=gsc', $r['ok'] ? 'Search Console abgerufen: ' . $r['count'] . ' Tage aktualisiert.' : 'Abruf fehlgeschlagen: ' . $r['error'], $r['ok'] ? 'ok' : 'err');
+        }
+
         case 'test_mail':
             $ok = send_styled_mail($user['email'], 'Testmail der Verwaltung', [
                 'section' => 'Verwaltung', 'heading' => 'Testmail',
@@ -866,6 +872,9 @@ switch ($p) {
         break;
     case 'stats_archive':
         view_stats_archive($user);
+        break;
+    case 'gsc':
+        view_gsc($user);
         break;
     case 'help':
         view_help($user);

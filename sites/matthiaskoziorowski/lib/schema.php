@@ -458,6 +458,7 @@ function admin_nav(): array
         ]],
         'auswertung' => ['Auswertung', 'chart', 'Besuche und Klicks – ohne Cookies.', [
             ['p', 'stats', 'Statistik', 'Besuche, Herkunft und Klicks.'],
+            ['p', 'gsc', 'Google-Suche', 'Klicks, Impressionen und Suchbegriffe aus der Search Console.'],
         ]],
         'hilfe' => ['Hilfe', 'help', 'Anleitungen.', [
             ['p', 'help', 'Hilfe', 'Anleitungen für alle Bereiche.'],

@@ -41,7 +41,7 @@ function stat_nice_max(int $m): int
 }
 
 /** Balkendiagramm als Inline-SVG: Besuche, gleitender Durchschnitt, Vorperiode, Veröffentlichungen. */
-function stats_chart_svg(array $vis, array $prev, array $markers): string
+function stats_chart_svg(array $vis, array $prev, array $markers, string $unit = 'Besuche'): string
 {
     $dates = array_keys($vis);
     $vals = array_values($vis);
@@ -72,7 +72,7 @@ function stats_chart_svg(array $vis, array $prev, array $markers): string
     $bw = max(1.5, $step * 0.78);
     $y = fn($v) => $mt + $ph - ($v / $max) * $ph;
     $x = fn($i) => $ml + $i * $step;
-    $svg = '<svg class="chart" viewBox="0 0 ' . $W . ' ' . $H . '" role="img" aria-labelledby="chart-t chart-d"><title id="chart-t">Besuche pro ' . ($weekly ? 'Woche' : 'Tag') . '</title><desc id="chart-d">Balkendiagramm; höchster Wert ' . max($vals ?: [0]) . '. Die Werte stehen auch in der Tabelle darunter.</desc>';
+    $svg = '<svg class="chart" viewBox="0 0 ' . $W . ' ' . $H . '" role="img" aria-labelledby="chart-t chart-d"><title id="chart-t">' . $unit . ' pro ' . ($weekly ? 'Woche' : 'Tag') . '</title><desc id="chart-d">Balkendiagramm; höchster Wert ' . max($vals ?: [0]) . '. Die Werte stehen auch in der Tabelle darunter.</desc>';
     for ($g = 0; $g <= 4; $g++) {
         $gv = $max * $g / 4;
         $svg .= '<line x1="' . $ml . '" x2="' . ($W - $mr) . '" y1="' . round($y($gv), 1) . '" y2="' . round($y($gv), 1) . '" class="grid"/><text x="' . ($ml - 6) . '" y="' . round($y($gv) + 4, 1) . '" class="ax" text-anchor="end">' . (int)$gv . '</text>';
@@ -87,7 +87,7 @@ function stats_chart_svg(array $vis, array $prev, array $markers): string
     foreach ($vals as $i => $v) {
         $bh = ($v / $max) * $ph;
         $label = $weekly ? 'Woche ab ' . date('d.m.', strtotime($dates[$i])) : wd_de($dates[$i]) . ' ' . date('d.m.', strtotime($dates[$i]));
-        $svg .= '<rect x="' . round($x($i) + ($step - $bw) / 2, 1) . '" y="' . round($mt + $ph - $bh, 1) . '" width="' . round($bw, 1) . '" height="' . round(max($bh, $v > 0 ? 1.5 : 0), 1) . '" class="bar"><title>' . e($label) . ': ' . $v . ' Besuche</title></rect>';
+        $svg .= '<rect x="' . round($x($i) + ($step - $bw) / 2, 1) . '" y="' . round($mt + $ph - $bh, 1) . '" width="' . round($bw, 1) . '" height="' . round(max($bh, $v > 0 ? 1.5 : 0), 1) . '" class="bar"><title>' . e($label) . ': ' . $v . ' ' . $unit . '</title></rect>';
     }
     if ($pv && array_sum($pv) > 0) {
         $pts = [];
