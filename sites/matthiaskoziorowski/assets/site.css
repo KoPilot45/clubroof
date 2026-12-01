@@ -604,3 +604,17 @@ img{animation:mk-fade .9s ease both}
 .hero h1{font-size:56px}
 .hero-quote{font-size:19px}
 }
+
+/* Alle Auftritte: Der Zeitstrahl baut sich beim Scrollen auf (Linie wächst, Punkte und Termine erscheinen nacheinander) */
+.tl-anim::after{content:"";position:absolute;left:-1px;top:0;bottom:0;width:1px;background:var(--line);transform:scaleY(0);transform-origin:top;transition:transform calc(var(--n,3) * .13s + .5s) ease-out}
+.tl-anim{border-left-color:transparent}
+.tl-anim.in::after{transform:scaleY(1)}
+.tl-anim .tl-i{opacity:.01;transform:translateX(-10px);transition:opacity .6s ease var(--td,0s),transform .7s cubic-bezier(.2,.7,.2,1) var(--td,0s)}
+.tl-anim.in .tl-i{opacity:1;transform:none}
+.tl-anim .tl-i::before{transform:scale(0);transition:transform .45s cubic-bezier(.3,1.6,.5,1) var(--td,0s)}
+.tl-anim.in .tl-i::before{transform:scale(1)}
+.tl-h-anim{opacity:.01;transform:translateY(8px);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.tl-h-anim.in{opacity:1;transform:none}
+/* Bilder mit leichtem Parallax-Effekt (Bildbänder); der Ausschnitt ist 14 % größer als sichtbar */
+.vita-band img{transition:none}
+.vita-band:hover img{transform:none}

@@ -356,6 +356,52 @@
     $$('.rv-h').forEach(function (el) { io.observe(el); });
   })();
 
+  // Zeitstrahl „Alle Auftritte“: baut sich beim Erscheinen nacheinander auf
+  (function () {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !('IntersectionObserver' in window)) { return; }
+    var lists = $$('.tl');
+    if (!lists.length) { return; }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+    lists.forEach(function (ol) {
+      var items = $$('.tl-i', ol);
+      ol.style.setProperty('--n', Math.min(items.length, 12));
+      items.forEach(function (li, i) { li.style.setProperty('--td', (Math.min(i, 12) * 0.13).toFixed(2) + 's'); });
+      ol.classList.add('tl-anim');
+      var h = ol.parentNode && $('.tl-h', ol.parentNode);
+      if (h) { h.classList.add('tl-h-anim'); io.observe(h); }
+      io.observe(ol);
+    });
+  })();
+
+  // Parallax: breite Bilder (Bildbänder) bewegen sich beim Scrollen minimal langsamer als die Seite
+  (function () {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var els = $$('.band-img, .vita-band img');
+    if (reduce || !els.length || !window.requestAnimationFrame) { return; }
+    var ticking = false;
+    function update() {
+      ticking = false;
+      var vh = window.innerHeight;
+      els.forEach(function (img) {
+        var box = img.parentNode.getBoundingClientRect();
+        if (box.bottom < -40 || box.top > vh + 40) { return; }
+        var p = Math.max(0, Math.min(1, (vh - box.top) / (vh + box.height)));
+        var off = (p - 0.5) * -0.09 * box.height;
+        img.style.transform = 'translate3d(0,' + off.toFixed(1) + 'px,0) scale(1.14)';
+      });
+    }
+    function req() { if (!ticking) { ticking = true; window.requestAnimationFrame(update); } }
+    window.addEventListener('scroll', req, { passive: true });
+    window.addEventListener('resize', req);
+    els.forEach(function (img) { img.style.willChange = 'transform'; });
+    update();
+  })();
+
   // Kontaktformular: unsichtbare Rechenaufgabe gegen Spam-Programme. Startet beim ersten Tippen, beim Absenden wird bei Bedarf kurz gewartet.
   (function () {
     var form = $('#formular');
