@@ -160,15 +160,23 @@ function view_stats(array $user): void
     stats_cleanup();
     stats_archive_if_due();
     $range = (int)($_GET['r'] ?? 30);
-    if (!in_array($range, [7, 30, 90, 365], true)) {
+    if (!in_array($range, [0, 7, 30, 90, 365], true)) {
         $range = 30;
     }
+    $allTime = $range === 0;
     $mode = (string)($_GET['m'] ?? 'echt') === 'alle' ? 'alle' : 'echt';
     $echt = $mode === 'echt';
     $isOwner = $user['role'] === 'owner';
     $to = date('Y-m-d');
-    $from = date('Y-m-d', strtotime('-' . ($range - 1) . ' days'));
-    $pfrom = date('Y-m-d', strtotime($from . ' -' . $range . ' days'));
+    if ($allTime) {
+        // „Gesamt“: ab dem ersten Tag mit Daten, ohne Vorperiode
+        $from = stats_all_time_from();
+        $range = max(1, (int)((strtotime($to) - strtotime($from)) / 86400) + 1);
+        $pfrom = $from;
+    } else {
+        $from = date('Y-m-d', strtotime('-' . ($range - 1) . ' days'));
+        $pfrom = date('Y-m-d', strtotime($from . ' -' . $range . ' days'));
+    }
     $all = stats_collect($pfrom, $to);
     $days = array_filter($all, fn($k) => $k >= $from, ARRAY_FILTER_USE_KEY);
     $pdays = array_filter($all, fn($k) => $k < $from, ARRAY_FILTER_USE_KEY);
@@ -200,10 +208,12 @@ function view_stats(array $user): void
     echo '</div>';
     echo '<p class="hint">' . ($echt ? '„Echte Besuche“ sind Besuche, bei denen im Browser gescrollt, getippt oder geklickt wurde. Scanner, Link-Vorschauen und Bots rufen die Seite nur ab und fehlen hier.' : '„Alle Besuche“ enthalten auch automatische Abrufe von Scannern, Vorschau-Diensten und Bots.') . ' Gemessen wird anonym, ohne Kennung und ohne Speicherung im Browser.</p>';
     echo '<div class="rangebar" role="group" aria-label="Zeitraum">';
-    foreach ([7 => '7 Tage', 30 => '30 Tage', 90 => '90 Tage', 365 => '12 Monate'] as $r => $l) {
-        echo '<a class="btn small ' . ($r === $range ? '' : 'ghost') . '" href="' . a('p=stats&r=' . $r . '&m=' . $mode) . '"' . ($r === $range ? ' aria-current="true"' : '') . '>' . $l . '</a>';
+    foreach ([7 => '7 Tage', 30 => '30 Tage', 90 => '90 Tage', 365 => '12 Monate', 0 => 'Gesamt'] as $r => $l) {
+        $on = $allTime ? $r === 0 : $r === $range;
+        echo '<a class="btn small ' . ($on ? '' : 'ghost') . '" href="' . a('p=stats&r=' . $r . '&m=' . $mode) . '"' . ($on ? ' aria-current="true"' : '') . '>' . $l . '</a>';
     }
-    echo '<form method="post" action="' . a() . '" class="inline">' . csrf_field($user) . '<input type="hidden" name="action" value="stats_csv"><input type="hidden" name="r" value="' . $range . '"><button class="btn small ghost">CSV herunterladen</button></form></div>';
+    echo '<a class="btn small ghost" href="' . a('p=stats_archive') . '">Archiv 2026 (WordPress)</a>';
+    echo '<form method="post" action="' . a() . '" class="inline">' . csrf_field($user) . '<input type="hidden" name="action" value="stats_csv"><input type="hidden" name="r" value="' . ($allTime ? 0 : $range) . '"><button class="btn small ghost">CSV herunterladen</button></form></div>';
     if (!stats_enabled()) {
         echo '<div class="flash warn" role="status">Die Statistik ist ausgeschaltet. Es werden keine neuen Daten erfasst.</div>';
     }
@@ -375,5 +385,39 @@ function view_stats(array $user): void
         echo '<p class="hint">Einschalten, Ausschalten und Löschen können nur Inhaber.</p>';
     }
     echo '</section>';
+    layout_end();
+}
+
+
+/** Archiv der Besucherstatistik aus WordPress (WP Statistics) vor dem Relaunch. */
+function view_stats_archive(array $user): void
+{
+    require_once __DIR__ . '/../lib/stats_wp_archive.php';
+    $d = stats_wp_archive();
+    $n = fn(int $x): string => number_format($x, 0, ',', '.');
+    $pct = fn(int $a, int $b): string => $b > 0 ? ($a >= $b ? '↑ ' : '↓ ') . abs((int)round(($a - $b) / $b * 100)) . ' % zum Vorjahreszeitraum (' . number_format($b, 0, ',', '.') . ')' : '';
+    layout_start($user, 'Statistik: Archiv 2026', 'stats', true);
+    echo '<p class="lead">Besucherzahlen aus der früheren WordPress-Seite (Plugin ' . e($d['tool']) . '), <strong>' . e(date('d.m.Y', strtotime($d['from']))) . ' bis ' . e(date('d.m.Y', strtotime($d['to']))) . '</strong>. Die neue Statistik zählt ab dem ' . e(date('d.m.Y', strtotime($d['to']))) . '.</p>';
+    echo '<div class="rangebar"><a class="btn small ghost" href="' . a('p=stats') . '">← Zurück zur Statistik</a></div>';
+    echo '<p class="hint">Hinweis zum Vergleich: Das alte Plugin zählt anders als die neue Statistik (andere Erkennung von Bots und Mehrfachbesuchen). Es gibt nur Summen, keine Tageswerte. Die Zahlen sind deshalb eine Orientierung und kein exakter Vergleich.</p>';
+    echo '<div class="kpis" style="--n:4">';
+    echo kpi('Besucher', $n($d['visitors']), $pct($d['visitors'], $d['prev_visitors']));
+    echo kpi('Aufrufe', $n($d['views']), $pct($d['views'], $d['prev_views']));
+    echo kpi('Aufrufe je Besucher', str_replace('.', ',', (string)round($d['views'] / $d['visitors'], 1)), 'Ø im Zeitraum');
+    echo kpi('Über Suchmaschinen', $n($d['search_total']), (int)round($d['search_total'] / $d['visitors'] * 100) . ' % der Besucher');
+    echo '</div>';
+    echo '<div class="dash-cols"><div class="dash-col">';
+    echo '<section class="card"><h2>Seiten <span class="score">Besucher · Aufrufe</span></h2><div class="tbl-scroll" style="max-height:none"><table class="mini"><thead><tr><th>Seite</th><th>Besucher</th><th>Aufrufe</th></tr></thead><tbody>';
+    foreach ($d['pages'] as [$name, $vis, $views]) {
+        echo '<tr><td>' . e($name) . '</td><td>' . $n($vis) . '</td><td>' . $n($views) . '</td></tr>';
+    }
+    echo '</tbody></table></div><p class="hint">Bezeichnungen wie im alten WordPress. Ein Besucher kann mehrere Seiten sehen, die Summe ist deshalb größer als die Besucherzahl.</p></section>';
+    echo '</div><div class="dash-col">';
+    $rest = $d['search_total'] - array_sum($d['search']);
+    $search = $d['search'] + ($rest > 0 ? ['Übrige' => $rest] : []);
+    echo '<section class="card"><h2>Suchmaschinen <span class="score">' . $n($d['search_total']) . ' Besucher</span></h2>' . stat_bar_list($search, $d['visitors']) . '<p class="hint">Alle Domains einer Suchmaschine zusammengefasst (zum Beispiel google.com und google.de). Direktaufrufe und andere Herkünfte waren in den Auswertungen nicht enthalten.</p></section>';
+    echo '<section class="card"><h2>Geräte</h2>' . stat_bar_list($d['devices'], array_sum($d['devices'])) . '</section>';
+    echo '<section class="card"><h2>Betriebssysteme</h2>' . stat_bar_list($d['os'], array_sum($d['os'])) . '</section>';
+    echo '</div></div>';
     layout_end();
 }

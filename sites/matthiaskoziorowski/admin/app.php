@@ -732,8 +732,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         case 'stats_csv': {
             $r = (int)($_POST['r'] ?? 30);
-            $r = in_array($r, [7, 30, 90, 365], true) ? $r : 30;
-            $days = stats_collect(date('Y-m-d', strtotime('-' . ($r - 1) . ' days')), date('Y-m-d'));
+            $r = in_array($r, [0, 7, 30, 90, 365], true) ? $r : 30;
+            $csvFrom = $r === 0 ? stats_all_time_from() : date('Y-m-d', strtotime('-' . ($r - 1) . ' days'));
+            $days = stats_collect($csvFrom, date('Y-m-d'));
             audit($who, 'stats_csv', (string)$r);
             header('Content-Type: text/csv; charset=utf-8');
             header('Content-Disposition: attachment; filename="statistik-' . date('Y-m-d') . '.csv"');
@@ -862,6 +863,9 @@ switch ($p) {
         break;
     case 'stats':
         view_stats($user);
+        break;
+    case 'stats_archive':
+        view_stats_archive($user);
         break;
     case 'help':
         view_help($user);

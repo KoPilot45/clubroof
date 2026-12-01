@@ -266,7 +266,7 @@ function stats_log_404(string $path, string $referer = ''): void
 function stats_prune_old(): void
 {
     foreach (glob(stats_dir() . '/*') ?: [] as $f) {
-        if (is_file($f) && preg_match('~/(\d{4}-\d{2}\.log|(bots|events|404|human)-\d{4}-\d{2}\.dat)$~', $f) && filemtime($f) < time() - 800 * 86400) {
+        if (is_file($f) && preg_match('~/(\d{4}-\d{2}\.log|(bots|events|404|human)-\d{4}-\d{2}\.dat)$~', $f) && filemtime($f) < time() - 3650 * 86400) {
             @unlink($f);
         }
     }
@@ -502,15 +502,31 @@ function stats_archive(): void
         $arch['days'][$date] = $row;
     }
     $arch['upto'] = max((string)$arch['upto'], date('Y-m-d', strtotime($cutoff . ' -1 day')));
-    $limit = date('Y-m-d', strtotime('-800 days'));
-    foreach (array_keys($arch['days']) as $d) {
-        if ($d < $limit) {
-            unset($arch['days'][$d]);
-        }
-    }
+    // Tageswerte bleiben unbegrenzt erhalten (bei dieser Besucherzahl etwa 0,3 MB pro Jahr): so ist die Ansicht „Gesamt“ möglich
     ksort($arch['days']);
     $arch['checked'] = date('Y-m-d');
     @file_put_contents(stats_dir() . '/archive.json', json_encode($arch, JSON_UNESCAPED_UNICODE), LOCK_EX);
+}
+
+/** Erster Tag mit Daten (für die Ansicht „Gesamt“): Start der Zählung, sonst der älteste archivierte Tag, sonst vor 30 Tagen. */
+function stats_all_time_from(): string
+{
+    $cands = [];
+    $st = stats_started();
+    if (preg_match('~^\d{4}-\d{2}-\d{2}~', $st, $m)) {
+        $cands[] = $m[0];
+    }
+    $arch = stats_archive_load();
+    if ($arch['days']) {
+        $cands[] = (string)array_key_first($arch['days']);
+    }
+    foreach (stats_files() as [$f, $type]) {
+        if ($type === 'main' && preg_match('~/(\d{4}-\d{2})\.log$~', $f, $m)) {
+            $cands[] = $m[1] . '-01';
+        }
+    }
+    $first = $cands ? min($cands) : date('Y-m-d', strtotime('-29 days'));
+    return $first > date('Y-m-d') ? date('Y-m-d') : $first;
 }
 
 function stats_archive_if_due(): void
