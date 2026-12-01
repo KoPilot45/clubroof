@@ -441,7 +441,7 @@
       var p = Math.max(0, Math.min(1, window.scrollY / max));
       var x = 2 + p * 134;
       note.setAttribute('transform', 'translate(' + x.toFixed(1) + ' 0)');
-      clip.setAttribute('width', (x + 12).toFixed(1));
+      clip.setAttribute('width', x.toFixed(1)); // goldene Linien enden genau an der Note
       btn.classList.toggle('on', window.scrollY > 240);
     }
     function req() { if (!ticking) { ticking = true; window.requestAnimationFrame(update); } }
