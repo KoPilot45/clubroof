@@ -120,7 +120,7 @@ function view_users(array $user): void
     }
     layout_start($user, 'Zugänge', 'users');
     $rows = q('SELECT * FROM ar_users ORDER BY id')->fetchAll();
-    echo '<p class="lead">Wer sich anmelden darf. Jede Person erhält bei der Anmeldung einen Code per E-Mail. Das Postfach muss <strong>nicht</strong> auf der Domain der Seite liegen – und soll es auch nicht.</p><ul class="rows">';
+    echo '<p class="lead">Wer sich anmelden darf. Die Anmeldung besteht aus E-Mail, Passwort und einem Code, der per E-Mail kommt. Neue Personen legen ihr Passwort selbst über einen Link in der Einladungsmail fest. Das Postfach muss <strong>nicht</strong> auf der Domain der Seite liegen – und soll es auch nicht.</p><ul class="rows">';
     foreach ($rows as $r) {
         echo '<li class="row"><span class="r-main"><strong>' . e($r['name'] ?: $r['email']) . '</strong><small>' . e($r['email']) . ' · ' . ($r['role'] === 'owner' ? 'Inhaber' : 'Bearbeiter') . ' · letzte Anmeldung: ' . ($r['last_login'] ? e(date('d.m.Y H:i', (int)$r['last_login'])) : 'noch nie') . '</small></span>';
         $lockRem = login_lock_remaining((string)$r['email']);
@@ -129,9 +129,8 @@ function view_users(array $user): void
         if ($lockRem > 0) {
             echo '<span class="pill bad">gesperrt</span><form method="post" action="' . a() . '" class="inline">' . csrf_field($user) . '<input type="hidden" name="action" value="user_unlock"><input type="hidden" name="id" value="' . $r['id'] . '"><button class="btn small">Sperre aufheben</button></form>';
         }
-        if ($r['pw_hash']) {
-            echo '<form method="post" action="' . a() . '" class="inline" data-confirm="Passwort von ' . e($r['email']) . ' entfernen? Die Person meldet sich danach nur mit dem E-Mail-Code an und kann ein neues Passwort festlegen.">' . csrf_field($user) . '<input type="hidden" name="action" value="user_pw_clear"><input type="hidden" name="id" value="' . $r['id'] . '"><button class="btn small ghost">Passwort zurücksetzen</button></form>';
-        }
+        // Passwort zurücksetzen: das alte wird ungültig, die Person bekommt einen Link für ein neues (auch für das eigene Konto möglich)
+        echo '<form method="post" action="' . a() . '" class="inline" data-confirm="Passwort von ' . e($r['email']) . ' zurücksetzen? Das alte Passwort wird ungültig, andere Anmeldungen enden, und die Person bekommt per Mail einen Link zum Festlegen eines neuen.">' . csrf_field($user) . '<input type="hidden" name="action" value="user_pw_clear"><input type="hidden" name="id" value="' . $r['id'] . '"><button class="btn small ghost">' . ($r['pw_hash'] ? 'Passwort zurücksetzen' : 'Einladung erneut senden') . '</button></form>';
         if ($r['role'] !== 'owner') {
             echo '<form method="post" action="' . a() . '" class="inline" data-confirm="Zugang von ' . e($r['email']) . ' entfernen?">' . csrf_field($user) . '<input type="hidden" name="action" value="remove_user"><input type="hidden" name="id" value="' . $r['id'] . '"><button class="btn small danger-o">Entfernen</button></form>';
         }

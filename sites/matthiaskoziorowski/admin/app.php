@@ -19,7 +19,7 @@ if (!$user) {
     $step = 'email';
     $email = '';
     $error = '';
-    $info = ($_GET['m'] ?? '') === 'reset' ? 'Passwort gespeichert. Bitte melde dich jetzt mit E-Mail-Code und neuem Passwort an.' : '';
+    $info = ($_GET['m'] ?? '') === 'reset' ? 'Passwort gespeichert. Bitte melde dich jetzt mit E-Mail und neuem Passwort an.' : '';
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $action = (string)($_POST['action'] ?? '');
         $email = strtolower(trim((string)($_POST['email'] ?? '')));
@@ -35,11 +35,20 @@ if (!$user) {
             if ($rem > 0) {
                 $error = lock_message($rem);
             } else {
-                login_request($email);
-                $step = 'code';
+                if (login_start($email, (string)($_POST['pw'] ?? ''))) {
+                    $step = 'code';
+                } else {
+                    $rem = login_lock_remaining($email);
+                    if ($rem > 0) {
+                        $error = lock_message($rem);
+                    } else {
+                        $left = login_attempts_left($email);
+                        $error = 'E-Mail oder Passwort stimmt nicht. Noch ' . $left . ($left === 1 ? ' Versuch' : ' Versuche') . ', danach ist die Anmeldung für ' . (int)(lock_window() / 60) . ' Minuten gesperrt. Hat dein Konto noch kein Passwort, haben wir dir einen Link zum Festlegen geschickt.';
+                    }
+                }
             }
         } elseif ($action === 'verify') {
-            if (login_verify($email, (string)($_POST['code'] ?? ''), (string)($_POST['pw'] ?? ''))) {
+            if (login_verify($email, (string)($_POST['code'] ?? ''))) {
                 header('Location: ' . AR_BASE . '/admin/');
                 exit;
             }
@@ -49,7 +58,7 @@ if (!$user) {
                 $error = lock_message($rem);
             } else {
                 $left = login_attempts_left($email);
-                $error = 'Code oder Passwort stimmt nicht (oder der Code ist abgelaufen). Noch ' . $left . ($left === 1 ? ' Versuch' : ' Versuche') . ', danach ist die Anmeldung für ' . (int)(lock_window() / 60) . ' Minuten gesperrt. Du kannst auch einen neuen Code anfordern.';
+                $error = 'Der Code stimmt nicht (oder ist abgelaufen). Noch ' . $left . ($left === 1 ? ' Versuch' : ' Versuche') . ', danach ist die Anmeldung für ' . (int)(lock_window() / 60) . ' Minuten gesperrt. Du kannst auch einen neuen Code anfordern.';
             }
         } elseif ($action === 'forgot') {
             reset_request($email);
@@ -468,7 +477,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             q('INSERT INTO ar_users (email, name, role, created_at) VALUES (?,?,?,?)', [$em, mb_substr($nm, 0, 120), 'editor', time()]);
             audit($who, 'add_user', $em);
-            $back(AR_BASE . '/admin/?p=users', 'Zugang angelegt. Die Person meldet sich mit dieser Adresse und einem Code an.');
+            reset_issue(find_user($em) ?: ['email' => $em, 'name' => $nm], 'new', 3 * 86400);
+            $back(AR_BASE . '/admin/?p=users', 'Zugang angelegt. Die Person hat per Mail einen Link bekommen (3 Tage gültig), um zuerst ein Passwort festzulegen. Danach meldet sie sich mit E-Mail, Passwort und Code an.');
 
         case 'remove_user':
             if ($user['role'] !== 'owner') {
@@ -772,15 +782,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $tu = q('SELECT * FROM ar_users WHERE id = ?', [(int)($_POST['id'] ?? 0)])->fetch();
             if ($tu) {
+                // Passwort zurücksetzen: altes Passwort ungültig, andere Anmeldungen beenden, Link zum Festlegen eines neuen per Mail (3 Tage gültig)
                 q('UPDATE ar_users SET pw_hash = NULL WHERE id = ?', [(int)$tu['id']]);
                 q('DELETE FROM ar_sessions WHERE user_id = ? AND token_hash <> ?', [(int)$tu['id'], current_token_hash()]);
-                audit($who, 'password_cleared', $tu['email']);
-                send_styled_mail((string)$tu['email'], 'Passwort in der Verwaltung zurückgesetzt', [
-                    'section' => 'Verwaltung', 'heading' => 'Passwort entfernt',
-                    'paras' => ['Der Inhaber hat dein Passwort für die Verwaltung von matthiaskoziorowski.de entfernt.', 'Du meldest dich jetzt mit dem E-Mail-Code an und legst danach unter „Mein Konto“ ein neues Passwort fest.'],
-                    'button' => ['Zur Anmeldung', mail_site_base() . '/admin/'],
-                ]);
-                $back(AR_BASE . '/admin/?p=users', 'Passwort von ' . $tu['email'] . ' entfernt. Die Person wurde per Mail informiert.');
+                audit($who, 'password_reset_by_owner', $tu['email']);
+                reset_issue($tu, 'admin', 3 * 86400);
+                $back(AR_BASE . '/admin/?p=users', 'Passwort von ' . $tu['email'] . ' zurückgesetzt. Die Person hat einen Link zum Festlegen eines neuen Passworts per Mail bekommen.');
             }
             $back(AR_BASE . '/admin/?p=users', 'Zugang nicht gefunden.', 'err');
         }

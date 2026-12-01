@@ -13,27 +13,48 @@ function find_user(string $email): ?array
     return $r ?: null;
 }
 
-/** Schritt 1: Code anfordern. Antwort nach außen immer gleich (verrät nicht, ob die Adresse existiert). */
-function login_request(string $email): void
+/**
+ * Schritt 1: E-Mail und Passwort prüfen, bei Erfolg den Code per Mail schicken.
+ * Konten ohne Passwort bekommen stattdessen einen Link zum Festlegen. Nach außen immer dieselbe Antwort (false), die nichts verrät.
+ */
+function login_start(string $email, string $password): bool
 {
     $email = strtolower(trim($email));
     if (login_lock_remaining($email) > 0) {
-        return;
+        return false;
     }
     $ipb = 'ip:' . hmac(client_ip());
     if (!filter_var($email, FILTER_VALIDATE_EMAIL) || throttle_count($ipb, 3600) >= 12) {
         usleep(random_int(200000, 500000));
-        return;
+        return false;
     }
     throttle_hit($ipb);
     $user = find_user($email);
     if (!$user) {
         usleep(random_int(300000, 700000));
-        return;
+        login_fail($email);
+        return false;
+    }
+    if (empty($user['pw_hash'])) {
+        if (cfg('require_password', true)) {
+            // Noch kein Passwort: Link zum Festlegen schicken (höchstens 3 pro Stunde), Anmeldung bleibt abgelehnt
+            $rb = 'rst:' . hmac($email);
+            if (throttle_count($rb, 3600) < 3) {
+                throttle_hit($rb);
+                reset_issue($user, 'nopw', 1800);
+                audit($email, 'login_nopw_link');
+            }
+            return false;
+        }
+    } elseif (!password_verify($password, (string)$user['pw_hash'])) {
+        throttle_hit('fail:' . hmac(client_ip()));
+        audit($email, 'login_failed_pw');
+        login_fail($email);
+        return false;
     }
     $eb = 'mail:' . hmac($email);
     if (throttle_count($eb, 600) >= 3) {
-        return;
+        return true;
     }
     throttle_hit($eb);
     $code = str_pad((string)random_int(0, 99999999), 8, '0', STR_PAD_LEFT);
@@ -51,10 +72,11 @@ function login_request(string $email): void
     if (!$ok) {
         audit($email, 'login_mail_failed', mail_last_error());
     }
+    return true;
 }
 
-/** Schritt 2: Code prüfen, Sitzung anlegen. */
-function login_verify(string $email, string $code, string $password = ''): bool
+/** Schritt 2: Code prüfen (der Code wird nur nach richtigem Passwort verschickt), Sitzung anlegen. */
+function login_verify(string $email, string $code): bool
 {
     $email = strtolower(trim($email));
     if (login_lock_remaining($email) > 0) {
@@ -79,12 +101,6 @@ function login_verify(string $email, string $code, string $password = ''): bool
     if (!hash_equals((string)$row['code_hash'], hmac($email . '|' . $code))) {
         throttle_hit($fb);
         audit($email, 'login_failed');
-        login_fail($email);
-        return false;
-    }
-    if (!empty($user['pw_hash']) && !password_verify($password, (string)$user['pw_hash'])) {
-        throttle_hit($fb);
-        audit($email, 'login_failed_pw');
         login_fail($email);
         return false;
     }

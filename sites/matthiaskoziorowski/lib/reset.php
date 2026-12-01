@@ -83,6 +83,32 @@ function owner_emails(): array
     return array_column(q("SELECT email FROM ar_users WHERE role = 'owner'")->fetchAll(), 'email');
 }
 
+/**
+ * Link zum Festlegen eines Passworts per Mail senden.
+ * $kind: forgot (Person hat es angefordert), new (neuer Zugang), admin (Inhaber hat zurückgesetzt), nopw (Anmeldeversuch ohne Passwort).
+ */
+function reset_issue(array $user, string $kind, int $ttl): void
+{
+    $email = strtolower(trim((string)$user['email']));
+    q('UPDATE ar_resets SET used = 1 WHERE email = ?', [$email]);
+    $token = bin2hex(random_bytes(24));
+    q('INSERT INTO ar_resets (email, token_hash, expires, created_at) VALUES (?,?,?,?)', [$email, hmac('reset|' . $token), time() + $ttl, time()]);
+    $hi = 'Hallo' . ($user['name'] ? ' ' . $user['name'] : '') . ', ';
+    $days = $ttl >= 86400 ? (int)round($ttl / 86400) . ' Tage' : (int)round($ttl / 60) . ' Minuten';
+    $texts = [
+        'forgot' => ['Passwort zurücksetzen', $hi . 'für dein Konto in der Verwaltung von matthiaskoziorowski.de wurde das Zurücksetzen des Passworts angefordert.', 'Neues Passwort festlegen'],
+        'new' => ['Dein Zugang zur Verwaltung', $hi . 'für dich wurde ein Zugang zur Verwaltung von matthiaskoziorowski.de eingerichtet. Lege zuerst dein Passwort fest.', 'Passwort festlegen'],
+        'admin' => ['Passwort zurückgesetzt', $hi . 'der Inhaber hat dein Passwort für die Verwaltung von matthiaskoziorowski.de zurückgesetzt. Lege bitte ein neues fest.', 'Neues Passwort festlegen'],
+        'nopw' => ['Passwort festlegen', $hi . 'für dein Konto in der Verwaltung von matthiaskoziorowski.de ist noch kein Passwort festgelegt. Die Anmeldung braucht E-Mail, Passwort und einen Code.', 'Passwort festlegen'],
+    ][$kind] ?? ['Passwort festlegen', $hi . 'bitte lege ein Passwort fest.', 'Passwort festlegen'];
+    send_styled_mail($email, $texts[0], [
+        'section' => 'Verwaltung', 'heading' => $texts[0],
+        'paras' => [$texts[1], 'Danach meldest du dich mit E-Mail und Passwort an und bestätigst mit einem Code, den wir dir per E-Mail schicken.'],
+        'button' => [$texts[2], reset_link($email, $token)],
+        'note' => "Der Link ist $days gültig und nur einmal nutzbar.\nWar das nicht gewollt, ignoriere diese Mail: ohne den Link ändert sich nichts.",
+    ]);
+}
+
 /** Link zum Zurücksetzen per Mail. Nach außen immer dieselbe Antwort. */
 function reset_request(string $email): void
 {
@@ -103,17 +129,8 @@ function reset_request(string $email): void
         return;
     }
     throttle_hit($eb);
-    q('UPDATE ar_resets SET used = 1 WHERE email = ?', [$email]);
-    $token = bin2hex(random_bytes(24));
-    q('INSERT INTO ar_resets (email, token_hash, expires, created_at) VALUES (?,?,?,?)', [$email, hmac('reset|' . $token), time() + 1800, time()]);
     audit($email, 'password_reset_requested');
-    send_styled_mail($email, 'Passwort zurücksetzen', [
-        'section' => 'Verwaltung', 'heading' => 'Passwort zurücksetzen',
-        'paras' => ['Hallo' . ($user['name'] ? ' ' . $user['name'] : '') . ', für dein Konto in der Verwaltung von matthiaskoziorowski.de wurde das Zurücksetzen des Passworts angefordert.',
-            'Danach meldest du dich wie gewohnt mit E-Mail-Code und neuem Passwort an.'],
-        'button' => ['Neues Passwort festlegen', reset_link($email, $token)],
-        'note' => "Der Link ist 30 Minuten gültig und nur einmal nutzbar.\nWarst du das nicht, ignoriere diese Mail: ohne den Link ändert sich nichts.",
-    ]);
+    reset_issue($user, 'forgot', 1800);
 }
 
 /** Prüft Link-Daten; true, wenn Link gültig. */
@@ -161,5 +178,5 @@ function reset_apply(string $email, string $token, string $pw, string $pw2): arr
             'note' => 'War das nicht geplant, bitte sofort den Inhaber informieren.',
         ]);
     }
-    return [true, 'Passwort gespeichert. Bitte melde dich jetzt mit E-Mail-Code und neuem Passwort an.'];
+    return [true, 'Passwort gespeichert. Bitte melde dich jetzt mit E-Mail und neuem Passwort an.'];
 }
