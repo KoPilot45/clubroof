@@ -4,21 +4,24 @@
 <?php if (trim((string)$pages['press_intro']) !== ''): ?><p class="pg-intro"><?= e($pages['press_intro']) ?></p><?php endif; ?>
 <?php
 $allQ = quotes_all();
-$featured = null;
-foreach ($allQ as $fq) { if (!empty($fq['favorite'])) { $featured = $fq; break; } }
-$featured ??= $allQ[0] ?? null;
-if ($featured && upload_url((string)$pages['press_photo'])): ?>
+// Hervorgehoben wird die oberste Pressestimme der Liste im Backend; sie steht dann nicht noch einmal in der Auflistung darunter
+$featured = $allQ[0] ?? null;
+$showFeat = $featured && upload_url((string)$pages['press_photo']) !== '';
+if ($showFeat): ?>
   <div class="pl-feat rv">
     <div class="pl-feat-p"><?= pic((string)$pages['press_photo'], (string)$pages['press_photo_alt'], '', '(max-width: 860px) 80vw, 300px', false, (string)($pages['press_photo_focus'] ?? '')) ?></div>
     <div class="pl-feat-t">
       <div class="pl-feat-mark" aria-hidden="true"><?= current_lang() === 'en' ? '“' : '„' ?></div>
       <blockquote><?= e($featured['text']) ?></blockquote>
       <div class="pl-feat-s"><?= e($featured['medium']) ?><?= $featured['issue'] !== '' ? ' · ' . e($featured['issue']) : '' ?></div>
+<?php if (trim((string)$featured['production']) !== ''): ?>
+      <div class="pl-feat-p2"><?= e($featured['production']) ?></div>
+<?php endif; ?>
     </div>
   </div>
 <?php endif; ?>
   <div class="pl">
-<?php foreach ($allQ as $q): ?>
+<?php foreach ($showFeat ? array_slice($allQ, 1) : $allQ as $q): ?>
     <article class="pl-i">
       <div class="pl-m"><b><?= e($q['medium']) ?></b><span><?= e($q['issue']) ?><?= $q['issue'] !== '' && $q['production'] !== '' ? '<br>' : '' ?><?= e($q['production']) ?></span></div>
       <blockquote class="pl-q"><?= e($q['text']) ?></blockquote>

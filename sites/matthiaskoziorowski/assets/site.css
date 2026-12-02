@@ -682,3 +682,4 @@ img{animation:mk-fade .9s ease both}
 @media (min-width:861px){.ag-n1{max-width:520px}}
 @media (min-width:861px) and (max-width:1100px){.ag-n1{grid-template-columns:1fr}}
 .ag-c{scroll-margin-top:calc(var(--hd) + 24px)}
+.pl-feat-p2{margin-top:6px;font-size:14px;color:var(--mute)}

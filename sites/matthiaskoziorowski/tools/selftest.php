@@ -52,7 +52,7 @@ $r = get($base . '/gibt-es-nicht/');
 ok($r['code'] === 404 && str_contains($r['body'], 'Seite nicht gefunden'), 'Unbekannte Adresse liefert 404');
 
 // 3. Inhalte aus dem Dokument
-ok(substr_count($html['/presse/'], 'class="pl-i"') === 15, 'Presse: 15 Pressestimmen');
+ok(substr_count($html['/presse/'], 'class="pl-i"') + substr_count($html['/presse/'], 'class="pl-feat-t"') === 15 && substr_count($html['/presse/'], 'class="pl-feat-t"') <= 1, 'Presse: 15 Pressestimmen, die hervorgehobene steht nicht doppelt');
 ok(preg_match_all('~class="tab"[^>]*>[^<]*<em>(\d+)</em>~', $html['/repertoire/'], $m) && $m[1] === ['40', '2', '44'], 'Repertoire: Zähler 40 / 2 / 44 (war ' . implode('/', $m[1] ?? []) . ')');
 ok(str_contains($html['/repertoire/'], 'Gerontius') && !str_contains($html['/repertoire/'], 'Gerontinus'), 'Repertoire: „Gerontius“ korrigiert');
 ok(substr_count($html['/kontakt/'], 'class="ag-c"') === 3, 'Kontakt: drei Agenturen');
