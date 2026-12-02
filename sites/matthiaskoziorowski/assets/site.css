@@ -699,3 +699,13 @@ img{animation:mk-fade .9s ease both}
   .mnav,.mnav a.m,.mnav .lang,.m-name{transition:none!important}
   .mnav a.m,.mnav .lang{transform:none}
 }
+
+/* Handy: Beschriftung „Menü“ links in der unteren Leiste; der große Abstand oben entfällt, weil die Leiste nicht mehr oben liegt */
+.m-label{display:none}
+@media (max-width:860px){
+  :root{--hd:0px}
+  .m-label{display:block;background:none;border:0;padding:8px 10px 8px 0;font:12px var(--sans);letter-spacing:.26em;text-transform:uppercase;color:var(--on-ink-mute);cursor:pointer}
+  .hero{padding-top:28px}
+  .band{min-height:300px}
+  .pg-hero{padding-top:44px}
+}

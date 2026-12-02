@@ -38,6 +38,8 @@
       }
     };
     burger.addEventListener('click', function () { setMenu(!mnav.classList.contains('open')); });
+    var menuLabel = $('.m-label');
+    if (menuLabel) { menuLabel.addEventListener('click', function () { burger.click(); }); }
     $('.mclose', mnav).addEventListener('click', function () { setMenu(false); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && mnav.classList.contains('open')) setMenu(false); });
   }
@@ -101,7 +103,8 @@
       var stk = $('[data-sticky]', box), hdEl = $('[data-hd]');
       if (animate && stk && hdEl) {
         var top = stk.getBoundingClientRect().top;
-        if (top <= hdEl.offsetHeight + 4) { window.scrollTo(0, Math.max(0, window.scrollY + top - hdEl.offsetHeight - 4)); }
+        var off = hdEl.getBoundingClientRect().top < window.innerHeight / 2 ? hdEl.offsetHeight : 0; // Kopfleiste oben oder (Handy) unten
+        if (top <= off + 4) { window.scrollTo(0, Math.max(0, window.scrollY + top - off - 4)); }
       }
       if (focus) t.focus();
       try { history.replaceState(null, '', '#' + t.id.replace('tab-', '')); } catch (e) { /* ignorieren */ }
@@ -116,7 +119,10 @@
     // Schatten unter den Reitern, sobald sie oben festkleben
     var sticky = $('[data-sticky]', box), hdRef = $('[data-hd]');
     if (sticky && hdRef) {
-      var onStick = function () { sticky.classList.toggle('stuck', sticky.getBoundingClientRect().top <= hdRef.offsetHeight + 1); };
+      var onStick = function () {
+        var off = hdRef.getBoundingClientRect().top < window.innerHeight / 2 ? hdRef.offsetHeight : 0;
+        sticky.classList.toggle('stuck', sticky.getBoundingClientRect().top <= off + 1);
+      };
       window.addEventListener('scroll', onStick, { passive: true });
       onStick();
     }

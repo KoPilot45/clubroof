@@ -57,6 +57,7 @@ $asset = fn(string $f) => AR_BASE . '/assets/' . $f . '?v=' . @filemtime(AR_ROOT
 <?php endforeach; ?>
     </nav>
     <div class="lang" aria-label="<?= e(tr('Sprache')) ?>"><a href="<?= e(lang_url('de', $route === 'notfound' ? 'home' : $route)) ?>" data-ev="lang:de" lang="de" hreflang="de"<?= $L === 'de' ? ' aria-current="true"' : '' ?>>DE</a> / <a href="<?= e(lang_url('en', $route === 'notfound' ? 'home' : $route)) ?>" data-ev="lang:en" lang="en" hreflang="en"<?= $L === 'en' ? ' aria-current="true"' : '' ?>>EN</a></div>
+    <button class="m-label" type="button" tabindex="-1" aria-hidden="true"><?= e(tr('Menü')) ?></button>
     <button class="burger" type="button" aria-expanded="false" aria-controls="mnav" aria-label="<?= e(tr('Menü öffnen')) ?>"><i></i><i></i><i></i></button>
   </div>
 </header>
