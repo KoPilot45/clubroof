@@ -286,7 +286,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         case 'translate_export': {
-            $scope = (string)($_POST['scope'] ?? 'open') === 'all' ? 'all' : 'open';
+            $scope = in_array((string)($_POST['scope'] ?? 'open'), ['all', 'open_opt'], true) ? (string)$_POST['scope'] : 'open';
             $rowsX = tio_rows($scope, (string)($_POST['area'] ?? ''));
             $fmt = (string)($_POST['fmt'] ?? 'json') === 'csv' ? 'csv' : 'json';
             audit($who, 'translate_export', $fmt . ':' . count($rowsX));

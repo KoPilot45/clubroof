@@ -102,7 +102,7 @@ function translation_rows(): array
                     }
                     $out[] = [
                         'key' => $kind . ':' . $ref . ':gallery.' . $g['f'], 'area' => $area, 'area_key' => $areaKey, 'item' => $item, 'label' => 'Bildunterschrift',
-                        'de' => trim((string)$g['cap']), 'en' => (string)($g['cap_en'] ?? ''), 'multi' => false, 'rich' => false, 'max' => 200, 'link' => $link,
+                        'de' => trim((string)$g['cap']), 'en' => (string)($g['cap_en'] ?? ''), 'opt' => false, 'multi' => false, 'rich' => false, 'max' => 200, 'link' => $link,
                     ];
                 }
                 continue;
@@ -118,7 +118,7 @@ function translation_rows(): array
             $srcV = (string)($vals[$f['key'] . '_en_src'] ?? '');
             $out[] = [
                 'key' => $kind . ':' . $ref . ':' . $f['key'], 'area' => $area, 'area_key' => $areaKey, 'item' => $item, 'label' => $f['label'],
-                'stale' => trim($enV) !== '' && $srcV !== '' && $srcV !== tr_src($de),
+                'stale' => trim($enV) !== '' && $srcV !== '' && $srcV !== tr_src($de), 'opt' => ($f['tr'] ?? null) === 'opt',
                 'de' => $de, 'en' => $enV, 'multi' => $f['type'] === 'textarea', 'rich' => !empty($f['rich']), 'max' => (int)($f['max'] ?? 500), 'link' => $link,
             ];
         }
@@ -161,13 +161,20 @@ function translation_orphans(): int
     return $n;
 }
 
+/** Offen = noch keine englische Fassung und Übersetzung nicht freiwillig (freiwillige Felder zeigen sonst den deutschen Text). */
+function translation_is_open(array $r): bool
+{
+    return trim((string)$r['en']) === '' && empty($r['opt']);
+}
+
 /** Übersicht für Übersicht und Prüfungen: offene, veraltete und verwaiste Übersetzungen. */
 function translation_report(): array
 {
     $rows = translation_rows();
     return [
         'total' => count($rows),
-        'open' => count(array_filter($rows, fn($r) => trim($r['en']) === '')),
+        'open' => count(array_filter($rows, 'translation_is_open')),
+        'optional' => count(array_filter($rows, fn($r) => !empty($r['opt']) && trim($r['en']) === '')),
         'stale' => count(array_filter($rows, fn($r) => !empty($r['stale']))),
         'orphan' => translation_orphans(),
     ];

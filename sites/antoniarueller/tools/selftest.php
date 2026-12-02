@@ -490,6 +490,33 @@ $r = req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'translate_save',
 ok($r['code'] === 302 && str_contains($r['head'], 'p=translate'), 'Speichern ohne JavaScript leitet zurück');
 ok(req('POST', "$base/admin/", ['action' => 'translate_save', 't' => [$tk => 'x']])['code'] === 403, 'ohne CSRF-Token abgelehnt');
 
+// Freiwillige Übersetzungen (z. B. Datumsanzeige, Redaktion): zählen nicht als offen, wirken aber auf der englischen Seite
+$optRows = array_filter(translation_rows(), fn($r) => !empty($r['opt']));
+$optEmpty = array_filter($optRows, fn($r) => trim($r['en']) === '');
+$repO = translation_report();
+ok(count($optRows) > 0 && ($repO['optional'] ?? -1) === count($optEmpty) && $repO['open'] === count(array_filter(translation_rows(), fn($r) => trim($r['en']) === '')) - count($optEmpty), 'freiwillige Felder zählen nicht als „offen“');
+ok(str_contains(req('GET', "$base/admin/?p=translate")['body'], 'class="tr-opt"') || count($optRows) === 0, 'Übersetzungstabelle kennzeichnet freiwillige Felder');
+$dlRow = q('SELECT id, data FROM ar_items WHERE id = ?', [$uc])->fetch();
+$dlData = json_decode((string)$dlRow['data'], true);
+$dlSave = $dlData;
+$dlData['date_label'] = 'Herbst 2026';
+q('UPDATE ar_items SET data = ? WHERE id = ?', [json_encode($dlData), $uc]);
+reset_content_cache();
+$dlRows = array_values(array_filter(translation_rows(), fn($r) => $r['key'] === "c:$uc:date_label"));
+save_translations(["c:$uc:date_label" => 'Autumn 2026']);
+reset_content_cache();
+foreach (glob("$root/data/cache/*") ?: [] as $cf) {
+    @unlink($cf);
+}
+ok(count($dlRows) === 1 && !empty($dlRows[0]['opt']) && !translation_is_open($dlRows[0]) && str_contains(req('GET', "$base/en/")['body'], 'Autumn 2026') && str_contains(req('GET', "$base/")['body'], 'Herbst 2026'), 'Datumsanzeige: freiwillige Übersetzung erscheint auf der englischen Seite, Deutsch bleibt');
+q('UPDATE ar_items SET data = ? WHERE id = ?', [json_encode($dlSave), $uc]);
+reset_content_cache();
+foreach (glob("$root/data/cache/*") ?: [] as $cf) {
+    @unlink($cf);
+}
+$exOptJ = json_decode(req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'translate_export', 'scope' => 'open_opt', 'fmt' => 'json'])['body'], true);
+$exOnlyJ = json_decode(req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'translate_export', 'scope' => 'open', 'fmt' => 'json'])['body'], true);
+ok(count($optEmpty) === 0 || (($exOptJ['count'] ?? 0) > ($exOnlyJ['count'] ?? 0) && in_array('freiwillig', array_column($exOptJ['texts'] ?? [], 'status'), true) && !in_array('freiwillig', array_column($exOnlyJ['texts'] ?? [], 'status'), true)), 'Export: freiwillige Felder nur bei „offene, veraltete und freiwillige“');
 // Export und Import der Übersetzungen
 require_once $root . '/lib/translate_io.php';
 $ioPg = req('GET', "$base/admin/?p=translate_io");

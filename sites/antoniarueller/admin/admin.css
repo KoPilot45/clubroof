@@ -740,3 +740,5 @@ input[type=file]:focus-visible{outline:3px solid #f2b705;outline-offset:3px;bord
 table.tio td,table.tio th{vertical-align:top;text-align:left;min-width:120px}
 table.tio td:first-child{min-width:150px}
 table.tio .badge{display:inline-block;padding:2px 8px;border-radius:99px;background:#e8e2d4;color:var(--ink);font-size:12px;font-weight:600}table.tio .badge.ok{background:#d8ecdf;color:#1d6b43}table.tio .badge.warn{background:#fff0c9;color:#6b4a00}
+
+.tr-opt{font-style:normal;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:1px 7px;border-radius:99px;background:#e8e2d4;color:var(--mute,#5b6a69);margin-left:6px}

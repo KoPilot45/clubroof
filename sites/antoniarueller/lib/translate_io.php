@@ -6,20 +6,25 @@ declare(strict_types=1);
  * Import mit Vorschau und Prüfung. Gespeichert wird über save_translations().
  */
 
-/** Zeilen für den Export. $scope: 'open' (offen und veraltet) oder 'all'; $area: leer oder Bereichsschlüssel. */
+/** Zeilen für den Export. $scope: 'open' (offen und veraltet), 'open_opt' (zusätzlich freiwillige Felder) oder 'all'; $area: leer oder Bereichsschlüssel. */
 function tio_rows(string $scope = 'open', string $area = ''): array
 {
     $out = [];
     foreach (translation_rows() as $r) {
-        $isOpen = trim((string)$r['en']) === '';
+        $isEmpty = trim((string)$r['en']) === '';
+        $isOpen = $isEmpty && empty($r['opt']);
+        $isOptEmpty = $isEmpty && !empty($r['opt']);
         $isStale = !empty($r['stale']);
-        if ($scope !== 'all' && !$isOpen && !$isStale) {
+        if ($scope === 'open' && !$isOpen && !$isStale) {
+            continue;
+        }
+        if ($scope === 'open_opt' && !$isEmpty && !$isStale) {
             continue;
         }
         if ($area !== '' && $r['area_key'] !== $area) {
             continue;
         }
-        $r['status'] = $isOpen ? 'offen' : ($isStale ? 'veraltet' : 'übersetzt');
+        $r['status'] = $isOpen ? 'offen' : ($isOptEmpty ? 'freiwillig' : ($isStale ? 'veraltet' : 'übersetzt'));
         $out[] = $r;
     }
     return $out;
@@ -143,6 +148,8 @@ function tio_plan(array $entries, bool $overwrite): array
             $skip('Der deutsche Text wurde seit dem Export geändert.');
         } elseif ($new === trim((string)$r['en'])) {
             $skip('Unverändert.');
+        } elseif (!empty($r['opt']) && $new === trim((string)$r['de'])) {
+            $skip('Gleich wie der deutsche Text (bei freiwilligen Feldern nicht nötig).');
         } elseif (trim((string)$r['en']) !== '' && empty($r['stale']) && !$overwrite) {
             $skip('Es gibt schon eine aktuelle englische Fassung (nicht überschrieben).');
         } elseif (mb_strlen($new) > (int)$r['max']) {
@@ -194,7 +201,7 @@ Du bist Übersetzer und Lektor für journalistische Texte. Übersetze die Texte 
 Anhang: Eine Datei im JSON-Format mit der Liste "texts". Jeder Eintrag hat "key", "context" (wo der Text steht), "status", "de" (deutscher Text), "en" (englische Fassung, oft leer), "max_chars" und "multiline".
 
 Aufgabe:
-- Fülle für jeden Eintrag das Feld "en" mit der englischen Übersetzung von "de". Bei Einträgen mit Status "veraltet" ist die vorhandene "en"-Fassung überholt: übersetze neu.
+- Fülle für jeden Eintrag das Feld "en" mit der englischen Übersetzung von "de". Bei Einträgen mit Status "veraltet" ist die vorhandene "en"-Fassung überholt: übersetze neu. Einträge mit Status "freiwillig" brauchen nur dann eine Übersetzung, wenn der deutsche Text sprachlich übersetzt werden muss (z. B. "Herbst 2026" → "Autumn 2026"); bei Markennamen und Eigennamen lässt du "en" leer.
 - Ändere niemals "key", "de" oder andere Felder. Gib die komplette Liste im gleichen JSON-Format zurück, als reines JSON ohne zusätzlichen Text.
 
 Regeln:
