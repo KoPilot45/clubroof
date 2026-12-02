@@ -15,16 +15,31 @@
   // Handy-Menü
   var burger = $('.burger'), mnav = $('#mnav');
   if (burger && mnav) {
+    var menuTimer = null;
+    var menuReduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    $$('a.m, .lang', mnav).forEach(function (el, i) { el.style.setProperty('--i', i); });
     var setMenu = function (open) {
-      mnav.hidden = !open;
+      clearTimeout(menuTimer);
       burger.setAttribute('aria-expanded', open ? 'true' : 'false');
       document.body.style.overflow = open ? 'hidden' : '';
-      document.body.classList.toggle('menu-open', open);
-      if (open) { var c = $('.mclose', mnav); if (c) c.focus(); } else { burger.focus(); }
+      if (open) {
+        mnav.hidden = false;
+        document.body.classList.add('menu-open');
+        void mnav.offsetWidth; // Startzustand festhalten, damit die Einblendung animiert
+        mnav.classList.add('open');
+        document.body.classList.add('menu-shown');
+        var c = $('.mclose', mnav); if (c) c.focus();
+      } else {
+        mnav.classList.remove('open');
+        document.body.classList.remove('menu-shown');
+        // Menü erst nach dem Ausblenden wirklich verbergen
+        menuTimer = setTimeout(function () { mnav.hidden = true; document.body.classList.remove('menu-open'); }, menuReduce ? 0 : 420);
+        burger.focus();
+      }
     };
-    burger.addEventListener('click', function () { setMenu(mnav.hidden); });
+    burger.addEventListener('click', function () { setMenu(!mnav.classList.contains('open')); });
     $('.mclose', mnav).addEventListener('click', function () { setMenu(false); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !mnav.hidden) setMenu(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && mnav.classList.contains('open')) setMenu(false); });
   }
 
   // Zitat-Slider

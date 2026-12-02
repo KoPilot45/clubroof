@@ -685,3 +685,17 @@ img{animation:mk-fade .9s ease both}
 .pl-feat-p2{margin-top:6px;font-size:14px;color:var(--mute)}
 .q-src{font-family:var(--sans);font-style:normal;font-size:.6em;letter-spacing:.04em;white-space:nowrap;color:var(--gold-d);border-bottom:1px solid currentColor;margin-left:.3em}
 .q-src:hover{color:var(--text)}
+
+/* Burger-Menü: sanftes Ein- und Ausblenden, Menüpunkte laufen nacheinander von unten ein */
+@media (max-width:860px){
+  .mnav{opacity:0;transition:opacity .4s ease}
+  .mnav.open{opacity:1}
+  .mnav a.m,.mnav .lang{opacity:0;transform:translateY(16px);transition:opacity .35s ease,transform .5s cubic-bezier(.2,.7,.2,1)}
+  .mnav.open a.m,.mnav.open .lang{opacity:1;transform:none;transition:opacity .5s ease calc(.12s + var(--i,0) * .055s),transform .6s cubic-bezier(.2,.7,.2,1) calc(.12s + var(--i,0) * .055s)}
+  body.menu-open .m-name{opacity:0;transition:opacity .4s ease}
+  body.menu-open.menu-shown .m-name{opacity:1;transition-delay:.1s}
+}
+@media (max-width:860px) and (prefers-reduced-motion:reduce){
+  .mnav,.mnav a.m,.mnav .lang,.m-name{transition:none!important}
+  .mnav a.m,.mnav .lang{transform:none}
+}
