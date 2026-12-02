@@ -698,3 +698,12 @@ img{animation:mk-fade .9s ease both}
   .band{min-height:300px}
   .pg-hero{padding-top:44px}
 }
+
+/* Pressestimmen: Einträge laufen nacheinander von links ein, die Trennlinien zeichnen sich (wie bei der Terminliste) */
+.pl-i{position:relative}
+.pl-anim{border-top-color:transparent}
+.pl-anim::before{content:"";position:absolute;left:0;right:0;top:-1px;height:1px;background:var(--line);transform:scaleX(0);transform-origin:left;transition:transform .9s ease var(--td,0s)}
+.pl-anim.in::before{transform:scaleX(1)}
+.pl-anim .pl-m,.pl-anim .pl-q{opacity:.01;transform:translateX(-10px);transition:opacity .6s ease var(--td,0s),transform .7s cubic-bezier(.2,.7,.2,1) var(--td,0s)}
+.pl-anim.in .pl-m,.pl-anim.in .pl-q{opacity:1;transform:none}
+.pl-anim .pl-q{transition-delay:calc(var(--td,0s) + .08s)}

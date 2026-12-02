@@ -419,6 +419,24 @@
     });
   })();
 
+  // Pressestimmen: gleiche Animation wie die Terminliste. Die Einträge laufen nacheinander von links ein, die Trennlinien zeichnen sich.
+  (function () {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var items = $$('.pl-i');
+    if (reduce || !items.length || !('IntersectionObserver' in window)) { return; }
+    var io = new IntersectionObserver(function (entries) {
+      var k = 0;
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) { return; }
+        e.target.style.setProperty('--td', (Math.min(k, 6) * 0.12).toFixed(2) + 's');
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+        k++;
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+    items.forEach(function (el) { el.classList.add('pl-anim'); io.observe(el); });
+  })();
+
   // Kontaktformular: unsichtbare Rechenaufgabe gegen Spam-Programme. Startet beim ersten Tippen, beim Absenden wird bei Bedarf kurz gewartet.
   (function () {
     var form = $('#formular');
