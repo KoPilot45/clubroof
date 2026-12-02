@@ -57,10 +57,11 @@ $asset = fn(string $f) => AR_BASE . '/assets/' . $f . '?v=' . @filemtime(AR_ROOT
 <?php endforeach; ?>
     </nav>
     <div class="lang" aria-label="<?= e(tr('Sprache')) ?>"><a href="<?= e(lang_url('de', $route === 'notfound' ? 'home' : $route)) ?>" data-ev="lang:de" lang="de" hreflang="de"<?= $L === 'de' ? ' aria-current="true"' : '' ?>>DE</a> / <a href="<?= e(lang_url('en', $route === 'notfound' ? 'home' : $route)) ?>" data-ev="lang:en" lang="en" hreflang="en"<?= $L === 'en' ? ' aria-current="true"' : '' ?>>EN</a></div>
-    <button class="m-label" type="button" tabindex="-1" aria-hidden="true"><?= e(tr('Menü')) ?></button>
+    <span class="m-label" aria-hidden="true"><?= e(tr('Menü')) ?></span>
     <button class="burger" type="button" aria-expanded="false" aria-controls="mnav" aria-label="<?= e(tr('Menü öffnen')) ?>"><i></i><i></i><i></i></button>
   </div>
 </header>
+<button class="totop" type="button" aria-label="<?= e(tr('Nach oben')) ?>" hidden><svg class="tt-ring" viewBox="0 0 48 48" aria-hidden="true"><circle class="tt-t" cx="24" cy="24" r="22"/><circle class="tt-p" cx="24" cy="24" r="22"/></svg><svg class="tt-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 11.5L12 5.5l6 6"/></svg></button>
 <div class="mnav" id="mnav" hidden role="dialog" aria-modal="true" aria-label="<?= e(tr('Mobile Navigation')) ?>">
   <div class="mnav-top"><?= brand_html($navBrand, lang_url($L, 'home')) ?><button class="mclose" type="button" aria-label="<?= e(tr('Menü schließen')) ?>">×</button></div>
 <?php foreach (nav_pages() as $k => $p): ?>

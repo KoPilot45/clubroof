@@ -38,11 +38,35 @@
       }
     };
     burger.addEventListener('click', function () { setMenu(!mnav.classList.contains('open')); });
-    var menuLabel = $('.m-label');
-    if (menuLabel) { menuLabel.addEventListener('click', function () { burger.click(); }); }
     $('.mclose', mnav).addEventListener('click', function () { setMenu(false); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && mnav.classList.contains('open')) setMenu(false); });
   }
+
+  // Nach oben: Kreis mit Scrollfortschritt (erscheint nach etwa einer Bildschirmhöhe)
+  (function () {
+    var btn = $('.totop');
+    if (!btn) return;
+    var ring = $('.tt-p', btn), len = 138.23, shown = false, tick = false;
+    ring.style.strokeDasharray = len;
+    var update = function () {
+      tick = false;
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      var p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      ring.style.strokeDashoffset = len * (1 - p);
+      var on = window.scrollY > window.innerHeight * 0.8;
+      if (on !== shown) {
+        shown = on;
+        if (on) { btn.hidden = false; requestAnimationFrame(function () { btn.classList.add('on'); }); }
+        else { btn.classList.remove('on'); setTimeout(function () { if (!shown) btn.hidden = true; }, 300); }
+      }
+    };
+    window.addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(update); } }, { passive: true });
+    window.addEventListener('resize', update);
+    btn.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+    update();
+  })();
 
   // Zitat-Slider
   $$('[data-qs]').forEach(function (qs) {

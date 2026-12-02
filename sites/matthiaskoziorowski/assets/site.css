@@ -694,7 +694,7 @@ img{animation:mk-fade .9s ease both}
 .m-label{display:none}
 @media (max-width:860px){
   :root{--hd:0px}
-  .m-label{display:block;background:none;border:0;padding:8px 10px 8px 0;font:12px var(--sans);letter-spacing:.26em;text-transform:uppercase;color:var(--on-ink-mute);cursor:pointer}
+  .m-label{display:block;padding:8px 10px 8px 0;font:12px var(--sans);letter-spacing:.26em;text-transform:uppercase;color:var(--on-ink-mute);cursor:default;user-select:none}
   .hero{padding-top:28px}
   .band{min-height:300px}
   .pg-hero{padding-top:44px}
@@ -723,3 +723,23 @@ img{animation:mk-fade .9s ease both}
 .hero-listen .hl-pl{flex:none;width:22px;height:22px;border:1px solid rgba(255,255,255,.5);border-radius:50%;display:grid;place-items:center;color:var(--gold,#c8a46a);padding-left:2px;transition:border-color .25s,background .25s}
 .hero-listen:hover .hl-pl,.hero-listen:focus-visible .hl-pl{border-color:var(--gold,#c8a46a);background:rgba(200,164,106,.14)}
 .hero-listen:focus-visible{outline:1px solid var(--gold,#c8a46a);outline-offset:6px}
+
+/* Nach oben: Kreis mit Scrollfortschritt. Desktop: schwarzer Pfeil auf weißem Grund; Handy: mittig in der unteren Leiste */
+.totop{position:fixed;right:32px;bottom:32px;z-index:55;width:48px;height:48px;border-radius:50%;padding:0;border:0;background:#fff;color:#0e0d0c;box-shadow:0 2px 14px rgba(0,0,0,.18);cursor:pointer;opacity:0;transform:translateY(10px);transition:opacity .3s ease,transform .3s ease}
+.totop[hidden]{display:none}
+.totop.on{opacity:1;transform:none}
+.totop .tt-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke-width:1.6}
+.totop .tt-t{stroke:rgba(14,13,12,.14)}
+.totop .tt-p{stroke:var(--gold-d);stroke-linecap:round;stroke-width:2}
+.totop .tt-ar{position:absolute;left:14px;top:14px;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.totop:hover{background:#f3f1ed}
+.totop:focus-visible{outline:2px solid var(--gold-d);outline-offset:3px}
+body.menu-open .totop{display:none}
+@media (max-width:860px){
+  .totop{right:auto;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:71;width:38px;height:38px;margin-left:-19px;background:none;color:var(--on-ink);box-shadow:none}
+  .totop:hover{background:none}
+  .totop .tt-t{stroke:rgba(237,231,220,.22)}
+  .totop .tt-p{stroke:var(--gold)}
+  .totop .tt-ar{left:11px;top:11px;width:16px;height:16px}
+}
+@media (prefers-reduced-motion:reduce){.totop{transition:none}}

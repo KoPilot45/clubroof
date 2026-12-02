@@ -26,7 +26,7 @@ function ui_en(): array
         'Zu viele Nachrichten. Bitte später erneut versuchen.' => 'Too many messages. Please try again later.',
         'Datenschutzerklärung' => 'Privacy policy', 'Impressum' => 'Imprint', 'Datenschutz' => 'Privacy', 'Externe Medien' => 'External media',
         'Home' => 'Home', 'Vita' => 'Biography', 'Presse' => 'Press', 'Repertoire' => 'Repertoire', 'Auftritte' => 'Performances', 'Media' => 'Media', 'Kontakt' => 'Contact',
-        'Zum Inhalt springen' => 'Skip to content', 'Zum Kalender hinzufügen' => 'Add to calendar', 'Uhr' => '',
+        'Zum Inhalt springen' => 'Skip to content', 'Nach oben' => 'Back to top', 'Zum Kalender hinzufügen' => 'Add to calendar', 'Uhr' => '',
         'Direkt' => 'Direct', 'Telefon' => 'Phone', 'Mobil' => 'Mobile', 'Webseite' => 'Website', 'Adresse' => 'Address',
         'Alle Videos' => 'All videos', 'Alle Kontakte' => 'All contacts', 'Quelle' => 'Source', 'Management' => 'Management', 'Video abspielen' => 'Play video', 'Bild vergrößern' => 'Enlarge image', 'Bild' => 'Image',
         'Nach oben' => 'Back to top', 'E-Mail-Adresse wird geladen …' => 'Loading email address …',
