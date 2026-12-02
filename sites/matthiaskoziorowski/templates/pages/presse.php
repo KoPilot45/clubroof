@@ -12,7 +12,7 @@ if ($showFeat): ?>
     <div class="pl-feat-p"><?= pic((string)$pages['press_photo'], (string)$pages['press_photo_alt'], '', '(max-width: 860px) 80vw, 300px', false, (string)($pages['press_photo_focus'] ?? '')) ?></div>
     <div class="pl-feat-t">
       <div class="pl-feat-mark" aria-hidden="true"><?= current_lang() === 'en' ? '“' : '„' ?></div>
-      <blockquote><?= e($featured['text']) ?></blockquote>
+      <blockquote><?= e($featured['text']) ?><?= quote_source_html($featured) ?></blockquote>
       <div class="pl-feat-s"><?= e($featured['medium']) ?><?= $featured['issue'] !== '' ? ' · ' . e($featured['issue']) : '' ?></div>
 <?php if (trim((string)$featured['production']) !== ''): ?>
       <div class="pl-feat-p2"><?= e($featured['production']) ?></div>
@@ -24,7 +24,7 @@ if ($showFeat): ?>
 <?php foreach ($showFeat ? array_slice($allQ, 1) : $allQ as $q): ?>
     <article class="pl-i">
       <div class="pl-m"><b><?= e($q['medium']) ?></b><span><?= e($q['issue']) ?><?= $q['issue'] !== '' && $q['production'] !== '' ? '<br>' : '' ?><?= e($q['production']) ?></span></div>
-      <blockquote class="pl-q"><?= e($q['text']) ?></blockquote>
+      <blockquote class="pl-q"><?= e($q['text']) ?><?= quote_source_html($q) ?></blockquote>
     </article>
 <?php endforeach; ?>
   </div>

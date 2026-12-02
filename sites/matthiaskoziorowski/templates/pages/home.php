@@ -45,7 +45,7 @@ $L = current_lang();
     <div class="qs-list">
 <?php foreach ($favs as $i => $q): ?>
       <figure class="q<?= $i === 0 ? ' on' : '' ?>" style="margin:14px auto 0" <?= $i === 0 ? '' : 'aria-hidden="true"' ?>>
-        <blockquote><?= e($q['text']) ?></blockquote>
+        <blockquote><?= e($q['text']) ?><?= quote_source_html($q) ?></blockquote>
         <figcaption><div class="src"><?= e($q['medium']) ?><?= $q['issue'] !== '' ? ' · ' . e($q['issue']) : '' ?></div><?php if ($q['production'] !== ''): ?><div class="prod"><?= e($q['production']) ?></div><?php endif; ?></figcaption>
       </figure>
 <?php endforeach; ?>

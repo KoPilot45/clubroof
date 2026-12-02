@@ -566,3 +566,14 @@ function photo_credit_html(array $contact): string
     $who = $u !== '' ? '<a href="' . e($u) . '" target="_blank" rel="noopener noreferrer">' . e($name) . '</a>' : e($name);
     return e((string)$contact['photo_label']) . ': ' . $who;
 }
+
+
+/** Link „(Quelle)“ am Ende eines Zitats, wenn bei der Pressestimme eine Adresse eingetragen ist. */
+function quote_source_html(array $q): string
+{
+    $u = safe_url((string)($q['url'] ?? ''));
+    if ($u === '' || !preg_match('~^https?://~i', $u)) {
+        return '';
+    }
+    return ' <a class="q-src" href="' . e($u) . '" target="_blank" rel="noopener noreferrer">(' . e(tr('Quelle')) . ')</a>';
+}

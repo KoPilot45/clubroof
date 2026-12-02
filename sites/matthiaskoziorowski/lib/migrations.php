@@ -302,6 +302,16 @@ function run_migrations(PDO $pdo): void
         }
     }
 
+    // Pressestimmen: geprüfte Quellenlinks eintragen (nur in leere Felder) und das Datum der Merker-Kritik korrigieren
+    if (!in_array('quote_sources_v1', $applied, true)) {
+        $applied[] = 'quote_sources_v1';
+        try {
+            migrate_quote_sources($pdo);
+        } catch (Throwable $e) {
+            error_log('quote_sources_v1: ' . $e->getMessage());
+        }
+    }
+
     if (count($applied) !== $before) {
         $json = json_encode($applied);
         $exists = $pdo->query("SELECT 1 FROM ar_settings WHERE grp = '_migrations'")->fetchColumn();
@@ -776,6 +786,44 @@ function migrate_descriptive_image_names(): void
     foreach ($map as $old => $newBase) {
         if (is_file(upload_dir() . '/' . $old)) {
             media_rename($old, $newBase);
+        }
+    }
+}
+
+
+/** Quellenlinks zu vier Pressestimmen (nur wenn noch keiner eingetragen ist); Datum der Kritik im Neuen Merker: 05.11.2023. */
+function migrate_quote_sources(PDO $pdo): void
+{
+    $rules = [
+        // [Medium enthält, Produktion enthält, Link, altes Datum => neues Datum]
+        ['Der Standard', 'Hoffmanns', 'https://www.derstandard.at/story/3000000189302/wie-man-einen-dichter-zum-dichten-bringt', []],
+        ['Neue Merker', 'Hoffmanns', 'https://onlinemerker.com/graz-oper-graz-les-contes-dhoffmann/', ['07.11.2023' => '05.11.2023']],
+        ['Der Standard', 'War Requiem', 'https://www.derstandard.at/story/2000139582503/kriegsheimkehrer-platzen-in-trauerfeier-war-requiem-an-oper-graz', []],
+        ['giornale della musica', 'Tagebuch', 'https://www.giornaledellamusica.it/recensioni/le-solitudini-di-janacek-e-poulenc', []],
+    ];
+    $rows = $pdo->query("SELECT id, data, draft FROM ar_items WHERE coll = 'quotes'")->fetchAll();
+    foreach ($rows as $r) {
+        foreach ($rules as [$med, $prod, $url, $dates]) {
+            foreach (['data', 'draft'] as $col) {
+                $d = $r[$col] !== null ? json_decode((string)$r[$col], true) : null;
+                if (!is_array($d) || stripos((string)($d['medium'] ?? ''), $med) === false || stripos((string)($d['production'] ?? ''), $prod) === false) {
+                    continue;
+                }
+                $changed = false;
+                if (trim((string)($d['url'] ?? '')) === '') {
+                    $d['url'] = $url;
+                    $changed = true;
+                }
+                foreach ($dates as $old => $new) {
+                    if (($d['issue'] ?? '') === $old) {
+                        $d['issue'] = $new;
+                        $changed = true;
+                    }
+                }
+                if ($changed) {
+                    $pdo->prepare("UPDATE ar_items SET $col = ? WHERE id = ?")->execute([json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $r['id']]);
+                }
+            }
         }
     }
 }

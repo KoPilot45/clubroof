@@ -99,6 +99,7 @@ function schema(): array
             f('text', 'issue', 'Datum oder Ausgabe', ['max' => 60, 'tr' => true, 'tr_opt' => true, 'hint' => 'z. B. „04.04.2026“ oder „Ausgabe 12/24“.']),
             f('text', 'production', 'Produktion', ['max' => 160, 'tr' => true, 'tr_opt' => true, 'hint' => 'z. B. „Der Kreidekreis“, Deutsche Oper am Rhein Düsseldorf.']),
             f('textarea', 'text', 'Zitat', ['required' => true, 'max' => 1500, 'rows' => 6, 'hint' => 'Wörtlich übernehmen. Auslassungen mit […] kennzeichnen.']),
+            f('url', 'url', 'Link zur Quelle (optional)', ['hint' => 'Adresse der Originalkritik. Auf der Seite erscheint am Ende des Zitats ein Link „(Quelle)“.']),
             f('bool', 'favorite', 'Favorit (Startseite)', ['hidden' => true]),
             f('bool', 'published', 'Auf der Seite anzeigen', ['default' => true, 'hidden' => true]),
         ],
