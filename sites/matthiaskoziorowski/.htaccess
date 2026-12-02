@@ -6,17 +6,20 @@ ErrorDocument 404 /404.php
 <IfModule mod_rewrite.c>
 RewriteEngine On
 RewriteBase /
+# Hauptadresse ist https://www.matthiaskoziorowski.de: ohne www (auch per http) in EINEM Schritt dorthin
+RewriteCond %{HTTP_HOST} ^matthiaskoziorowski\.de$ [NC]
+# Der Cronjob bei Ionos ruft ohne www auf und soll nicht umgeleitet werden
+RewriteCond %{REQUEST_URI} !^/cron\.php$
+RewriteRule ^ https://www.matthiaskoziorowski.de%{REQUEST_URI} [L,R=301]
 # HTTPS erzwingen (Schleifenschutz: nicht bei Port 443 und nicht hinter einem HTTPS-Proxy)
 RewriteCond %{HTTPS} !=on
 RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
 RewriteCond %{SERVER_PORT} !^443$
 RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-# Hauptadresse ist www.matthiaskoziorowski.de (wie bisher): ohne www dorthin umleiten
-RewriteCond %{HTTP_HOST} ^matthiaskoziorowski\.de$ [NC]
-# Der Cronjob bei Ionos ruft ohne www auf und soll nicht umgeleitet werden
-RewriteCond %{REQUEST_URI} !^/cron\.php$
-RewriteRule ^ https://www.matthiaskoziorowski.de%{REQUEST_URI} [L,R=301]
+# /index.php (direkt aufgerufen) geht auf die Startseite; interne Weiterleitungen sind nicht betroffen
+RewriteCond %{THE_REQUEST} ^[A-Z]+\ /index\.php[?\ ]
+RewriteRule ^index\.php$ / [R=301,L,QSD]
 # Frühere Dateinamen der Startfotos
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^uploads/mk-galerie-01\.webp$ /uploads/matthias-koziorowski-tenor-rolltreppe.webp [R=301,L]
