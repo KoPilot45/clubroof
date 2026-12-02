@@ -784,6 +784,14 @@ $en = req('GET', "$base/en/");
 ok($en['code'] === 200 && str_contains($en['body'], '<html lang="en"') && str_contains($en['body'], 'Skip to content'), '/en/ erreichbar, Sprache en');
 ok(str_contains($en['body'], 'hreflang="de"') && str_contains($en['body'], 'class="lang-switch"'), 'hreflang und Sprachumschalter');
 ok(str_contains(req('GET', "$base/en/imprint/")['body'], 'Information pursuant to'), 'englisches Impressum');
+// Handy-Navigation: runder Menü-Knopf unten rechts (außerhalb der Kopfzeile), Nach-oben-Knopf wandert bei offenem Menü nach links unten
+$navPg = req('GET', "$base/")['body'];
+$navCss = (string)file_get_contents("$root/assets/site.css");
+$navJs = (string)file_get_contents("$root/assets/site.js");
+$posBurger = strpos($navPg, 'id="burger"');
+$posHeaderEnd = strpos($navPg, '</header>');
+ok($posBurger !== false && $posHeaderEnd !== false && $posBurger > $posHeaderEnd && str_contains($navPg, 'data-close=') && !str_contains($navPg, 'id="menuClose"') && str_contains($navPg, 'class="bx"'), 'Menü-Knopf steht außerhalb der Kopfzeile (kein Rahmen durch backdrop-filter), mit Schließen-Symbol');
+ok(str_contains($navCss, 'body.menu-open .to-top{right:auto;left:max(24px') && str_contains($navCss, '.ar-burger{display:flex!important;position:fixed') && str_contains($navJs, "classList.toggle('menu-open', open)") && str_contains($navJs, 'setMenu(menu.hidden)'), 'Handy-Navigation: Knopf unten rechts, Nach-oben-Knopf links unten bei offenem Menü');
 // Mails im einheitlichen Stil (Text + HTML)
 require_once $root . '/lib/mail.php';
 $mo = ['section' => 'Anmeldung', 'heading' => 'Dein Anmeldecode', 'paras' => ['Hallo <b>Test</b>,'], 'code' => '1234 5678', 'rows' => ['Zeitpunkt' => '01.01.2027 10:00 Uhr'], 'button' => ['Neues Passwort festlegen', 'https://example.org/reset?t=abc&x=1'], 'note' => 'Hinweis'];

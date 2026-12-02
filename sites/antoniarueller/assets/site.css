@@ -237,9 +237,8 @@ a.top-l:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
 .foot a{color:var(--mute)}
 
 /* Mobiles Menü */
-.menu{position:fixed;inset:0;z-index:50;background:var(--teal);color:var(--paper);overflow-y:auto;display:flex;flex-direction:column;padding:20px}
+.menu{position:fixed;inset:0;z-index:50;background:var(--teal);color:var(--paper);overflow-y:auto;display:flex;flex-direction:column;padding:20px 20px calc(104px + env(safe-area-inset-bottom,0px))}
 .menu-top{display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
-.menu-x{border-color:var(--paper);color:var(--paper)}
 .menu nav{margin-top:32px}
 .menu ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--teal-2)}
 .menu li{border-bottom:1px solid var(--teal-2)}
@@ -259,7 +258,13 @@ a.top-l:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
   .ar-nav,.ar-nav-cta{display:none!important}
   html{scroll-padding-top:76px}
   .top{padding-top:10px;padding-bottom:10px}
-  .ar-burger{display:flex!important}
+  .ar-burger{display:flex!important;position:fixed;z-index:60;right:max(24px,calc(env(safe-area-inset-right,0px) + 20px));bottom:max(24px,calc(env(safe-area-inset-bottom,0px) + 16px));width:56px;height:56px;border:0;background:var(--teal);color:var(--paper);box-shadow:0 8px 20px color-mix(in srgb,var(--ink) 35%,transparent);transition:background-color .25s,color .25s}
+  .ar-burger .bx{display:none}
+  .ar-burger[aria-expanded="true"]{background:var(--paper);color:var(--teal)}
+  .ar-burger[aria-expanded="true"] .bm{display:none}
+  .ar-burger[aria-expanded="true"] .bx{display:block}
+  .ar-burger:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+  .foot{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   .ar-root main>section,.top{padding-left:20px!important;padding-right:20px!important}
   .ar-ed-desk{display:none!important}
   .ar-ed-mob{display:block}
@@ -373,7 +378,11 @@ a.top-l:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
 .to-top.show{opacity:1;visibility:visible;transform:none;transition:opacity .25s,transform .25s}
 .to-top:hover{background:var(--ink);color:var(--paper)}
 .to-top:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-@media (max-width:860px){.to-top{bottom:calc(max(72px,calc(env(safe-area-inset-bottom,0px) + 56px)) + var(--lift,0px));width:42px;height:42px}}
+@media (max-width:860px){
+  .to-top{right:max(24px,calc(env(safe-area-inset-right,0px) + 20px));bottom:calc(max(24px,calc(env(safe-area-inset-bottom,0px) + 16px)) + 56px + 16px + var(--lift,0px));width:44px;height:44px}
+  /* Menü aktiv: Nach-oben-Knopf wandert mit denselben Abständen nach links unten, über das Menü */
+  body.menu-open .to-top{right:auto;left:max(24px,calc(env(safe-area-inset-left,0px) + 20px));bottom:max(24px,calc(env(safe-area-inset-bottom,0px) + 16px));z-index:61;width:56px;height:56px}
+}
 @media (prefers-reduced-motion:reduce){.to-top{transition:none}}
 
 /* ===== Weiche Bewegungen (alles nur Deckkraft/Verschiebung, ohne Bibliothek) ===== */

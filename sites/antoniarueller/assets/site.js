@@ -173,16 +173,20 @@
   });
 
   // ---- Mobiles Menü ----
-  var menu = $('#menu'), burger = $('#burger'), closeBtn = $('#menuClose');
+  var menu = $('#menu'), burger = $('#burger');
   function setMenu(open) {
     if (!menu) return;
     menu.hidden = !open;
     document.body.style.overflow = open ? 'hidden' : '';
-    if (burger) burger.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (open && closeBtn) closeBtn.focus(); else if (!open && burger) burger.focus({ preventScroll: true });
+    document.body.classList.toggle('menu-open', open);
+    if (burger) {
+      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      burger.setAttribute('aria-label', burger.getAttribute(open ? 'data-close' : 'data-open') || '');
+    }
+    if (open) { var f0 = $('a[href]', menu); if (f0) f0.focus({ preventScroll: true }); }
+    else if (burger) burger.focus({ preventScroll: true });
   }
-  if (burger) burger.addEventListener('click', function () { setMenu(true); });
-  if (closeBtn) closeBtn.addEventListener('click', function () { setMenu(false); });
+  if (burger) burger.addEventListener('click', function () { setMenu(menu.hidden); });
   if (menu) $$('a', menu).forEach(function (a) {
     a.addEventListener('click', function (e) {
       var h = a.getAttribute('href');
@@ -198,7 +202,7 @@
     if (!menu || menu.hidden) return;
     if (e.key === 'Escape') { setMenu(false); return; }
     if (e.key === 'Tab') {
-      var f = $$('a[href],button', menu);
+      var f = $$('a[href],button', menu).concat(burger ? [burger] : []);
       if (!f.length) return;
       var first = f[0], last = f[f.length - 1];
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
@@ -389,6 +393,7 @@
   });
   if (toTop) toTop.addEventListener('click', function (e) {
     e.preventDefault();
+    if (menu && !menu.hidden) setMenu(false);
     window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
   });
 
