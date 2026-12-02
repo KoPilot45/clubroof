@@ -102,11 +102,13 @@ function sitemap_xml(): ?string
         $mod = $lastmod($key);
         $imgs = '';
         foreach ($imgOf($key) as $iu) {
-            $imgs .= '<image:image><image:loc>' . e($iu) . '</image:loc></image:image>';
+            $imgs .= "    <image:image><image:loc>" . e($iu) . "</image:loc></image:image>\n";
         }
-        $alt = '<xhtml:link rel="alternate" hreflang="de" href="' . e(abs_url($paths[0])) . '"/><xhtml:link rel="alternate" hreflang="en" href="' . e(abs_url($paths[1])) . '"/><xhtml:link rel="alternate" hreflang="x-default" href="' . e(abs_url($paths[0])) . '"/>';
+        $alt = '    <xhtml:link rel="alternate" hreflang="de" href="' . e(abs_url($paths[0])) . '"/>' . "\n"
+            . '    <xhtml:link rel="alternate" hreflang="en" href="' . e(abs_url($paths[1])) . '"/>' . "\n"
+            . '    <xhtml:link rel="alternate" hreflang="x-default" href="' . e(abs_url($paths[0])) . '"/>' . "\n";
         foreach ([0, 1] as $i) {
-            $out .= '<url><loc>' . e(abs_url($paths[$i])) . '</loc><lastmod>' . $mod . '</lastmod>' . $alt . $imgs . '</url>' . "\n";
+            $out .= "  <url>\n    <loc>" . e(abs_url($paths[$i])) . "</loc>\n    <lastmod>" . $mod . "</lastmod>\n" . $alt . $imgs . "  </url>\n";
         }
     }
     return $out . "</urlset>\n";
