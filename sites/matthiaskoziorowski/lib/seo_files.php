@@ -61,12 +61,52 @@ function sitemap_xml(): ?string
         );
         return date('c', $t ?: time());
     };
-    $out = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' . "\n";
+    // Bilder je Seite (Originaldateien der sichtbaren Fotos, ohne Größenvarianten)
+    $imgOf = function (string $key): array {
+        $names = [];
+        switch ($key) {
+            case 'home':
+                $names = [setting('hero')['photo'] ?? '', setting('home')['about_photo'] ?? ''];
+                break;
+            case 'vita':
+                $names = [setting('vita')['portrait'] ?? '', setting('vita')['band_photo'] ?? ''];
+                break;
+            case 'presse':
+                $names = [setting('pg_presse')['press_photo'] ?? ''];
+                break;
+            case 'repertoire':
+                $names = [setting('pg_repertoire')['rep_photo'] ?? ''];
+                break;
+            case 'auftritte':
+                $names = [setting('pg_auftritte')['ev_photo'] ?? ''];
+                break;
+            case 'media':
+                $names = array_column(items_shown('gallery'), 'image');
+                break;
+            case 'kontakt':
+                $names = [setting('pg_kontakt')['contact_photo'] ?? ''];
+                break;
+        }
+        $out = [];
+        foreach ($names as $n) {
+            $n = trim((string)$n);
+            if (preg_match('~^[a-z0-9_-]+\.(jpg|png|webp)$~', $n) && is_file(AR_ROOT . '/uploads/' . $n)) {
+                $out[$n] = abs_url('/uploads/' . $n);
+            }
+        }
+        return array_values($out);
+    };
+    $out = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>' . "\n"
+        . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' . "\n";
     foreach (site_pages() + legal_pages() as $key => $paths) {
         $mod = $lastmod($key);
+        $imgs = '';
+        foreach ($imgOf($key) as $iu) {
+            $imgs .= '<image:image><image:loc>' . e($iu) . '</image:loc></image:image>';
+        }
         $alt = '<xhtml:link rel="alternate" hreflang="de" href="' . e(abs_url($paths[0])) . '"/><xhtml:link rel="alternate" hreflang="en" href="' . e(abs_url($paths[1])) . '"/><xhtml:link rel="alternate" hreflang="x-default" href="' . e(abs_url($paths[0])) . '"/>';
         foreach ([0, 1] as $i) {
-            $out .= '<url><loc>' . e(abs_url($paths[$i])) . '</loc><lastmod>' . $mod . '</lastmod>' . $alt . '</url>' . "\n";
+            $out .= '<url><loc>' . e(abs_url($paths[$i])) . '</loc><lastmod>' . $mod . '</lastmod>' . $alt . $imgs . '</url>' . "\n";
         }
     }
     return $out . "</urlset>\n";

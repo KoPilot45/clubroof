@@ -302,6 +302,18 @@ function run_migrations(PDO $pdo): void
         }
     }
 
+    // sitemap.xml mit Bildern und Browser-Darstellung (sitemap.xsl) neu schreiben
+    if (!in_array('seo_files_v4', $applied, true)) {
+        $applied[] = 'seo_files_v4';
+        try {
+            require_once __DIR__ . '/render.php';
+            require_once __DIR__ . '/seo_files.php';
+            regenerate_seo_files();
+        } catch (Throwable $e) {
+            error_log('seo_files_v4: ' . $e->getMessage());
+        }
+    }
+
     // Pressestimmen: geprüfte Quellenlinks eintragen (nur in leere Felder) und das Datum der Merker-Kritik korrigieren
     if (!in_array('quote_sources_v1', $applied, true)) {
         $applied[] = 'quote_sources_v1';
