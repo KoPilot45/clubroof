@@ -629,17 +629,6 @@ img{animation:mk-fade .9s ease both}
 .lb-cap{bottom:104px}
 @media (max-width:860px){.lb-in{padding:56px 8px 140px}.lb .lb-t{width:56px;height:56px}.lb-strip{height:96px}.lb-cap{bottom:94px}}
 
-/* Scroll-Fortschritt unten rechts: Noten auf fünf Linien, Klick zum Seitenanfang; am Handy ausgeblendet */
-.to-top{position:fixed;right:24px;bottom:24px;z-index:40;display:flex;align-items:center;padding:6px 4px;border:0;background:none;color:var(--gold);cursor:pointer;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .4s ease,transform .4s ease}
-.to-top.on{opacity:1;transform:none;pointer-events:auto}
-.to-top:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.to-top svg{display:block;overflow:visible}
-.to-top .tt-l{stroke:currentColor;stroke-opacity:.32;stroke-width:1;fill:none}
-.to-top .tt-g{stroke:currentColor;stroke-width:1;fill:none}
-.to-top .tt-n{fill:currentColor}
-.to-top:hover .tt-n{filter:brightness(1.12)}
-@media (max-width:1599px){.to-top{display:none}}
-@media (prefers-reduced-motion:reduce){.to-top{transition:none}}
 .credit-top{margin:-4px 0 22px}
 
 /* Handy: Navigationsleiste schwebt unten, Menü als Vollbild mit rechtsbündigen Punkten; der Name steht oben rechts wie im Hero */

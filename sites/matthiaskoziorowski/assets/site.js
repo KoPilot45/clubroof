@@ -419,36 +419,6 @@
     });
   })();
 
-  // Scroll-Fortschritt unten rechts: Notenkopf wandert über fünf Linien, Klick führt zum Seitenanfang (am Handy ausgeblendet, siehe CSS)
-  (function () {
-    if (!window.requestAnimationFrame) { return; }
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var label = document.body.getAttribute('data-top') || 'Zum Seitenanfang';
-    var btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'to-top'; btn.setAttribute('aria-label', label); btn.title = label;
-    var lines = '<path d="M0 9h160M0 14h160M0 19h160M0 24h160M0 29h160"/>';
-    btn.innerHTML = '<svg viewBox="0 0 160 34" width="160" height="34" aria-hidden="true" focusable="false">'
-      + '<g class="tt-l">' + lines + '</g><clipPath id="tt-c"><rect class="tt-cl" x="0" y="0" width="0" height="34"/></clipPath><g class="tt-g" clip-path="url(#tt-c)">' + lines + '</g>'
-      + '<g class="tt-n"><g transform="translate(0 2) scale(.0545)"><path d="M132 93L428 0 404 100 158 178V478H132Z"/><path d="M378 108 404 100V420H378Z"/>'
-      + '<ellipse cx="74" cy="492" rx="84" ry="58" transform="rotate(-22 74 492)"/><ellipse cx="352" cy="405" rx="84" ry="58" transform="rotate(-22 352 405)"/></g></g></svg>';
-    document.body.appendChild(btn);
-    var note = btn.querySelector('.tt-n'), clip = btn.querySelector('.tt-cl'), ticking = false;
-    function update() {
-      ticking = false;
-      var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      var p = Math.max(0, Math.min(1, window.scrollY / max));
-      var x = 2 + p * 134;
-      note.setAttribute('transform', 'translate(' + x.toFixed(1) + ' 0)');
-      clip.setAttribute('width', (x + 7.6).toFixed(1)); // goldene Linien enden an der linken Notenhals-Linie
-      btn.classList.toggle('on', window.scrollY > 240);
-    }
-    function req() { if (!ticking) { ticking = true; window.requestAnimationFrame(update); } }
-    window.addEventListener('scroll', req, { passive: true });
-    window.addEventListener('resize', req);
-    btn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
-    update();
-  })();
-
   // Kontaktformular: unsichtbare Rechenaufgabe gegen Spam-Programme. Startet beim ersten Tippen, beim Absenden wird bei Bedarf kurz gewartet.
   (function () {
     var form = $('#formular');
