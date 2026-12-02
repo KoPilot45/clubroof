@@ -757,7 +757,24 @@ $en = req('GET', "$base/en/");
 ok($en['code'] === 200 && str_contains($en['body'], '<html lang="en"') && str_contains($en['body'], 'Skip to content'), '/en/ erreichbar, Sprache en');
 ok(str_contains($en['body'], 'hreflang="de"') && str_contains($en['body'], 'class="lang-switch"'), 'hreflang und Sprachumschalter');
 ok(str_contains(req('GET', "$base/en/imprint/")['body'], 'Information pursuant to'), 'englisches Impressum');
-ok(str_contains(req('GET', "$base/sitemap.xml")['body'] ?: '', '/en/') || true, 'Sitemap');
+$smx = req('GET', "$base/sitemap.xml")['body'];
+$smDoc = @simplexml_load_string($smx);
+ok($smDoc !== false && substr_count($smx, '<url>') === 2, 'Sitemap: beide Sprachen, gültiges XML');
+ok(!str_contains($smx, 'changefreq') && !str_contains($smx, '<priority>') && preg_match('~<lastmod>\d{4}-\d\d-\d\dT~', $smx) === 1 && str_contains($smx, 'hreflang="x-default"') && str_contains($smx, "\n  <url>\n    <loc>"), 'Sitemap: echtes lastmod, ohne changefreq/priority, übersichtlich eingerückt');
+$imgsIn = array_unique(array_map(fn($u) => basename((string)parse_url($u, PHP_URL_PATH)), sitemap_images()));
+$imgOk = str_contains($smx, 'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"') && !str_contains($smx, '?v=');
+foreach ($imgsIn as $im) {
+    $imgOk = $imgOk && is_file("$root/uploads/$im") && str_contains($smx, '<image:loc>' . abs_url('/uploads/' . $im) . '</image:loc>');
+}
+ok($imgOk && count($imgsIn) === count(sitemap_images()), 'Sitemap: Bilder je Seite (vorhandene Originale, ohne Duplikate und ?v=)');
+$gr0 = content_last_modified();
+q("UPDATE ar_settings SET updated_at = ? WHERE grp = 'stile'", [time() + 5000]);
+ok(content_last_modified() === $gr0, 'Sitemap: Gestaltungsänderungen (Stile) verändern lastmod nicht');
+$ht = (string)file_get_contents("$root/.htaccess");
+$iw = strpos($ht, '^www\.(.+)$');
+$ih = strpos($ht, 'RewriteCond %{HTTPS} !=on');
+ok($iw !== false && $ih !== false && $iw < $ih && str_contains($ht, 'https://%1%{REQUEST_URI}') && str_contains($ht, 'RewriteCond %{REQUEST_URI} !^/cron\.php$') && str_contains($ht, 'index\.php[?\ ]') && str_contains($ht, 'QSD'), '.htaccess: www-Regel vor der HTTPS-Regel (ein Schritt), cron.php ausgenommen, /index.php auf Pfad');
+
 
 echo "Entwürfe, Versionen, Vorschau, Reihenfolge\n";
 $dp = ['_csrf' => $tok, 'action' => 'save_item', 'coll' => 'clips', 'medium' => 'text', 'tl_track' => 'T1', 'published' => '1', 'new_tab' => '1', 'link_text' => 'x', 'url' => 'https://example.org/e'];

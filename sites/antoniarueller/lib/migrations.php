@@ -744,6 +744,11 @@ function run_migrations(PDO $pdo): void
         }
     }
 
+    // Sitemap mit echtem lastmod und Bildern: robots.txt/sitemap.xml/llms.txt werden nach dem Update neu geschrieben
+    if (!in_array('seo_files_v1', $applied, true)) {
+        $applied[] = 'seo_files_v1';
+    }
+
     if (count($applied) !== $before) {
         $json = json_encode($applied);
         $exists = $pdo->query("SELECT 1 FROM ar_settings WHERE grp = '_migrations'")->fetchColumn();

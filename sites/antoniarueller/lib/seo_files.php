@@ -33,17 +33,55 @@ function robots_txt(): string
     return $o . 'Sitemap: ' . abs_url('/sitemap.xml') . "\n";
 }
 
+/** Zeitpunkt der letzten veröffentlichten inhaltlichen Änderung (ohne Entwürfe, ohne reine Gestaltung wie Stile, Farben, Schrift und ohne Migrationen). */
+function content_last_modified(): int
+{
+    $skip = ['_migrations', 'stile', 'colors', 'typo'];
+    $ph = implode(',', array_fill(0, count($skip), '?'));
+    return max(
+        (int)q('SELECT MAX(updated_at) FROM ar_items WHERE draft IS NULL AND live = 1')->fetchColumn(),
+        (int)q('SELECT MAX(updated_at) FROM ar_settings WHERE draft IS NULL AND grp NOT IN (' . $ph . ')', $skip)->fetchColumn()
+    );
+}
+
+/** Originalbilder der Seite (Hero, Über mich, Beitragsbilder): nur vorhandene Dateien, ohne Größenvarianten und ohne ?v=. @return list<string> absolute Adressen */
+function sitemap_images(): array
+{
+    $names = [(string)(setting('hero')['photo'] ?? ''), (string)(setting('about')['portrait'] ?? '')];
+    foreach (items_shown('clips') as $c) {
+        $names[] = (string)($c['still'] ?? '');
+    }
+    $out = [];
+    foreach ($names as $n) {
+        $n = trim($n);
+        if (preg_match('~^[A-Za-z0-9_-]+\.(jpg|jpeg|png|webp)$~', $n) && is_file(AR_ROOT . '/uploads/' . $n)) {
+            $out[$n] = abs_url('/uploads/' . $n);
+        }
+    }
+    return array_values($out);
+}
+
 function sitemap_xml(): ?string
 {
     if (setting('seo')['noindex']) {
         return null;
     }
-    $t = max((int)q('SELECT MAX(updated_at) FROM ar_items')->fetchColumn(), (int)q("SELECT MAX(updated_at) FROM ar_settings WHERE grp <> '_migrations'")->fetchColumn());
+    // Echtes Änderungsdatum der Inhalte (beide Sprachen hängen an denselben Datensätzen); changefreq und priority entfallen (Google ignoriert sie)
+    $t = content_last_modified();
     $mod = date('c', $t ?: time());
-    $alt = '<xhtml:link rel="alternate" hreflang="de" href="' . e(abs_url('/')) . '"/><xhtml:link rel="alternate" hreflang="en" href="' . e(abs_url('/en/')) . '"/><xhtml:link rel="alternate" hreflang="x-default" href="' . e(abs_url('/')) . '"/>';
-    return '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' . "\n"
-        . '<url><loc>' . e(abs_url('/')) . '</loc><lastmod>' . $mod . '</lastmod><changefreq>monthly</changefreq><priority>1.0</priority>' . $alt . '</url>' . "\n"
-        . '<url><loc>' . e(abs_url('/en/')) . '</loc><lastmod>' . $mod . '</lastmod><changefreq>monthly</changefreq><priority>0.9</priority>' . $alt . '</url>' . "\n</urlset>\n";
+    $imgs = '';
+    foreach (sitemap_images() as $iu) {
+        $imgs .= "    <image:image>\n      <image:loc>" . e($iu) . "</image:loc>\n    </image:image>\n";
+    }
+    $alt = '    <xhtml:link rel="alternate" hreflang="de" href="' . e(abs_url('/')) . '"/>' . "\n"
+        . '    <xhtml:link rel="alternate" hreflang="en" href="' . e(abs_url('/en/')) . '"/>' . "\n"
+        . '    <xhtml:link rel="alternate" hreflang="x-default" href="' . e(abs_url('/')) . '"/>' . "\n";
+    $out = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
+        . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' . "\n";
+    foreach (['/', '/en/'] as $path) {
+        $out .= "  <url>\n    <loc>" . e(abs_url($path)) . "</loc>\n    <lastmod>" . $mod . "</lastmod>\n" . $alt . $imgs . "  </url>\n";
+    }
+    return $out . "</urlset>\n";
 }
 
 function llms_txt(): ?string

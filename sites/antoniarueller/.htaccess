@@ -5,15 +5,20 @@ ErrorDocument 404 /404.php
 
 <IfModule mod_rewrite.c>
 RewriteEngine On
+# www auf die Hauptadresse (ohne www) direkt mit https umleiten, in einem Schritt (cron.php ausgenommen)
+RewriteCond %{REQUEST_URI} !^/cron\.php$
+RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
 # HTTPS erzwingen (Schleifenschutz: nicht bei Port 443 und nicht hinter einem HTTPS-Proxy)
 RewriteCond %{HTTPS} !=on
 RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
 RewriteCond %{SERVER_PORT} !^443$
 RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-# www auf die Hauptadresse umleiten
-RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
-RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+# /index.php (auch in Unterordnern) bei direktem Aufruf auf die saubere Adresse (nur echte Anfragen, nicht interne Weiterleitungen)
+RewriteCond %{REQUEST_URI} !^/admin/
+RewriteCond %{THE_REQUEST} ^[A-Z]+\ /(?:[^?\ ]*/)?index\.php[?\ ]
+RewriteRule ^(.*/)?index\.php$ /$1 [R=301,L,QSD]
 # robots.txt/sitemap.xml/llms.txt (falls die Dateien fehlen)
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^robots\.txt$ robots.php [L]
