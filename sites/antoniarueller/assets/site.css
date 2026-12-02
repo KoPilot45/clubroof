@@ -238,6 +238,11 @@ a.top-l:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
 
 /* Mobiles Menü */
 .menu{position:fixed;inset:0;z-index:50;background:var(--teal);color:var(--paper);overflow-y:auto;display:flex;flex-direction:column;padding:20px 20px calc(104px + env(safe-area-inset-bottom,0px))}
+.menu{opacity:0;transition:opacity .35s ease}
+.menu.is-open{opacity:1}
+.menu li,.menu .menu-cta,.menu .menu-foot{opacity:0;transform:translateY(14px);transition:opacity .25s ease,transform .25s ease}
+.menu.is-open li,.menu.is-open .menu-cta,.menu.is-open .menu-foot{opacity:1;transform:none;transition:opacity .45s ease,transform .5s cubic-bezier(.22,.61,.36,1);transition-delay:calc(.1s + var(--i,0) * .07s)}
+@media (prefers-reduced-motion:reduce){.menu,.menu li,.menu .menu-cta,.menu .menu-foot{transition:none!important;transform:none!important}}
 .menu-top{display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
 .menu nav{margin-top:32px}
 .menu ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--teal-2)}
@@ -379,9 +384,8 @@ a.top-l:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
 .to-top:hover{background:var(--ink);color:var(--paper)}
 .to-top:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 @media (max-width:860px){
-  .to-top{right:max(24px,calc(env(safe-area-inset-right,0px) + 20px));bottom:calc(max(24px,calc(env(safe-area-inset-bottom,0px) + 16px)) + 56px + 16px + var(--lift,0px));width:44px;height:44px}
-  /* Menü aktiv: Nach-oben-Knopf wandert mit denselben Abständen nach links unten, über das Menü */
-  body.menu-open .to-top{right:auto;left:max(24px,calc(env(safe-area-inset-left,0px) + 20px));bottom:max(24px,calc(env(safe-area-inset-bottom,0px) + 16px));z-index:61;width:56px;height:56px}
+  /* Ab dem Breakpoint des Menü-Knopfs (unten rechts): Nach-oben-Knopf links unten, mit denselben Abständen */
+  .to-top{right:auto;left:max(24px,calc(env(safe-area-inset-left,0px) + 20px));bottom:calc(max(24px,calc(env(safe-area-inset-bottom,0px) + 16px)) + var(--lift,0px));width:56px;height:56px}
 }
 @media (prefers-reduced-motion:reduce){.to-top{transition:none}}
 

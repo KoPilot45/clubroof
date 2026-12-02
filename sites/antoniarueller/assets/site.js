@@ -173,20 +173,30 @@
   });
 
   // ---- Mobiles Menü ----
-  var menu = $('#menu'), burger = $('#burger');
+  var menu = $('#menu'), burger = $('#burger'), menuOpen = false, menuTimer = 0;
+  if (menu) $$('li, .menu-cta, .menu-foot', menu).forEach(function (el, i) { el.style.setProperty('--i', i); });
   function setMenu(open) {
-    if (!menu) return;
-    menu.hidden = !open;
+    if (!menu || open === menuOpen) return;
+    menuOpen = open;
+    clearTimeout(menuTimer);
     document.body.style.overflow = open ? 'hidden' : '';
-    document.body.classList.toggle('menu-open', open);
     if (burger) {
       burger.setAttribute('aria-expanded', open ? 'true' : 'false');
       burger.setAttribute('aria-label', burger.getAttribute(open ? 'data-close' : 'data-open') || '');
     }
-    if (open) { var f0 = $('a[href]', menu); if (f0) f0.focus({ preventScroll: true }); }
-    else if (burger) burger.focus({ preventScroll: true });
+    if (open) {
+      menu.hidden = false;
+      void menu.offsetWidth; // erst anzeigen, dann einblenden (damit der Übergang läuft)
+      menu.classList.add('is-open');
+      var f0 = $('a[href]', menu);
+      if (f0) f0.focus({ preventScroll: true });
+    } else {
+      menu.classList.remove('is-open');
+      menuTimer = setTimeout(function () { menu.hidden = true; }, reduce ? 0 : 380);
+      if (burger) burger.focus({ preventScroll: true });
+    }
   }
-  if (burger) burger.addEventListener('click', function () { setMenu(menu.hidden); });
+  if (burger) burger.addEventListener('click', function () { setMenu(!menuOpen); });
   if (menu) $$('a', menu).forEach(function (a) {
     a.addEventListener('click', function (e) {
       var h = a.getAttribute('href');
@@ -199,7 +209,7 @@
     });
   });
   document.addEventListener('keydown', function (e) {
-    if (!menu || menu.hidden) return;
+    if (!menu || !menuOpen) return;
     if (e.key === 'Escape') { setMenu(false); return; }
     if (e.key === 'Tab') {
       var f = $$('a[href],button', menu).concat(burger ? [burger] : []);
@@ -393,7 +403,6 @@
   });
   if (toTop) toTop.addEventListener('click', function (e) {
     e.preventDefault();
-    if (menu && !menu.hidden) setMenu(false);
     window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
   });
 

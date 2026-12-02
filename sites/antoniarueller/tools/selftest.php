@@ -791,7 +791,7 @@ $navJs = (string)file_get_contents("$root/assets/site.js");
 $posBurger = strpos($navPg, 'id="burger"');
 $posHeaderEnd = strpos($navPg, '</header>');
 ok($posBurger !== false && $posHeaderEnd !== false && $posBurger > $posHeaderEnd && str_contains($navPg, 'data-close=') && !str_contains($navPg, 'id="menuClose"') && str_contains($navPg, 'class="bx"'), 'Menü-Knopf steht außerhalb der Kopfzeile (kein Rahmen durch backdrop-filter), mit Schließen-Symbol');
-ok(str_contains($navCss, 'body.menu-open .to-top{right:auto;left:max(24px') && str_contains($navCss, '.ar-burger{display:flex!important;position:fixed') && str_contains($navJs, "classList.toggle('menu-open', open)") && str_contains($navJs, 'setMenu(menu.hidden)'), 'Handy-Navigation: Knopf unten rechts, Nach-oben-Knopf links unten bei offenem Menü');
+ok(str_contains($navCss, '.to-top{right:auto;left:max(24px') && !str_contains($navCss, 'body.menu-open') && str_contains($navCss, '.ar-burger{display:flex!important;position:fixed') && str_contains($navCss, '.menu.is-open{opacity:1}') && str_contains($navCss, 'prefers-reduced-motion:reduce){.menu,') && str_contains($navJs, "menu.classList.add('is-open')") && str_contains($navJs, 'menuOpen = open'), 'Handy-Navigation: Knopf unten rechts, Nach-oben-Knopf links unten (nur geschlossen), sanftes Öffnen und Schließen');
 // Mails im einheitlichen Stil (Text + HTML)
 require_once $root . '/lib/mail.php';
 $mo = ['section' => 'Anmeldung', 'heading' => 'Dein Anmeldecode', 'paras' => ['Hallo <b>Test</b>,'], 'code' => '1234 5678', 'rows' => ['Zeitpunkt' => '01.01.2027 10:00 Uhr'], 'button' => ['Neues Passwort festlegen', 'https://example.org/reset?t=abc&x=1'], 'note' => 'Hinweis'];
