@@ -39,10 +39,12 @@ function login_fail(string $email): void
         audit($email, 'login_locked');
         $u = find_user($email);
         if ($u) {
-            send_mail($email, 'Anmeldung vorübergehend gesperrt',
-                "Für dein Konto in der Verwaltung von antoniarueller.de gab es mehrere fehlgeschlagene Anmeldeversuche.\n" .
-                'Aus Sicherheitsgründen ist die Anmeldung für ' . (int)(lock_window() / 60) . " Minuten gesperrt.\n" .
-                "Warst du das nicht, ändere bitte dein Passwort (falls eingerichtet) und melde dich beim Inhaber.\n");
+            send_styled_mail($email, 'Anmeldung vorübergehend gesperrt', [
+                'section' => 'Sicherheit',
+                'heading' => 'Anmeldung vorübergehend gesperrt',
+                'paras' => ['Für dein Konto in der Verwaltung von antoniarueller.de gab es mehrere fehlgeschlagene Anmeldeversuche.', 'Aus Sicherheitsgründen ist die Anmeldung für ' . (int)(lock_window() / 60) . ' Minuten gesperrt.'],
+                'note' => 'Warst du das nicht, ändere bitte dein Passwort (falls eingerichtet) und melde dich beim Inhaber.',
+            ]);
         }
     }
 }
@@ -105,12 +107,13 @@ function reset_request(string $email): void
     $token = bin2hex(random_bytes(24));
     q('INSERT INTO ar_resets (email, token_hash, expires, created_at) VALUES (?,?,?,?)', [$email, hmac('reset|' . $token), time() + 1800, time()]);
     audit($email, 'password_reset_requested');
-    send_mail($email, 'Passwort zurücksetzen',
-        'Hallo' . ($user['name'] ? ' ' . $user['name'] : '') . ",\n\n" .
-        "für dein Konto in der Verwaltung von antoniarueller.de wurde das Zurücksetzen des Passworts angefordert.\n\n" .
-        "Neues Passwort festlegen (30 Minuten gültig, nur einmal nutzbar):\n" . reset_link($email, $token) . "\n\n" .
-        "Danach meldest du dich wie gewohnt mit E-Mail-Code und neuem Passwort an.\n" .
-        "Warst du das nicht, ignoriere diese Mail. Ohne den Link ändert sich nichts.\n");
+    send_styled_mail($email, 'Passwort zurücksetzen', [
+        'section' => 'Passwort',
+        'heading' => 'Passwort zurücksetzen',
+        'paras' => ['Hallo' . ($user['name'] ? ' ' . $user['name'] : '') . ',', 'für dein Konto in der Verwaltung von antoniarueller.de wurde das Zurücksetzen des Passworts angefordert. Der Link ist 30 Minuten gültig und nur einmal nutzbar. Danach meldest du dich wie gewohnt mit E-Mail-Code und neuem Passwort an.'],
+        'button' => ['Neues Passwort festlegen', reset_link($email, $token)],
+        'note' => 'Warst du das nicht, ignoriere diese Mail. Ohne den Link ändert sich nichts.',
+    ]);
 }
 
 /** Prüft Link-Daten; true, wenn Link gültig. */
@@ -151,9 +154,13 @@ function reset_apply(string $email, string $token, string $pw, string $pw2): arr
     login_unlock($email);
     audit($email, 'password_reset');
     foreach (array_unique(array_merge([$email], owner_emails())) as $to) {
-        send_mail((string)$to, 'Passwort in der Verwaltung zurückgesetzt',
-            'Das Passwort für ' . $email . " in der Verwaltung von antoniarueller.de wurde soeben per E-Mail-Link zurückgesetzt (" . date('d.m.Y H:i') . " Uhr).\n" .
-            "Alle bestehenden Anmeldungen dieses Kontos wurden beendet.\nWar das nicht geplant, bitte sofort den Inhaber informieren.\n");
+        send_styled_mail((string)$to, 'Passwort in der Verwaltung zurückgesetzt', [
+            'section' => 'Sicherheit',
+            'heading' => 'Passwort zurückgesetzt',
+            'paras' => ['Das Passwort für ' . $email . ' in der Verwaltung von antoniarueller.de wurde soeben per E-Mail-Link zurückgesetzt. Alle bestehenden Anmeldungen dieses Kontos wurden beendet.'],
+            'rows' => ['Zeitpunkt' => date('d.m.Y H:i') . ' Uhr'],
+            'note' => 'War das nicht geplant, bitte sofort den Inhaber informieren.',
+        ]);
     }
     return [true, 'Passwort gespeichert. Bitte melde dich jetzt mit E-Mail-Code und neuem Passwort an.'];
 }

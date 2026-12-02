@@ -40,11 +40,13 @@ function login_request(string $email): void
     q('INSERT INTO ar_login_codes (email, code_hash, expires, created_at) VALUES (?,?,?,?)', [$email, hmac($email . '|' . $code), time() + 60 * (int)cfg('code_valid_minutes', 10), time()]);
     $min = (int)cfg('code_valid_minutes', 10);
     $pretty = substr($code, 0, 4) . ' ' . substr($code, 4);
-    $ok = send_mail($email, 'Dein Anmeldecode: ' . $pretty,
-        "Hallo" . ($user['name'] ? ' ' . $user['name'] : '') . ",\n\n" .
-        "dein Anmeldecode für die Verwaltung von antoniarueller.de lautet:\n\n    $pretty\n\n" .
-        "Er ist $min Minuten gültig und kann nur einmal verwendet werden.\n" .
-        "Wenn du dich nicht anmelden wolltest, ignoriere diese Mail – ohne den Code kann sich niemand anmelden.\n");
+    $ok = send_styled_mail($email, 'Dein Anmeldecode: ' . $pretty, [
+        'section' => 'Anmeldung',
+        'heading' => 'Dein Anmeldecode',
+        'paras' => ['Hallo' . ($user['name'] ? ' ' . $user['name'] : '') . ',', 'mit diesem Code meldest du dich in der Verwaltung von antoniarueller.de an. Er ist ' . $min . ' Minuten gültig und kann nur einmal verwendet werden.'],
+        'code' => $pretty,
+        'note' => 'Wenn du dich nicht anmelden wolltest, ignoriere diese Mail. Ohne den Code kann sich niemand anmelden.',
+    ]);
     if (!$ok) {
         audit($email, 'login_mail_failed', mail_last_error());
     }
@@ -98,7 +100,13 @@ function login_verify(string $email, string $code, string $password = ''): bool
     } catch (Throwable $e) {
         error_log('Backup: ' . $e->getMessage());
     }
-    send_mail($email, 'Neue Anmeldung bei der Verwaltung', "Es gab soeben eine Anmeldung bei der Verwaltung von antoniarueller.de (" . date('d.m.Y H:i') . " Uhr).\nWar das nicht du? Dann bitte sofort melden.\n");
+    send_styled_mail($email, 'Neue Anmeldung bei der Verwaltung', [
+        'section' => 'Sicherheit',
+        'heading' => 'Neue Anmeldung',
+        'paras' => ['Es gab soeben eine Anmeldung bei der Verwaltung von antoniarueller.de.'],
+        'rows' => ['Zeitpunkt' => date('d.m.Y H:i') . ' Uhr'],
+        'note' => 'War das nicht du? Dann bitte sofort beim Inhaber melden.',
+    ]);
     return true;
 }
 

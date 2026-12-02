@@ -1,6 +1,9 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/colors.php';
+require_once __DIR__ . '/mail_template.php';
+
 /** Letzter Fehlergrund beim Mailversand (leer = kein Fehler). */
 function mail_last_error(?string $set = null): string
 {
@@ -26,8 +29,8 @@ function mail_clean(string $s): string
     return trim(str_replace(["\r", "\n", "\0"], ' ', $s));
 }
 
-/** Verschickt eine Text-Mail. Rückgabe true bei Erfolg. */
-function send_mail(string $to, string $subject, string $body, array $attachments = []): bool
+/** Verschickt eine Mail (Text, optional zusätzlich HTML als multipart/alternative). Rückgabe true bei Erfolg. */
+function send_mail(string $to, string $subject, string $body, array $attachments = [], string $html = ''): bool
 {
     $to = mail_clean($to);
     $subject = mail_clean($subject);
@@ -52,19 +55,32 @@ function send_mail(string $to, string $subject, string $body, array $attachments
     ];
     $encSubject = mb_encode_mimeheader($subject, 'UTF-8');
     $text = chunk_split(base64_encode(str_replace("\n", "\r\n", str_replace("\r\n", "\n", $body))));
+    // Inhalt der Mail: nur Text, oder Text + HTML (Mail-Programme zeigen die gestaltete Fassung)
+    if ($html !== '') {
+        $ab = 'ar_alt_' . bin2hex(random_bytes(8));
+        $htmlEnc = chunk_split(base64_encode(str_replace("\n", "\r\n", str_replace("\r\n", "\n", $html))));
+        $partHead = 'Content-Type: multipart/alternative; boundary="' . $ab . '"';
+        $partBody = "--$ab\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . $text
+            . "--$ab\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . $htmlEnc . "--$ab--\r\n";
+    } else {
+        $partHead = 'Content-Type: text/plain; charset=UTF-8';
+        $partBody = $text;
+    }
     if ($attachments) {
         $bd = 'ar_' . bin2hex(random_bytes(8));
         $headers[] = 'Content-Type: multipart/mixed; boundary="' . $bd . '"';
-        $encBody = "--$bd\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . $text;
+        $encBody = "--$bd\r\n" . $partHead . ($html !== '' ? "\r\n\r\n" : "\r\nContent-Transfer-Encoding: base64\r\n\r\n") . $partBody;
         foreach ($attachments as $a) {
             $nm = preg_replace('~[^A-Za-z0-9._-]~', '_', (string)$a['name']);
             $encBody .= "--$bd\r\nContent-Type: " . preg_replace('~[^a-z0-9/+.-]~i', '', (string)$a['type']) . "; name=\"$nm\"\r\nContent-Disposition: attachment; filename=\"$nm\"\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode((string)$a['data']));
         }
         $encBody .= "--$bd--\r\n";
     } else {
-        $headers[] = 'Content-Type: text/plain; charset=UTF-8';
-        $headers[] = 'Content-Transfer-Encoding: base64';
-        $encBody = $text;
+        $headers[] = $partHead;
+        if ($html === '') {
+            $headers[] = 'Content-Transfer-Encoding: base64';
+        }
+        $encBody = $partBody;
     }
 
     mail_last_error('');

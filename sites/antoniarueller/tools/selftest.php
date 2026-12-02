@@ -757,6 +757,20 @@ $en = req('GET', "$base/en/");
 ok($en['code'] === 200 && str_contains($en['body'], '<html lang="en"') && str_contains($en['body'], 'Skip to content'), '/en/ erreichbar, Sprache en');
 ok(str_contains($en['body'], 'hreflang="de"') && str_contains($en['body'], 'class="lang-switch"'), 'hreflang und Sprachumschalter');
 ok(str_contains(req('GET', "$base/en/imprint/")['body'], 'Information pursuant to'), 'englisches Impressum');
+// Mails im einheitlichen Stil (Text + HTML)
+require_once $root . '/lib/mail.php';
+$mo = ['section' => 'Anmeldung', 'heading' => 'Dein Anmeldecode', 'paras' => ['Hallo <b>Test</b>,'], 'code' => '1234 5678', 'rows' => ['Zeitpunkt' => '01.01.2027 10:00 Uhr'], 'button' => ['Neues Passwort festlegen', 'https://example.org/reset?t=abc&x=1'], 'note' => 'Hinweis'];
+$mt = mail_layout_text($mo);
+$mh = mail_layout_html($mo);
+$mc = mail_colors();
+ok(str_contains($mt, "    1234 5678") && str_contains($mt, 'Neues Passwort festlegen:') && str_contains($mt, 'https://example.org/reset?t=abc&x=1') && str_contains($mt, '-- '), 'Mail (Text): Code, Link und Fußzeile');
+ok(str_contains($mh, '1234 5678') && str_contains($mh, $mc['teal']) && str_contains($mh, 'REC') && !str_contains($mh, '<b>Test</b>') && str_contains($mh, '&lt;b&gt;Test&lt;/b&gt;') && str_contains($mh, 'href="https://example.org/reset?t=abc&amp;x=1"') && !str_contains($mh, '<img') && !str_contains($mh, '<script'), 'Mail (HTML): Palette der Seite, Name im Kopfband, Inhalt maskiert, keine Bilder');
+$rawSrc = '';
+foreach (['lib/auth.php', 'lib/reset.php', 'admin/app.php'] as $mf) {
+    $rawSrc .= (string)file_get_contents("$root/$mf");
+}
+ok(substr_count($rawSrc, 'send_styled_mail(') >= 7 && !preg_match('~[^_]send_mail\(~', $rawSrc), 'alle sieben Mails der Seite nutzen den einheitlichen Stil');
+require_once $root . '/lib/seo_files.php';
 $smx = req('GET', "$base/sitemap.xml")['body'];
 $smDoc = @simplexml_load_string($smx);
 ok($smDoc !== false && substr_count($smx, '<url>') === 2, 'Sitemap: beide Sprachen, gültiges XML');
