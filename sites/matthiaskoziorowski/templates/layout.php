@@ -47,7 +47,7 @@ $asset = fn(string $f) => AR_BASE . '/assets/' . $f . '?v=' . @filemtime(AR_ROOT
 </head>
 <body class="<?= $isHome ? 'home' : 'sub' ?>" data-route="<?= e($route) ?>" data-stat="<?= e(AR_BASE . '/stat.php') ?>" data-page="<?= e($route . ($L === 'en' ? '-en' : '')) ?>" data-lb="<?= e(tr('Bild vergrößern')) ?>|<?= e(tr('Vorheriges Foto')) ?>|<?= e(tr('Nächstes Foto')) ?>|<?= e(tr('Foto schließen')) ?>|<?= e(tr('von')) ?>">
 <a class="skip" href="#inhalt"><?= e(tr('Zum Inhalt springen')) ?></a>
-<a class="m-name" href="<?= e(lang_url($L, 'home')) ?>" aria-label="<?= e(trim($site['first'] . ' ' . $site['last'])) ?>"><span><?= e($site['first']) ?></span><span class="it"><?= e($site['last']) ?></span></a>
+<a class="m-name" href="<?= e(lang_url($L, 'home')) ?>" aria-label="<?= e(trim($site['first'] . ' ' . $site['last'])) ?>"><?php if (trim((string)$site['tagline']) !== ''): ?><span class="m-tag"><?= e($site['tagline']) ?></span><?php endif; ?><span><?= e($site['first']) ?></span><span class="it"><?= e($site['last']) ?></span></a>
 <header class="hd<?= $isHome ? ' over' : '' ?>" id="kopf" data-hd>
   <div class="hd-in">
     <?= brand_html($navBrand, lang_url($L, 'home')) ?>
