@@ -207,6 +207,7 @@ function schema(): array
             f('image', 'photo', 'Bühnenfoto (breit, rechts im Hero)'),
             f('text', 'photo_alt', 'Bildbeschreibung (Alt-Text)', ['max' => 160, 'required' => true]),
             f('text', 'next_label', 'Beschriftung „Nächster Termin“', ['max' => 30, 'default' => 'Nächster Termin', 'dict' => true]),
+            f('text', 'listen_label', 'Link zu den Hörproben (Media)', ['max' => 30, 'default' => 'Hörproben', 'dict' => true, 'hint' => 'Kleiner Link mit Play-Symbol unter dem Zitat. Leer lassen blendet ihn aus.']),
         ],
     ];
     $s['groups']['home'] = [

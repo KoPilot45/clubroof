@@ -716,3 +716,9 @@ img{animation:mk-fade .9s ease both}
 .tl-anim::after{z-index:0}
 /* Media: Fotohinweis in der normalen Schriftgröße der Seite */
 .credit-top{font-size:1em;margin:-4px 0 24px}
+
+/* Hero: Link zu den Hörproben (Media) */
+.hero-listen{display:inline-flex;align-items:center;gap:10px;margin-top:24px;font-size:12px;line-height:1;letter-spacing:.16em;text-transform:uppercase;color:var(--on-ink);text-decoration:none;animation:mk-up 1s .8s cubic-bezier(.2,.7,.2,1) both}
+.hero-listen .hl-pl{flex:none;width:22px;height:22px;border:1px solid rgba(255,255,255,.5);border-radius:50%;display:grid;place-items:center;color:var(--gold,#c8a46a);padding-left:2px;transition:border-color .25s,background .25s}
+.hero-listen:hover .hl-pl,.hero-listen:focus-visible .hl-pl{border-color:var(--gold,#c8a46a);background:rgba(200,164,106,.14)}
+.hero-listen:focus-visible{outline:1px solid var(--gold,#c8a46a);outline-offset:6px}

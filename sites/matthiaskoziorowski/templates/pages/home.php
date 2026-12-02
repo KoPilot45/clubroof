@@ -15,6 +15,9 @@ $L = current_lang();
     <p class="hero-quote"><?= $L === 'en' ? '“' : '„' ?><?= mk((string)$hero['quote']) ?><?= $L === 'en' ? '”' : '“' ?></p>
     <p class="hero-src"><?= e($hero['quote_source']) ?></p>
 <?php endif; ?>
+<?php if (trim((string)$hero['listen_label']) !== ''): ?>
+    <a class="hero-listen" href="<?= e(AR_BASE . page_path($L, 'media')) ?>"><span class="hl-pl" aria-hidden="true"><svg width="7" height="8" viewBox="0 0 11 12"><path d="M1 1l9 5-9 5z" fill="currentColor"/></svg></span><span><?= e($hero['listen_label']) ?></span></a>
+<?php endif; ?>
   </div>
 <?php if ($nextEvent): ?>
   <div class="hero-next"><?= e($hero['next_label']) ?><br><b><?= e(date_wd((int)$nextEvent['_start'])) ?> · <?= e(event_title($nextEvent)) ?></b><?php if ($nextEvent['location'] !== ''): ?><br><?= e(explode(',', (string)$nextEvent['location'])[0]) ?><?php endif; ?></div>

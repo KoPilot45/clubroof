@@ -150,7 +150,7 @@ if ($cacheable) {
 /** Beschriftungen, die nie leer sein dürfen: leer = Standardtext. */
 $fill = function (array $vals, string $grp): array {
     foreach (schema()['groups'][$grp]['fields'] as $fd) {
-        if (!empty($fd['dict']) && trim((string)($vals[$fd['key']] ?? '')) === '') {
+        if (!empty($fd['dict']) && in_array(trim((string)($vals[$fd['key']] ?? '')), ['', (string)($fd['default'] ?? '')], true)) {
             $vals[$fd['key']] = tr_default((string)($fd['default'] ?? ''));
         }
     }

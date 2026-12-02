@@ -38,7 +38,7 @@ function ui_en(): array
 function ui_en_defaults(): array
 {
     return [
-        'Zum Inhalt springen' => 'Skip to content', 'Nächster Termin' => 'Next performance', 'Über Matthias' => 'About Matthias',
+        'Zum Inhalt springen' => 'Skip to content', 'Hörproben' => 'Audio samples', 'Nächster Termin' => 'Next performance', 'Über Matthias' => 'About Matthias',
         'Ein deutscher Tenor aus Essen' => 'A German tenor from Essen', 'Zur Vita' => 'To the biography', 'Pressestimmen' => 'Reviews',
         'Weitere Pressestimmen' => 'More reviews', 'Kommende Auftritte' => 'Upcoming performances', 'Alle Auftritte' => 'All performances',
         'Zum Repertoire' => 'To the repertoire', 'Vergangene Auftritte ansehen' => 'View past performances', 'Zum YouTube-Kanal' => 'To the YouTube channel',
