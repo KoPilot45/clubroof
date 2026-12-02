@@ -437,6 +437,24 @@
     items.forEach(function (el) { el.classList.add('pl-anim'); io.observe(el); });
   })();
 
+  // Repertoire: Tabellenzeilen gleiten beim Erscheinen sanft von oben nach unten ein (kleiner Versatz zwischen den Zeilen)
+  (function () {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var rows = $$('table.rep tbody tr');
+    if (reduce || !rows.length || !('IntersectionObserver' in window)) { return; }
+    var io = new IntersectionObserver(function (entries) {
+      var k = 0;
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) { return; }
+        e.target.style.setProperty('--td', (Math.min(k, 12) * 0.045).toFixed(3) + 's');
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+        k++;
+      });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.1 });
+    rows.forEach(function (tr) { tr.classList.add('rp-anim'); io.observe(tr); });
+  })();
+
   // Kontaktformular: unsichtbare Rechenaufgabe gegen Spam-Programme. Startet beim ersten Tippen, beim Absenden wird bei Bedarf kurz gewartet.
   (function () {
     var form = $('#formular');

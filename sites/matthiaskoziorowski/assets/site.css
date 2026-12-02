@@ -505,7 +505,7 @@ img{animation:mk-fade .9s ease both}
 #kalender{scroll-margin-top:calc(var(--hd) + 24px)}
 /* Repertoire: Wechsel zwischen den Listen */
 @keyframes tabin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-@keyframes rowin{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+@keyframes rowin{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
 .rep-panel.tab-in{animation:tabin .45s cubic-bezier(.2,.7,.2,1) both}
 .rep-panel.tab-in .rep-row,.rep-panel.tab-in tr{animation:rowin .4s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0) * 22ms)}
 .tab{position:relative;overflow:hidden}
@@ -707,3 +707,12 @@ img{animation:mk-fade .9s ease both}
 .pl-anim .pl-m,.pl-anim .pl-q{opacity:.01;transform:translateX(-10px);transition:opacity .6s ease var(--td,0s),transform .7s cubic-bezier(.2,.7,.2,1) var(--td,0s)}
 .pl-anim.in .pl-m,.pl-anim.in .pl-q{opacity:1;transform:none}
 .pl-anim .pl-q{transition-delay:calc(var(--td,0s) + .08s)}
+
+/* Repertoire: Zeilen gleiten beim Erscheinen sanft nach unten ein */
+.rp-anim{opacity:.01;transform:translateY(-10px);transition:opacity .5s ease var(--td,0s),transform .6s cubic-bezier(.2,.7,.2,1) var(--td,0s)}
+.rp-anim.in{opacity:1;transform:none}
+/* Zeitstrahl: die Punkte liegen über der Linie */
+.tl-i{z-index:1}
+.tl-anim::after{z-index:0}
+/* Media: Fotohinweis in der normalen Schriftgröße der Seite */
+.credit-top{font-size:1em;margin:-4px 0 24px}
