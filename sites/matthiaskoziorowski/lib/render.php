@@ -485,11 +485,17 @@ function build_jsonld_page(string $route, array $seo, array $site, array $social
     }
     // Videos
     if ($route === 'media') {
+        // Google verlangt Datum MIT Uhrzeit und Zeitzone (ISO 8601); fehlt das Datum, gilt das letzte Aktualisieren des Eintrags
+        $uploadDate = function (array $v): string {
+            $d = (string)($v['yt_date'] ?? '');
+            $ts = preg_match('~^\d{4}-\d{2}-\d{2}$~', $d) ? strtotime($d . ' 00:00:00') : false;
+            return date('c', $ts !== false ? $ts : ((int)($v['_updated'] ?? 0) ?: time()));
+        };
         foreach (array_slice(videos_shown(), 0, 25) as $v) {
             $th = trim((string)$v['thumb']) !== '' ? abs_url(upload_url((string)$v['thumb'])) : 'https://i.ytimg.com/vi/' . $v['yt_id'] . '/hqdefault.jpg';
             $graph[] = [
                 '@type' => 'VideoObject', 'name' => $v['_title'], 'description' => $v['_title'] . ' – ' . $name,
-                'thumbnailUrl' => $th, 'uploadDate' => preg_match('~^\d{4}-\d{2}-\d{2}$~', (string)$v['yt_date']) ? $v['yt_date'] : '',
+                'thumbnailUrl' => $th, 'uploadDate' => $uploadDate($v),
                 'embedUrl' => 'https://www.youtube-nocookie.com/embed/' . $v['yt_id'], 'contentUrl' => 'https://www.youtube.com/watch?v=' . $v['yt_id'],
                 'publisher' => ['@id' => $pid],
             ] + (preg_match('~^PT(\\d+H)?(\\d+M)?(\\d+S)?$~', (string)($v['duration'] ?? '')) ? ['duration' => $v['duration']] : []);
