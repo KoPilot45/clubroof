@@ -1,0 +1,24 @@
+# antoniarueller.de – vorgemerkte Änderungen (noch nicht umgesetzt)
+
+Stand: 18.12.2026. Diese Punkte sind abgestimmt, aber **noch nicht im Code**. Umgesetzt wird erst auf ausdrückliche Ansage.
+
+## 1. Beitragskacheln ohne Bild (abgestimmt)
+- Die **Pinnwand bleibt** (angepinnte Papierkarten mit leichter Schräglage, Pin).
+- Anstelle des Beitragsbilds eine **einheitliche Petrol-Farbfläche** (Verlauf `#0B3F44` → `#1F5A60`, feine Innenkante) für alle Beiträge.
+- Die Art des Beitrags zeigt sich **nur im Muster und in einem blassen Zeichen**: Video = feine Linien + Kamera, Radio = Kreisbögen + Mikrofon, Online = Punktraster + Textzeilen, Magazin = Schraffur + Heft.
+- Auf der Fläche: Rubrik (klein, Mono), **Titel deutlich größer** (Serif, bis 34 px Desktop, 30 px Handy), **Logo der Redaktion** auf heller Plakette. Darunter wie bisher Beschreibung, Nummer, Datum, Link (ebenfalls etwas größer, Beschreibung 15 px).
+- Logo je Redaktion im Backend hinterlegen (Wiederverwendung für alle Beiträge der Redaktion); ohne Logo erscheint der Name als Text.
+- Mockup: „Beitragskacheln: Petrol mit Zeichen“ (Variante 3 „Dunkel mit Zeichen“, in Petrol).
+
+## 2. Hervorgehobener Beitrag (abgestimmt)
+- **Bisheriges Design** (Stil „Dunkle Fläche“) bleibt: Kopfzeile, Rubrik mit Strich, große Schlagzeile, Anreißer, Trennlinie, Knopf.
+- Das **Bild rechts entfällt** und wird durch das **passende Icon** der Art des Beitrags ersetzt (groß, in Mint, an der Stelle des Bildes; Handy: klein oben).
+- **Logo der Redaktion** links unten anstelle des Redaktionsnamens (Plakette); Icon zusätzlich klein im Knopf.
+- **Feines Muster** auf der Petrol-Fläche je Art (Linien, Kreisbögen, Punkte, Schraffur) plus sanfter Lichtverlauf oben rechts. Alternative Anordnung: Icon als großes blasses Wasserzeichen.
+- Die Stile „Plakat“ und „Schlicht“ des Hervorgehobenen Beitrags müssen dann dieselbe Farbfläche statt des Bildes nutzen.
+
+## 3. Login-Härtung (erst zum Livegang)
+Passwort zuerst, dann Code; Passwortpflicht (bestehende Konten beim ersten Login nach dem Update zum Setzen des Passworts auffordern); Einladungslink für neue Konten; Rechenaufgabe vorerst weglassen. Zusammen mit Statistik zurücksetzen und `noindex` ausschalten.
+
+## 4. Über mich ohne Bild, neues Foto bei „Schreib mir“ (Mockups in Arbeit)
+Das Porträt entfällt im Bereich „Über mich“; das neue Foto (Antonia, grüne Wand, Kinn auf die Hand gestützt, Hochformat) wird am Ende bei „Schreib mir“ platziert. Mockups zu beiden Bereichen liegen vor; Entscheidung steht aus.
