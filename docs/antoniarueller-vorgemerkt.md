@@ -31,3 +31,8 @@ Die Abschnittszeilen (Kapitelzähler „01 / 04“, Titel, Segmente, durchgehend
 
 ## 7. Logoleiste unter dem Hero (abgestimmt)
 Die Logoleiste (Radio Bremen, ARD, Good News Magazin, ARD-Hauptstadtstudio, Y-Kollektiv, WELT, WDR, heute-show, Radio Bochum, WAZ) wird aus dem Bereich „Stationen“ **entfernt** und **direkt unter dem Hero** platziert: grau und dezent, eine Zeile über die Inhaltsbreite, darunter die Haarlinie als Trenner zum nächsten Abschnitt. Handy: umbrechend, zentriert. Die Logos bleiben im Backend dort gepflegt, wo sie jetzt sind (Stationen/Logos); nur die Darstellung zieht um.
+
+## 8. Entscheidungen vom 18.12.2026 (ergänzen und ersetzen frühere Punkte)
+- **Stil-Auswahl entfällt komplett** (Backend „Seite & Design → Stile“, Gruppe `stile`, Registry `lib/styles.php`, alle Alternativ-Vorlagen unter `templates/sections/stile/`, Stylesheets `assets/stile/`, Vorschaubilder, `tools/stil-vorschau.js`, Tests und Doku). **Der aktuelle Stil ist fix**, und zwar die hier abgestimmten Designs (Hero Vollbild, Hervorgehobener Beitrag „Dunkle Fläche“ mit Icon/Logo/Muster, Pinnwand-Kacheln mit Farbfläche, Über mich „Aufgeräumt“, Kontakt mit Foto). Hero-Stile Kreis/Bogen/Sucher, Beitragslisten-Stile, Über-mich- und Kontakt-Alternativen entfallen damit ebenso wie die Alternativen bei Abschnittszeile, Leitfragen, Schnittplatz, Podcast, Lebenslauf, Off the record.
+- **Navigation:** Nummern („01 Über mich …“) entfallen (Desktop und Handy-Menü), stattdessen ggf. dezente Trennstriche zwischen den Menüpunkten.
+- **Redaktionen zentral:** Neue Liste „Redaktionen“ im Backend (Name, Logo). Referenzen, Stationen (Lebenslauf) und die Logoleiste im Hero wählen ihre Redaktion(en) daraus aus.
