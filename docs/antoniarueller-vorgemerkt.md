@@ -23,5 +23,5 @@ Passwort zuerst, dann Code; Passwortpflicht (bestehende Konten beim ersten Login
 ## 4. Über mich ohne Bild, neues Foto bei „Schreib mir“ (Layout „Aufgeräumt“ gewählt)
 Das Porträt entfällt im Bereich „Über mich“; das neue Foto (Antonia, grüne Wand, Kinn auf die Hand gestützt, Hochformat) wird am Ende bei „Schreib mir“ platziert. Layout: Überschrift groß, Text und Sprachen nebeneinander, darunter die Crossmedial-Kacheln; Kontakt links „Schreib mir.“ mit Knöpfen, rechts das Foto. **Es werden nur Layout und Foto geändert, nicht die Inhalte** (Mockup mit den Texten der Live-Seite).
 
-## 5. Hero mit vollflächigem Bild (Mockups liegen vor, Entscheidung steht aus)
-Neues Querformat-Foto (Arme verschränkt, grüne Wand) füllt den Hero vollflächig. Drei Entwürfe: 1 Bild pur mit zartem Petrol-Schleier, 2 Petrol-Verlauf von links, 3 Papier-Tafel unten links. Handy: Foto oben, Text darunter.
+## 5. Hero mit vollflächigem Bild (abgestimmt: Variante „Bild pur“)
+Das neue Querformat-Foto (Arme verschränkt, grüne Wand) füllt den Hero vollflächig, mit zartem Petrol-Schleier von links für die Lesbarkeit (kleine Texte wie „Aktuell“ bei der Umsetzung auf Kontrast prüfen). **Die obere Zeile (00 / 04, Intro, Segmente, Rolle) entfällt.** „Redakteurin & Reporterin · Bremen“ steht unter dem Schriftzug „Antonia Rüller“, „Rüller“ wird nicht mehr eingerückt. Darunter Anreißer und „Aktuell“. Handy: Foto oben, Text darunter auf Petrol.
