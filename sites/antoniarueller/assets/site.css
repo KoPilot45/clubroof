@@ -683,7 +683,7 @@ a.top-l.on>span:last-child{color:var(--accent);border-bottom-color:var(--accent)
 .tl-tip .tt-fl img{width:100%;height:auto;min-height:0;max-height:44px;object-fit:contain;background:var(--paper);padding:5px 7px;border:0;border-radius:3px}
 
 /* ===== Über mich: aufgeräumt, ohne Porträt ===== */
-.about{display:flex;flex-direction:column;gap:0}
+.about{display:flex;flex-direction:column;flex-wrap:nowrap;gap:0}
 .about-h{max-width:17em;margin:0 0 34px}
 .about-grid{display:block}
 .about-grid.has-lang{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.6fr);gap:56px;align-items:start}
