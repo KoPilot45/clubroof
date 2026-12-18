@@ -635,7 +635,8 @@ a.top-l.on>span:last-child{color:var(--accent);border-bottom-color:var(--accent)
 /* ===== Logoleiste unter dem Hero ===== */
 .logobar{max-width:1440px;margin:0 auto;padding:0 48px}
 .logobar ul{list-style:none;margin:0;padding:34px 0;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:20px 22px}
-.logobar img{display:block;height:26px;width:auto;max-width:112px;min-width:0;object-fit:contain;flex:0 1 auto;filter:grayscale(1) brightness(.55) contrast(1.1);opacity:.78}
+.logobar img{display:block;height:26px;width:auto;max-width:112px;min-width:0;object-fit:contain;flex:0 1 auto;filter:grayscale(1) brightness(.55) contrast(1.1);opacity:.78;transition:filter .3s,opacity .3s}
+@media (hover:hover){.logobar img:hover{filter:none;opacity:1}}
 
 /* ===== Navigation ohne Nummern, dezente Trennstriche ===== */
 .ar-nav{gap:0}
@@ -693,7 +694,7 @@ a.top-l.on>span:last-child{color:var(--accent);border-bottom-color:var(--accent)
 
 /* ===== Kontakt: Text links, Foto rechts ===== */
 .ar-root main>section.ks{padding-bottom:48px}
-.kg{display:grid;grid-template-columns:minmax(0,1fr);gap:56px;align-items:end}
+.kg{display:grid;grid-template-columns:minmax(0,1fr);gap:56px;align-items:center}
 .kg.has-ph{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}
 .k-h{margin:0 0 14px;line-height:.92}
 .ar-schreib{font-size:calc(clamp(60px,9vw,132px) * var(--fs-d,1));letter-spacing:-.03em;line-height:.92}
