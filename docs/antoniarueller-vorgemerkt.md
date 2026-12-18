@@ -25,3 +25,6 @@ Das Porträt entfällt im Bereich „Über mich“; das neue Foto (Antonia, grü
 
 ## 5. Hero mit vollflächigem Bild (abgestimmt: Variante „Bild pur“)
 Das neue Querformat-Foto (Arme verschränkt, grüne Wand) füllt den Hero vollflächig, mit zartem Petrol-Schleier von links für die Lesbarkeit (kleine Texte wie „Aktuell“ bei der Umsetzung auf Kontrast prüfen). **Die obere Zeile (00 / 04, Intro, Segmente, Rolle) entfällt.** „Redakteurin & Reporterin · Bremen“ steht unter dem Schriftzug „Antonia Rüller“, „Rüller“ wird nicht mehr eingerückt. Darunter Anreißer und „Aktuell“. Handy: Foto oben, Text darunter auf Petrol.
+
+## 6. Trenner zwischen den Abschnitten (abgestimmt: Haarlinie)
+Die Abschnittszeilen (Kapitelzähler „01 / 04“, Titel, Segmente, durchgehende Linie, ggf. TC-Angabe) entfallen **auf der gesamten Seite**. Zwischen den Abschnitten steht nur noch eine **Haarlinie**: 1 px in der Sandfarbe der Seite (`--line`, `#CDBBA3`), über die Inhaltsbreite, mit großzügigem Abstand (Desktop ca. 88 px oben und unten, Handy ca. 56 px). Betroffen: Über mich, Arbeiten, Stationen, Kontakt (Hero und Hervorgehobener Beitrag ohne Zeile). Der Kapitelzähler-Stil (Stil „Abschnittszeile“) wird damit hinfällig bzw. muss in der Auswahl neu bewertet werden.
