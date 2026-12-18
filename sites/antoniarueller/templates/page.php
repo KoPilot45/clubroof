@@ -41,7 +41,6 @@ $arbeitenOn = $featured ? 'feat' : 'show';
 <?php require __DIR__ . '/favicon.php'; ?>
 <link rel="stylesheet" href="<?= AR_BASE ?>/assets/site.css?v=<?= @filemtime(AR_ROOT . '/assets/site.css') ?>">
 <?= font_head($typo) ?><?= color_head($colors) ?>
-<?= style_links() ?>
 <?php if ($jsonld !== ''): ?><script type="application/ld+json"><?= $jsonld ?></script><?php endif; ?>
 </head>
 <body>
@@ -53,7 +52,7 @@ $arbeitenOn = $featured ? 'feat' : 'show';
 <a class="top-l" href="#" data-top><?= rec_dot() ?><span><?= e($site['header_label']) ?></span></a>
 <nav class="ar-nav" aria-label="<?= tr('Hauptnavigation') ?>">
 <?php foreach ($nav as $n): if (!$n['desktop']) { continue; } $nDesktop++; ?>
-<a href="#<?= e($n['anchor']) ?>" data-nav="<?= e($n['anchor']) ?>"><?= sprintf('%02d', $nDesktop) ?> <?= e($n['label']) ?></a>
+<a href="#<?= e($n['anchor']) ?>" data-nav="<?= e($n['anchor']) ?>"><?= e($n['label']) ?></a>
 <?php endforeach; ?>
 </nav>
 <span class="lang-switch" role="group" aria-label="<?= current_lang() === 'en' ? 'Language' : 'Sprache' ?>"><a data-ev="lang" data-k="de" href="<?= e(lang_url('de', $page)) ?>" hreflang="de" lang="de"<?= current_lang() === 'de' ? ' aria-current="true"' : '' ?>>DE</a><a data-ev="lang" data-k="en" href="<?= e(lang_url('en', $page)) ?>" hreflang="en" lang="en"<?= current_lang() === 'en' ? ' aria-current="true"' : '' ?>>EN</a></span>
@@ -64,34 +63,31 @@ $arbeitenOn = $featured ? 'feat' : 'show';
 </header>
 
 <main id="inhalt">
-<?php if ($__tpl = style_template('hero')): include $__tpl; else: ?>
-<section class="ar-hero" aria-label="<?= e(tr($sec['intro_label'])) ?>">
-<?= hero_head($sec, $hero) ?>
-<h1 aria-label="<?= e(trim($hero['first'] . ' ' . $hero['last'])) ?>">
-<span class="h1-first" aria-hidden="true"><span class="h1-in"><?= e($hero['first']) ?></span></span>
-<span class="h1-last" aria-hidden="true"><span class="h1-in"><?= e($hero['last']) ?></span></span>
-</h1>
-<div class="hero-copy">
-<?php if ($hero['lead'] !== ''): ?><p class="hero-lead"><?= e($hero['lead']) ?></p><?php endif; ?>
-<?php $nl = array_values(array_filter(array_map('trim', explode("\n", $hero['now_lines'])))); if ($nl): ?>
-<div class="hero-now"><span class="muted"><?= e($hero['now_label']) ?></span><?php foreach ($nl as $l): ?><span><?= e($l) ?></span><?php endforeach; ?></div>
-<?php endif; ?>
-</div>
-<div class="ar-hero-media">
-<span class="ar-hero-circle" aria-hidden="true"></span>
-<?php if (upload_url($hero['photo']) !== ''): ?><?php $hv = img_width_set((string)$hero['photo']); ?><img class="ar-hero-img" src="<?= e(upload_url($hero['photo'])) ?>"<?= $hv ? ' srcset="' . e($hv['srcset']) . '" sizes="(max-width: 899px) 347px, 416px"' : '' ?><?= img_attrs($hero['photo']) ?> alt="<?= e($hero['photo_alt']) ?>" fetchpriority="high" decoding="async"><?php endif; ?>
-</div>
-</section>
-<?php endif; ?>
+<?php include __DIR__ . '/sections/hero.php'; ?>
 
-<?php if (!in_array(style_of('hero'), ['sucher', 'bogen'], true)): ?><div class="cutband" aria-hidden="true"></div><?php endif; ?>
+<?php
+// Abschnitte, getrennt durch eine Haarlinie (nur zwischen sichtbaren Abschnitten)
+$sdiv = '<div class="sdiv" role="separator"></div>';
+$parts = [];
+foreach ($sectionOrder as $secId) {
+    ob_start();
+    include __DIR__ . '/sections/' . $secId . '.php';
+    $html = trim((string)ob_get_clean());
+    if ($html !== '') {
+        $parts[] = $html;
+    }
+}
+echo implode("\n" . $sdiv . "\n", $parts), "\n";
+if ($parts && $sec['on_contact']) {
+    echo $sdiv, "\n";
+}
+?>
 
-<?php foreach ($sectionOrder as $secId): include __DIR__ . '/sections/' . $secId . '.php'; endforeach; ?>
-
-<section id="kontakt" class="ks ks-<?= style_of('contact') ?>" aria-label="<?= e(tr($sec['contact_label'])) ?>" style="padding-top:176px;padding-bottom:48px">
+<section id="kontakt" class="ks" aria-label="<?= e(tr($sec['contact_label'])) ?>">
 <?php if ($sec['on_contact']): ?>
-<?php if ($__tpl = style_template('contact')) { include $__tpl; } else { ?>
-<?= sec_head($no['contact'], $sec['contact_label'], $contact['right'], '0') ?>
+<?php $kPhoto = upload_url((string)$contact['photo']); ?>
+<div class="kg<?= $kPhoto !== '' ? ' has-ph' : '' ?>">
+<div class="kg-l">
 <h2 class="k-h"><span class="ar-schreib"><?= e($contact['h1']) ?></span></h2>
 <p class="k-intro"><?= e($contact['intro']) ?></p>
 <div class="k-btns">
@@ -99,10 +95,15 @@ $arbeitenOn = $featured ? 'feat' : 'show';
 <?php foreach ($social as $so): ?><a class="btn-ghost btn-lg" data-ev="social" data-k="<?= e(trim((string)preg_replace('~[^a-z0-9]+~', '-', strtolower($so['label'])), '-') ?: 'profil') ?>" href="<?= e($so['url']) ?>" target="_blank" rel="me noopener noreferrer"><?= e($so['label']) ?> <span aria-hidden="true">↗</span></a><?php endforeach; ?>
 </div>
 <p class="mailnote" id="mailnote" aria-live="polite" hidden></p>
-<?php } ?>
+</div>
+<?php if ($kPhoto !== ''): ?>
+<figure class="kg-ph"><?php $kv = img_width_set((string)$contact['photo'], [480, 720]); ?><img src="<?= e($kPhoto) ?>"<?= $kv ? ' srcset="' . e($kv['srcset']) . '" sizes="(max-width: 860px) 320px, 420px"' : '' ?><?= img_attrs((string)$contact['photo']) ?> alt="<?= e($contact['photo_alt']) ?>" loading="lazy" decoding="async" style="object-position:<?= e(focus_pos((string)($contact['photo_focus'] ?? ''))) ?>">
+<?php if (trim((string)$contact['photo_credit']) !== ''): ?><figcaption><?php $pcu = safe_url((string)$contact['photo_credit_url']); if ($pcu !== ''): ?><a class="foot-credit" href="<?= e($pcu) ?>" target="_blank" rel="noopener noreferrer"><?= e($contact['photo_credit']) ?></a><?php else: ?><?= e($contact['photo_credit']) ?><?php endif; ?></figcaption><?php endif; ?></figure>
+<?php endif; ?>
+</div>
 <?php endif; ?>
 <footer class="foot">
-<span><?= e($contact['copyright']) ?><?php if (trim((string)$contact['photo_credit']) !== ''): ?><?= trim((string)$contact['copyright']) !== '' ? ' · ' : '' ?><?php $pcu = safe_url((string)$contact['photo_credit_url']); if ($pcu !== ''): ?><a class="foot-credit" href="<?= e($pcu) ?>" target="_blank" rel="noopener noreferrer"><?= e($contact['photo_credit']) ?></a><?php else: ?><?= e($contact['photo_credit']) ?><?php endif; endif; ?></span>
+<span><?= e($contact['copyright']) ?><?php if (trim((string)$contact['photo_credit']) !== '' && ($sec['on_contact'] ? upload_url((string)$contact['photo']) === '' : true)): ?><?= trim((string)$contact['copyright']) !== '' ? ' · ' : '' ?><?php $pcu = safe_url((string)$contact['photo_credit_url']); if ($pcu !== ''): ?><a class="foot-credit" href="<?= e($pcu) ?>" target="_blank" rel="noopener noreferrer"><?= e($contact['photo_credit']) ?></a><?php else: ?><?= e($contact['photo_credit']) ?><?php endif; endif; ?></span>
 <span style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;background:var(--mute);display:inline-block"></span><?= e($contact['end_note']) ?></span>
 <span style="display:flex;gap:24px"><a href="<?= e(legal_url('impressum')) ?>"><?= e(tr($sec['foot_imprint'])) ?></a><a href="<?= e(legal_url('datenschutz')) ?>"><?= e(tr($sec['foot_privacy'])) ?></a></span>
 </footer>
@@ -116,7 +117,7 @@ $arbeitenOn = $featured ? 'feat' : 'show';
 <div class="menu-top"><span style="display:flex;align-items:center;gap:10px"><?= rec_dot() ?><?= e(tr($site['menu_label'])) ?></span>
 </div>
 <nav aria-label="<?= tr('Mobile Navigation') ?>"><ol>
-<?php $nMob = 0; foreach ($nav as $n): if (!$n['desktop']) { continue; } $nMob++; ?><li><a href="#<?= e($n['anchor']) ?>"><span class="mn"><?= sprintf('%02d', $nMob) ?></span><span class="ml"><?= e($n['label']) ?></span></a></li>
+<?php $nMob = 0; foreach ($nav as $n): if (!$n['desktop']) { continue; } $nMob++; ?><li><a href="#<?= e($n['anchor']) ?>"><span class="ml"><?= e($n['label']) ?></span></a></li>
 <?php endforeach; ?>
 </ol></nav>
 <?php if ($hasMail && $sec['on_contact'] && trim($contact['cta_label']) !== ''): ?><a class="btn-solid btn-block menu-cta" href="#kontakt" data-ev="mail" data-k="menue" data-mail="<?= e(AR_BASE) ?>/mail.php" style="margin-top:28px"><?= e($contact['cta_label']) ?> ↗</a><?php endif; ?>

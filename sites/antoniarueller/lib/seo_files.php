@@ -44,12 +44,12 @@ function content_last_modified(): int
     );
 }
 
-/** Originalbilder der Seite (Hero, Über mich, Beitragsbilder): nur vorhandene Dateien, ohne Größenvarianten und ohne ?v=. @return list<string> absolute Adressen */
+/** Originalbilder der Seite (Startbild, Kontaktfoto, Logos der Redaktionen): nur vorhandene Dateien, ohne Größenvarianten und ohne ?v=. @return list<string> absolute Adressen */
 function sitemap_images(): array
 {
-    $names = [(string)(setting('hero')['photo'] ?? ''), (string)(setting('about')['portrait'] ?? '')];
-    foreach (items_shown('clips') as $c) {
-        $names[] = (string)($c['still'] ?? '');
+    $names = [(string)(setting('hero')['photo'] ?? ''), (string)(setting('contact')['photo'] ?? '')];
+    foreach (items_shown('outlets') as $o) {
+        $names[] = (string)($o['logo'] ?? '');
     }
     $out = [];
     foreach ($names as $n) {
@@ -113,7 +113,7 @@ function llms_txt(): ?string
     if ($clips) {
         $md .= "## Ausgewählte Arbeiten\n\n";
         foreach ($clips as $c) {
-            $meta = implode(', ', array_filter([$c['outlet'], ($tracksLbl[$c['tl_track']] ?? ''), clip_date_label($c)]));
+            $meta = implode(', ', array_filter([outlet_name((string)$c['outlet']), ($tracksLbl[$c['tl_track']] ?? ''), clip_date_label($c)]));
             $md .= '- [' . str_replace(['[', ']'], '', $c['title']) . '](' . safe_url($c['url']) . ')' . ($meta ? ' – ' . $meta : '') . ($c['desc'] ? ': ' . $c['desc'] : '') . "\n";
         }
         $md .= "\n";

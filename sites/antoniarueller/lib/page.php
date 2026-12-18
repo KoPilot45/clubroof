@@ -110,7 +110,19 @@ $nav = items_shown('nav');
 $questions = items_shown('questions');
 $tracks = items('tracks');
 $episodes = array_values(array_filter(items('episodes'), fn($e) => $e['published']));
-$cvRows = items_shown('cv');
+$outletList = items_shown('outlets');
+$outletById = [];
+foreach ($outletList as $o) {
+    $outletById[(string)$o['_id']] = $o;
+}
+$cvRows = array_map(function ($r) use ($outletById) {
+    $o = $outletById[(string)$r['outlet']] ?? null;
+    $r['_logo'] = $o ? (string)$o['logo'] : '';
+    if (trim((string)$r['org']) === '') {
+        $r['org'] = $o ? (string)$o['name'] : '';
+    }
+    return $r;
+}, items_shown('cv'));
 $before = items_shown('before');
 $cross = items_shown('crossmedia');
 $langs = items_shown('languages');
@@ -133,6 +145,12 @@ foreach ($clips as $i => $c) {
     $tk = $trackByCode[$c['tl_track']] ?? null;
     $c['medium'] = $tk['icon'] ?? 'text';
     $c['_cat'] = $tk['label'] ?? '';
+    $c['_pat'] = clip_pattern((string)$c['medium']);
+    // Redaktion: Name und Logo aus der Liste „Redaktionen“ (älterer Freitext bleibt als Name)
+    $ov = trim((string)$c['outlet']);
+    $oo = $outletById[$ov] ?? null;
+    $c['_logo'] = $oo ? (string)$oo['logo'] : '';
+    $c['outlet'] = $oo ? (string)$oo['name'] : (ctype_digit($ov) ? '' : $ov);
     // Beitrag selbst gehostet: Bilder (Lightbox) oder PDF (neuer Tab)
     $c['gallery'] = array_values(array_filter((array)$c['gallery'], fn($g) => !str_ends_with((string)($g['f'] ?? ''), '.pdf')));
     $c['_hosted'] = $c['link_mode'] === 'hosted' && $c['hosted_kind'] !== 'pdf' && $c['gallery'];
@@ -159,6 +177,16 @@ foreach ($clips as $c) {
 }
 
 $cvGroups = cv_groups($cvRows);
+// Logoleiste unter dem Startbild: gewählte Redaktionen mit Logo, in der Reihenfolge der Redaktionen-Liste
+$logoBar = [];
+if (!empty($hero['logo_bar'])) {
+    $pick = array_filter(explode(',', (string)$hero['logo_outlets']), 'strlen');
+    foreach ($outletList as $o) {
+        if (in_array((string)$o['_id'], $pick, true) && upload_url((string)$o['logo']) !== '') {
+            $logoBar[] = $o;
+        }
+    }
+}
 // Abschnitte ein-/ausblenden: Menüpunkte ausgeblendeter Abschnitte entfallen
 $showCv = $cvGroups && $sec['on_cv'];
 // Sichtbare Abschnitte (verschiebbare, in der gewählten Reihenfolge) und Nummern der REC-Zeilen
@@ -168,8 +196,6 @@ $visSec = [
     'about' => (bool)$sec['on_about'], 'cv' => (bool)$showCv, 'off' => (bool)($off && $sec['on_off']),
 ];
 $sectionOrder = array_values(array_filter(layout_order($layout), fn($id) => $visSec[$id]));
-$no = layout_numbers(array_merge($sectionOrder, $sec['on_contact'] ? ['contact'] : []));
-$GLOBALS['ar_no_total'] = $no ? max(array_map('intval', $no)) : 1;
 $vis = [
     'arbeiten' => $visSec['arbeiten'], 'podcast' => (bool)($episodes && $sub['podcast']), 'ueber' => $visSec['about'], 'lebenslauf' => $visSec['cv'], 'offtherecord' => $visSec['off'],
     'kontakt' => (bool)$sec['on_contact'],

@@ -640,56 +640,78 @@ foreach (q("SELECT id FROM ar_items WHERE coll = 'cv' AND data LIKE '%Testorg%'"
     req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'purge', 'id' => $row['id']]);
 }
 
-echo "Vorschaubild bei Referenzen\n";
+echo "Redaktionen und Beitragskacheln\n";
 $ef = req('GET', "$base/admin/?p=edit&c=clips")['body'];
-ok(str_contains($ef, 'Vorschaubild (optional)') && str_contains($ef, 'Bildnachweis (optional)') && !str_contains($ef, 'Standbild'), 'Backend: „Vorschaubild“ und „Bildnachweis“');
-$r = req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'save_item', 'coll' => 'clips', 'title' => 'Vorschaubild-Test', 'medium' => 'text', 'tl_track' => 'T1', 'published' => '1', 'new_tab' => '1', 'link_text' => 'x', 'still_credit' => 'Bild: <Test>', 'still_focus' => '40,25', 'mode' => 'publish', 'still' => new CURLFile($root . '/seed-assets/antonia-portrait.jpg', 'image/jpeg', 'v.jpg')], true);
+ok(preg_match('~<select[^>]*name="outlet"~', $ef) === 1 && !str_contains($ef, 'name="still"') && !str_contains($ef, 'name="still_credit"'), 'Referenz: Redaktion als Auswahl, keine Bildfelder');
+$ocf = req('GET', "$base/admin/?p=edit&c=outlets")['body'];
+ok(str_contains($ocf, 'name="name"') && str_contains($ocf, 'data-logo'), 'Redaktion: Name und Logo');
+ok(str_contains(req('GET', "$base/admin/")['body'], 'p=list&amp;c=outlets') || str_contains(req('GET', "$base/admin/")['body'], 'c=outlets'), 'Hauptmenüpunkt „Redaktionen“');
+$lgf = tempnam(sys_get_temp_dir(), 'lg') . '.png';
+$lim = imagecreatetruecolor(600, 200);
+imagesavealpha($lim, true);
+imagealphablending($lim, false);
+imagefill($lim, 0, 0, imagecolorallocatealpha($lim, 0, 0, 0, 127));
+imagefilledrectangle($lim, 100, 50, 499, 149, imagecolorallocatealpha($lim, 20, 20, 200, 0));
+imagepng($lim, $lgf);
+$ulo = json_decode(req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'upload_image', 'kind' => 'logo', 'file' => new CURLFile($lgf, 'image/png', 'Test Sender.png')], true)['body'], true);
+ok(!empty($ulo['ok']), 'Logo der Redaktion hochgeladen');
+req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'save_item', 'coll' => 'outlets', 'name' => 'Testsender <b>', 'logo_pick' => (string)$ulo['name'], 'published' => '1', 'mode' => 'publish']);
+$oid = (int)q("SELECT id FROM ar_items WHERE coll = 'outlets' AND data LIKE '%Testsender%'")->fetchColumn();
+ok($oid > 0, 'Redaktion gespeichert');
+foreach (['V1' => 'lines', 'A1' => 'arcs', 'T1' => 'dots'] as $trk => $pat) {
+    req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'save_item', 'coll' => 'clips', 'title' => 'Kachel-Test ' . $trk, 'tl_track' => $trk, 'outlet' => (string)$oid, 'published' => '1', 'new_tab' => '1', 'link_text' => 'x', 'mode' => 'publish']);
+}
 $vp = req('GET', "$base/")['body'];
-ok($r['code'] === 302 && preg_match('~<span class="cl-fig"><img src="[^"]*/uploads/(v/)?[a-z0-9.-]+\.webp(\?v=\d+)?"[^>]*loading="lazy"[^>]*object-position:40% 25%~', $vp) === 1, 'Kachel zeigt Vorschaubild mit Fokuspunkt');
-ok(str_contains($vp, 'Bild: &lt;Test&gt;') && !str_contains($vp, 'Bild: <Test>'), 'Bildnachweis steht maskiert auf der Kachel');
-ok(substr_count($vp, 'data-txt="1"') >= 1 && substr_count($vp, 'class="cl-pin"') >= 5, 'Beiträge ohne Bild werden zur Textkachel, jede Kachel trägt einen Pin');
-foreach (q("SELECT id FROM ar_items WHERE coll = 'clips' AND data LIKE '%Vorschaubild-Test%'")->fetchAll() as $row) {
+ok(str_contains($vp, 'class="cl-fld" data-pat="lines"') && str_contains($vp, 'class="cl-fld" data-pat="arcs"') && str_contains($vp, 'class="cl-fld" data-pat="dots"'), 'Kachel: Muster je Art (Video Linien, Radio Kreisbögen, Online Punkte)');
+ok(!str_contains($vp, 'class="cl-fig"') && !str_contains($vp, 'cl-cred'), 'keine Bildkacheln mehr');
+ok(preg_match('~<span class="lgp"><img src="[^"]*' . preg_quote((string)$ulo['name'], '~') . '[^"]*"[^>]*alt="Testsender &lt;b&gt;"~', $vp) === 1, 'Logo der Redaktion auf heller Plakette, Name maskiert');
+ok(substr_count($vp, 'class="cl-pin"') >= 5, 'jede Kachel trägt einen Pin');
+// Editor-Hinweis zeigt das Logo
+ok(preg_match('~data-tip-title="Kachel-Test V1"[^>]*data-tip-outlet="Testsender &lt;b&gt;"[^>]*data-tip-img="[^"]*' . preg_quote((string)$ulo['name'], '~') . '~', $vp) === 1, 'Schnittplatz-Hinweis: Redaktion und Logo');
+// Logoleiste unter dem Startbild
+$heroO = setting('hero', true);
+save_setting('hero', array_merge($heroO, ['logo_bar' => true, 'logo_outlets' => (string)$oid]), 'test', true);
+clear_page_cache();
+$lb = req('GET', "$base/")['body'];
+ok(preg_match('~<div class="logobar"><ul[^>]*>\s*<li><img src="[^"]*' . preg_quote((string)$ulo['name'], '~') . '[^"]*"[^>]*alt="Testsender &lt;b&gt;"[^>]*></li>\s*</ul></div>~', $lb) === 1, 'Logoleiste zeigt genau die gewählten Redaktionen');
+save_setting('hero', array_merge($heroO, ['logo_bar' => false]), 'test', true);
+clear_page_cache();
+ok(!str_contains(req('GET', "$base/")['body'], 'class="logobar"'), 'Logoleiste lässt sich ausschalten');
+$hf = req('GET', "$base/admin/?p=group&g=hero")['body'];
+ok(str_contains($hf, 'name="logo_bar"') && str_contains($hf, 'name="logo_outlets[]"') && str_contains($hf, 'Testsender'), 'Hero-Bereich: Schalter und Auswahl der Redaktionen');
+save_setting('hero', $heroO, 'test', true);
+// Station mit Redaktion: Name wird übernommen
+req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'save_item', 'coll' => 'cv', 'org' => '', 'outlet' => (string)$oid, 'role' => 'Autorin', 'from' => '2031-05', 'mode' => 'publish']);
+ok((int)q("SELECT COUNT(*) FROM ar_items WHERE coll = 'cv' AND data LIKE '%Testsender%'")->fetchColumn() === 1, 'Station: Anzeigename leer = Name der Redaktion');
+$ec = req('GET', "$base/admin/?p=edit&c=cv")['body'];
+ok(preg_match('~<select[^>]*name="outlet"~', $ec) === 1 && !str_contains($ec, 'data-logo') && str_contains($ec, 'Anzeigename'), 'Station: Redaktion wählen, kein eigenes Logo-Feld');
+foreach (q("SELECT id FROM ar_items WHERE (coll = 'clips' AND data LIKE '%Kachel-Test%') OR (coll = 'cv' AND data LIKE '%Testsender%')")->fetchAll() as $row) {
     req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'trash', 'id' => $row['id']]);
     req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'purge', 'id' => $row['id']]);
 }
+req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'trash', 'id' => $oid]);
+req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'purge', 'id' => $oid]);
+@unlink("$root/uploads/" . $ulo['name']);
+@unlink($lgf);
+clear_page_cache();
 
 echo "Automatische Bildgrößen\n";
 $bg = sys_get_temp_dir() . '/bildgroessen-test.png';
 $gi = imagecreatetruecolor(1600, 1000);
 imagefill($gi, 0, 0, imagecolorallocate($gi, 0, 0, 220));
-imagefilledrectangle($gi, 0, 0, 533, 999, imagecolorallocate($gi, 220, 0, 0));
 imagepng($gi, $bg);
 $ub = json_decode(req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'upload_image', 'file' => new CURLFile($bg, 'image/png', 'bildgroessen-test.png')], true)['body'], true);
 ok(($ub['ok'] ?? false) && str_starts_with((string)$ub['name'], 'bildgroessen-test'), 'Testbild für Bildgrößen hochgeladen');
-$bgPost = ['_csrf' => $tok, 'action' => 'save_item', 'coll' => 'clips', 'title' => 'Bildgrößen-Test', 'tl_track' => 'T1', 'link_mode' => 'external', 'still_pick' => $ub['name'], 'still_focus' => '0,50', 'mode' => 'publish'];
-req('POST', "$base/admin/", $bgPost);
-reset_content_cache();
-$bid = (int)q("SELECT id FROM ar_items WHERE coll = 'clips' AND deleted_at IS NULL ORDER BY id DESC LIMIT 1")->fetchColumn();
+$heroB = setting('hero', true);
+save_setting('hero', array_merge($heroB, ['photo' => $ub['name'], 'photo_focus' => '0,50']), 'test', true);
+clear_page_cache();
 $vbase = preg_replace('~\.webp$~', '', (string)$ub['name']);
-$vfiles = glob("$root/uploads/v/$vbase.*.0x50.*.webp");
-ok(count($vfiles) === 4, 'Beim Veröffentlichen entstehen vier Größen (360, 540, 720 und die volle Bildhöhe 1000; 1080 wäre größer als das Bild)');
-$sq = true;
-foreach ($vfiles as $vf) {
-    $vi = getimagesize($vf);
-    $sq = $sq && $vi[0] === $vi[1] && in_array($vi[0], [360, 540, 720, 1000], true);
-}
-ok($sq, 'Varianten sind quadratisch');
 $pg = req('GET', "$base/")['body'];
-ok(preg_match('~<img src="[^"]*/uploads/v/' . preg_quote($vbase, '~') . '\.720\.0x50\.[a-z0-9]+\.webp" srcset="[^"]*\.360\.0x50\.[a-z0-9]+\.webp 360w, [^"]*\.540\.0x50\.[a-z0-9]+\.webp 540w, [^"]*\.720\.0x50\.[a-z0-9]+\.webp 720w, [^"]*\.1000\.0x50\.[a-z0-9]+\.webp 1000w" sizes="[^"]*100vw[^"]*" width="720" height="720"~', $pg) === 1 && !str_contains($pg, '1080w'), 'Kachel: srcset mit passenden Größen und sizes');
-$px = function (string $file, float $fx) {
-    $im = imagecreatefromwebp($file);
-    $c = imagecolorat($im, (int)(imagesx($im) * $fx), (int)(imagesy($im) / 2));
-    return [($c >> 16) & 255, $c & 255];
-};
-$v360 = glob("$root/uploads/v/$vbase.360.0x50.*.webp")[0];
-[$pr, $pb] = $px($v360, 0.2);
-ok($pr > 150 && $pb < 100, 'Fokus links: Ausschnitt beginnt links (roter Bereich)');
-req('POST', "$base/admin/", array_merge($bgPost, ['id' => $bid, 'still_focus' => '100,50']));
-$v360b = glob("$root/uploads/v/$vbase.360.100x50.*.webp");
-[$qr, $qb] = $v360b ? $px($v360b[0], 0.2) : [0, 0];
-ok($v360b && $qb > 150 && $qr < 100, 'Fokus rechts: anderer Ausschnitt (blauer Bereich), neue Datei');
+$vfiles = glob("$root/uploads/v/$vbase.w*.webp");
+ok(count($vfiles) === 3, 'Beim Aufruf entstehen drei Größen (640, 960, 1280; 1600 wäre größer als 85 % des Bildes)');
+ok(preg_match('~<img class="hero-bg" src="[^"]*/uploads/' . preg_quote((string)$ub['name'], '~') . '[^"]*" srcset="[^"]*\.w640\.[a-z0-9]+\.webp 640w, [^"]*\.w960\.[a-z0-9]+\.webp 960w, [^"]*\.w1280\.[a-z0-9]+\.webp 1280w, [^"]*' . preg_quote((string)$ub['name'], '~') . '\?v=\d+ 1600w"~', $pg) === 1, 'Hero: srcset mit passenden Größen, Original als größte Stufe');
 $mp = req('GET', "$base/admin/?p=media")['body'];
-ok(str_contains($mp, 'Automatische Bildgrößen:') && !str_contains($mp, 'data-name="' . basename($v360) . '"'), 'Mediathek zeigt die Varianten nicht als Dateien');
+ok(str_contains($mp, 'Automatische Bildgrößen:') && !str_contains($mp, 'data-name="' . basename($vfiles[0]) . '"'), 'Mediathek zeigt die Varianten nicht als Dateien');
 // Umbenennen räumt auf, die Seite erzeugt neue
 media_rename((string)$ub['name'], 'bildgroessen-neu');
 ok(!glob("$root/uploads/v/$vbase.*.webp"), 'Umbenennen löscht die alten Varianten');
@@ -697,8 +719,8 @@ req('GET', "$base/");
 ok(count(glob("$root/uploads/v/bildgroessen-neu.*.webp")) >= 3, 'Seite erzeugt die Varianten unter dem neuen Namen');
 $r = req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'variants_clear']);
 ok(!glob("$root/uploads/v/*.webp") && str_contains(follow($r)['body'], 'Bildgrößen gelöscht'), 'Zwischenspeicher leeren');
-q("UPDATE ar_items SET deleted_at = " . time() . " WHERE id = $bid");
-reset_content_cache();
+save_setting('hero', $heroB, 'test', true);
+clear_page_cache();
 @unlink("$root/uploads/bildgroessen-neu.webp");
 @unlink($bg);
 purge_all_variants();
@@ -731,14 +753,14 @@ ok(substr_count($lg, 'data-rich="1"') === 2 && str_contains($lg, 'name="impressu
 ok(!str_contains(req('GET', "$base/admin/?p=group&g=contact")['body'], 'data-rich'), 'andere Felder bleiben einfache Textfelder');
 
 echo "Bild sofort hochladen\n";
-$ui = json_decode(req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'upload_image', 'file' => new CURLFile($root . '/seed-assets/antonia-portrait.jpg', 'image/jpeg', 'u.jpg')], true)['body'], true);
+$ui = json_decode(req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'upload_image', 'file' => new CURLFile($root . '/seed-assets/kontakt-foto.webp', 'image/webp', 'u.webp')], true)['body'], true);
 ok(($ui['ok'] ?? false) === true && preg_match('~^[a-z0-9]+\.webp$~', (string)$ui['name']) && is_file("$root/uploads/{$ui['name']}"), 'Bild wird sofort hochgeladen (WebP)');
-ok(req('POST', "$base/admin/", ['action' => 'upload_image', 'file' => new CURLFile($root . '/seed-assets/antonia-portrait.jpg', 'image/jpeg', 'u.jpg')], true)['code'] === 403, 'Upload ohne CSRF-Token abgelehnt');
+ok(req('POST', "$base/admin/", ['action' => 'upload_image', 'file' => new CURLFile($root . '/seed-assets/kontakt-foto.webp', 'image/webp', 'u.webp')], true)['code'] === 403, 'Upload ohne CSRF-Token abgelehnt');
 $bad = tempnam(sys_get_temp_dir(), 'bad');
 file_put_contents($bad, 'kein Bild');
 $ub = json_decode(req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'upload_image', 'file' => new CURLFile($bad, 'text/plain', 'x.png')], true)['body'], true);
 ok(($ub['ok'] ?? true) === false && !empty($ub['error']), 'Kein Bild: Fehlermeldung als JSON');
-$r = req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'save_item', 'coll' => 'clips', 'title' => 'Sofort-Upload-Test', 'medium' => 'text', 'tl_track' => 'T1', 'published' => '1', 'new_tab' => '1', 'link_text' => 'x', 'mode' => 'draft', 'still_pick' => $ui['name']]);
+$r = req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'save_item', 'coll' => 'outlets', 'name' => 'Sofort-Upload-Test', 'published' => '1', 'mode' => 'draft', 'logo_pick' => $ui['name']]);
 $row = q("SELECT draft FROM ar_items WHERE draft LIKE '%Sofort-Upload-Test%'")->fetch();
 ok($r['code'] === 302 && str_contains((string)($row['draft'] ?? ''), $ui['name']), 'hochgeladenes Bild wird über „Auswahl“ im Entwurf gespeichert');
 touch("$root/uploads/{$ui['name']}", time() - 3 * 86400);
@@ -817,8 +839,8 @@ foreach ($imgsIn as $im) {
 }
 ok($imgOk && count($imgsIn) === count(sitemap_images()), 'Sitemap: Bilder je Seite (vorhandene Originale, ohne Duplikate und ?v=)');
 $gr0 = content_last_modified();
-q("UPDATE ar_settings SET updated_at = ? WHERE grp = 'stile'", [time() + 5000]);
-ok(content_last_modified() === $gr0, 'Sitemap: Gestaltungsänderungen (Stile) verändern lastmod nicht');
+q("UPDATE ar_settings SET updated_at = ? WHERE grp = 'typo'", [time() + 5000]);
+ok(content_last_modified() === $gr0, 'Sitemap: Gestaltungsänderungen (Schrift) verändern lastmod nicht');
 $ht = (string)file_get_contents("$root/.htaccess");
 $iw = strpos($ht, '^www\.(.+)$');
 $ih = strpos($ht, 'RewriteCond %{HTTPS} !=on');
@@ -868,7 +890,7 @@ req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'purge', 'id' => $draf
 
 echo "Mediathek, Übersicht, Besucher, Sicherung\n";
 $before = substr_count(req('GET', "$base/admin/?p=media")['body'], 'class="mcard"');
-$up = req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'media_upload', 'files' => [], 'files[0]' => new CURLFile($root . '/seed-assets/antonia-portrait.jpg', 'image/jpeg', 'x.jpg')], true);
+$up = req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'media_upload', 'files' => [], 'files[0]' => new CURLFile($root . '/seed-assets/kontakt-foto.webp', 'image/webp', 'x.webp')], true);
 $mp = req('GET', "$base/admin/?p=media");
 ok(substr_count($mp['body'], 'class="mcard"') === $before + 1, 'Bild in die Mediathek hochgeladen');
 ok(str_contains(req('GET', "$base/admin/?p=media_json")['body'], '.webp'), 'Mediathek-Auswahl (JSON)');
@@ -876,8 +898,8 @@ preg_match_all('~name="name" value="([^"]+)"~', $mp['body'], $unused);
 if ($unused[1]) {
     req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'media_delete', 'name' => $unused[1][0]]);
     ok(substr_count(req('GET', "$base/admin/?p=media")['body'], 'class="mcard"') === $before, 'ungenutztes Bild gelöscht');
-    $used = req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'media_delete', 'name' => 'seed-hero.webp']);
-    ok(is_file("$root/uploads/seed-hero.webp"), 'verwendetes Bild bleibt erhalten');
+    $used = req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'media_delete', 'name' => 'hero-vollbild.webp']);
+    ok(is_file("$root/uploads/hero-vollbild.webp"), 'verwendetes Bild bleibt erhalten');
 }
 // Alte, nicht mehr verwendete Listen (früher „stations“) blockieren das Löschen von Bildern nicht
 $legacyImg = 'veraltetes-logo-test.webp';
@@ -1032,14 +1054,14 @@ $j = $feat($fb);
 reset_content_cache();
 ok($j['active'] === $fb && !empty(item($fb)['featured']) && empty(item($fa)['featured']), 'Stern bei einer anderen Referenz nimmt ihn der bisherigen');
 $pub = req('GET', "$base/")['body'];
-ok(str_contains($pub, '<article class="fa">') && str_contains($pub, '>Featured<') && !str_contains($pub, 'Hauptbeitrag'), 'Featured-Block heißt „Featured“');
+ok(str_contains($pub, '<article class="fa"') && str_contains($pub, '>Featured<') && !str_contains($pub, 'Hauptbeitrag'), 'Featured-Block heißt „Featured“');
 $lst = req('GET', "$base/admin/?p=list&c=clips")['body'];
 ok(substr_count($lst, 'class="star on"') === 1 && str_contains($lst, 'class="pill feat ok">Featured<'), 'Liste: genau ein aktiver Stern und Hinweis „Featured“');
 req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'toggle_pub', 'ajax' => '1', 'id' => $fb, 'to' => '0']);
 reset_content_cache();
 $lst = req('GET', "$base/admin/?p=list&c=clips")['body'];
 ok(str_contains($lst, 'Featured – aktuell ausgeblendet'), 'ausgeblendetes Featured: Hinweis in der Liste');
-ok(!str_contains(req('GET', "$base/")['body'], '<article class="fa">'), 'ausgeblendetes Featured: Bereich fällt weg');
+ok(!str_contains(req('GET', "$base/")['body'], '<article class="fa"'), 'ausgeblendetes Featured: Bereich fällt weg');
 req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'toggle_pub', 'ajax' => '1', 'id' => $fb, 'to' => '1']);
 // Formular-Speichern ändert weder Sichtbarkeit noch Stern
 $fi = item($fb);
@@ -1048,25 +1070,26 @@ reset_content_cache();
 ok(!empty(item($fb)['featured']) && item($fb)['published'] === true, 'Speichern im Formular lässt Stern und Sichtbarkeit unverändert');
 $j = $feat($fb);
 reset_content_cache();
-ok($j['active'] === 0 && empty(item($fb)['featured']) && !str_contains(req('GET', "$base/")['body'], '<article class="fa">'), 'zweiter Klick hebt Featured auf, Bereich fällt weg');
+ok($j['active'] === 0 && empty(item($fb)['featured']) && !str_contains(req('GET', "$base/")['body'], '<article class="fa"'), 'zweiter Klick hebt Featured auf, Bereich fällt weg');
 
 // Bild entfernen (rotes X → Entwurf)
-$rm = ['_csrf' => $tok, 'action' => 'save_item', 'coll' => 'clips', 'id' => $gid, 'title' => 'Eigener Beitrag', 'tl_track' => 'T1', 'link_mode' => 'hosted', 'still_pick' => $up1['name'], 'mode' => 'publish'];
-req('POST', "$base/admin/", $rm);
+req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'save_item', 'coll' => 'outlets', 'name' => 'Bildentfernen-Test', 'published' => '1', 'logo_pick' => $up1['name'], 'mode' => 'publish']);
+$gid2 = (int)q("SELECT id FROM ar_items WHERE coll = 'outlets' AND data LIKE '%Bildentfernen-Test%'")->fetchColumn();
+$rm = ['_csrf' => $tok, 'action' => 'save_item', 'coll' => 'outlets', 'id' => $gid2, 'name' => 'Bildentfernen-Test', 'published' => '1', 'logo_pick' => $up1['name'], 'mode' => 'publish'];
 reset_content_cache();
-ok(item($gid)['still'] === $up1['name'], 'Vorschaubild gesetzt');
-$ed = req('GET', "$base/admin/?p=edit&c=clips&id=$gid")['body'];
-ok(str_contains($ed, 'data-img-remove="still"') && str_contains($ed, 'data-img-yes') && !str_contains($ed, 'Bild entfernen</label>'), 'Bild entfernen: rotes X mit Rückfrage statt Kontrollkästchen');
-req('POST', "$base/admin/", ['_remove_still' => '1', 'mode' => 'draft'] + array_diff_key($rm, ['still_pick' => 1]));
+ok(item($gid2)['logo'] === $up1['name'], 'Logo gesetzt');
+$ed = req('GET', "$base/admin/?p=edit&c=outlets&id=$gid2")['body'];
+ok(str_contains($ed, 'data-img-remove="logo"') && str_contains($ed, 'data-img-yes') && !str_contains($ed, 'Bild entfernen</label>'), 'Bild entfernen: rotes X mit Rückfrage statt Kontrollkästchen');
+req('POST', "$base/admin/", ['_remove_logo' => '1', 'mode' => 'draft'] + array_diff_key($rm, ['logo_pick' => 1]));
 reset_content_cache();
-ok(item($gid)['still'] === '' && str_contains((string)q("SELECT data FROM ar_items WHERE id = $gid")->fetchColumn(), $up1['name']), 'Bild entfernt: nur im Entwurf, live bleibt es bis zur Veröffentlichung');
-discard_item_draft($gid);
+ok(item($gid2)['logo'] === '' && str_contains((string)q("SELECT data FROM ar_items WHERE id = $gid2")->fetchColumn(), $up1['name']), 'Bild entfernt: nur im Entwurf, live bleibt es bis zur Veröffentlichung');
+discard_item_draft($gid2);
 
 // Speicher-Leiste
 ok(str_contains($ed, 'class="ibtn"') && str_contains($ed, 'class="kbhelp"') && !str_contains($ed, 'kbdhint'), 'Speicher-Leiste: kompakte Knöpfe, Hilfe als Sprechblase');
 
 // aufräumen
-q("UPDATE ar_items SET deleted_at = " . time() . " WHERE id = $gid");
+q("UPDATE ar_items SET deleted_at = " . time() . " WHERE id IN ($gid, $gid2)");
 reset_content_cache();
 @unlink("$root/uploads/{$up1['name']}");
 @unlink("$root/uploads/{$up2['name']}");
@@ -1079,8 +1102,17 @@ $cssTxt = (string)file_get_contents("$root/assets/site.css");
 preg_match_all('~font-size:\s*(\d+(?:\.\d+)?)px~', $cssTxt, $fs);
 ok(!array_filter($fs[1], fn($x) => (float)$x < 12), 'Schriftgrößen im Frontend mindestens 12 px');
 $hp = req('GET', "$base/")['body'];
-ok(preg_match('~<h2 class="sr-only">[^<]+</h2>\s*<div class="sec-head"[^>]*><span class="sec-l"><span class="rec-dot[^"]*"[^>]*></span><span class="rec-t">REC</span><span>02~', $hp) === 1 || substr_count($hp, 'class="sr-only"') >= 2, 'Leitfragen und Über mich haben eine (unsichtbare) Überschrift');
-ok(preg_match('~<img class="ar-hero-img" src="[^"]*" srcset="[^"]*/uploads/v/[a-z0-9-]+\.w360\.[a-z0-9]+\.webp 360w, [^"]*/uploads/[a-z0-9-]+\.webp\?v=\d+ 593w" sizes="\(max-width: 899px\) 347px, 416px"~', $hp) === 1, 'Hero-Foto: eigene Größen per srcset, Original als größte Stufe');
+ok(substr_count($hp, 'class="sr-only"') >= 2, 'Leitfragen und Über mich haben eine (unsichtbare) Überschrift');
+ok(preg_match('~<img class="hero-bg" src="[^"]*/uploads/hero-vollbild\.webp[^"]*" srcset="[^"]*\.w640\.[a-z0-9]+\.webp 640w, [^"]*\.w960\.[a-z0-9]+\.webp 960w, [^"]*\.w1280\.[a-z0-9]+\.webp 1280w[^"]*" sizes="100vw"[^>]*fetchpriority="high"~', $hp) === 1, 'Hero: Querformat-Vollbild mit eigenen Größen per srcset, wichtigstes Bild der Seite');
+ok(!str_contains($hp, 'class="rec-t"') && !str_contains($hp, 'sec-head') && !str_contains($hp, 'cutband') && !str_contains($hp, 'ar-hero-circle') && !str_contains($hp, 'class="mn"') && !str_contains($hp, 'assets/stile/'), 'keine Abschnittszeilen, kein Trennband, keine Nummern im Menü, keine Stile');
+$heroM = setting('hero', true);
+save_setting('hero', array_merge($heroM, ['meta' => 'Redakteurin & Reporterin · Bremen']), 'test', true);
+clear_page_cache();
+$hm = req('GET', "$base/")['body'];
+ok(preg_match('~</h1>\s*<p class="hero-role">Redakteurin &amp; Reporterin · Bremen</p>~', $hm) === 1, 'Rolle steht unter dem Schriftzug');
+save_setting('hero', $heroM, 'test', true);
+clear_page_cache();
+ok(substr_count($hp, 'class="sdiv"') >= 4, 'Haarlinien zwischen den Abschnitten');
 $nf = req('GET', "$base/gibtesnicht");
 ok($nf['code'] === 404 && str_contains($nf['body'], 'class="nf-code"') && str_contains($nf['body'], 'Diese Seite gibt es') && str_contains($nf['body'], 'btn-solid btn-lg') && str_contains($nf['body'], 'btn-ghost btn-lg'), '404-Seite: großer Hinweis mit Knöpfen');
 $ok3 = true;
@@ -1092,7 +1124,7 @@ ok($ok3, '404, Impressum und Datenschutz: „Zur Startseite“ ist ein Knopf in 
 echo "Hero-Animation\n";
 $hh = req('GET', "$base/")['body'];
 ok(str_contains($hh, '<span class="h1-first" aria-hidden="true"><span class="h1-in">') && str_contains($hh, '<span class="h1-last" aria-hidden="true"><span class="h1-in">') && str_contains($hh, 'aria-label="Antonia'), 'Hero: Name in zwei Zeilen mit innerem Element für den Aufbau, Name bleibt für Screenreader vollständig');
-ok(str_contains($cssTxt = (string)file_get_contents("$root/assets/site.css"), '@keyframes hRise') && str_contains($cssTxt, '@keyframes hBreathe') && preg_match('~@media \(prefers-reduced-motion:no-preference\)\{\s*@keyframes hNav~', $cssTxt) === 1, 'Hero-Animation nur bei erlaubter Bewegung');
+ok(str_contains($cssTxt = (string)file_get_contents("$root/assets/site.css"), '@keyframes hRise') && preg_match('~@media \(prefers-reduced-motion:no-preference\)\{\s*@keyframes hNav~', $cssTxt) === 1, 'Hero-Animation nur bei erlaubter Bewegung');
 
 echo "Hilfe\n";
 require_once "$root/admin/help.php";
@@ -1149,15 +1181,18 @@ $ji = json_decode(req('GET', "$base/admin/?p=media_json")['body'], true);
 ok($js && !array_filter($js, fn($x) => !str_ends_with($x['name'], '.pdf')) && $ji && !array_filter($ji, fn($x) => str_ends_with($x['name'], '.pdf')), 'Auswahl-Listen: Bilder und PDFs getrennt');
 ok(preg_match('~/uploads/mein-foto-aerztin-2026\.webp\?v=\d+~', upload_url('mein-foto-aerztin-2026.webp')) === 1, 'Dateien tragen eine Versionsnummer (Cache nach Ersetzen)');
 // verwenden, dann umbenennen
-req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'save_item', 'coll' => 'clips', 'title' => 'Umbenennen-Test', 'tl_track' => 'T1', 'link_mode' => 'external', 'still_pick' => 'mein-foto-aerztin-2026.webp', 'mode' => 'publish']);
+req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'save_item', 'coll' => 'outlets', 'name' => 'Umbenennen-Test', 'published' => '1', 'logo_pick' => 'mein-foto-aerztin-2026.webp', 'mode' => 'publish']);
 reset_content_cache();
-$rid = (int)q("SELECT id FROM ar_items WHERE coll = 'clips' AND deleted_at IS NULL ORDER BY id DESC LIMIT 1")->fetchColumn();
-ok(item($rid)['still'] === 'mein-foto-aerztin-2026.webp', 'Bild verwendet');
+$rid = (int)q("SELECT id FROM ar_items WHERE coll = 'outlets' AND deleted_at IS NULL ORDER BY id DESC LIMIT 1")->fetchColumn();
+ok(item($rid)['logo'] === 'mein-foto-aerztin-2026.webp', 'Bild verwendet');
+$heroR = setting('hero', true);
+save_setting('hero', array_merge($heroR, ['logo_bar' => true, 'logo_outlets' => (string)$rid]), 'test', true);
+clear_page_cache();
 $r = req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'media_rename', 'name' => 'mein-foto-aerztin-2026-2.webp', 'newname' => 'mein-foto-aerztin-2026']);
 ok(is_file("$root/uploads/mein-foto-aerztin-2026-2.webp") && str_contains(follow($r)['body'], 'schon vergeben'), 'Umbenennen auf vorhandenen Namen wird abgelehnt');
 $r = req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'media_rename', 'name' => 'mein-foto-aerztin-2026.webp', 'newname' => 'Neuer Name: Ärztin!']);
 reset_content_cache();
-ok(is_file("$root/uploads/neuer-name-aerztin.webp") && !is_file("$root/uploads/mein-foto-aerztin-2026.webp") && item($rid)['still'] === 'neuer-name-aerztin.webp', 'Umbenennen: Verweise im Eintrag automatisch angepasst');
+ok(is_file("$root/uploads/neuer-name-aerztin.webp") && !is_file("$root/uploads/mein-foto-aerztin-2026.webp") && item($rid)['logo'] === 'neuer-name-aerztin.webp', 'Umbenennen: Verweise im Eintrag automatisch angepasst');
 ok(str_contains(req('GET', "$base/")['body'], 'neuer-name-aerztin.webp') && !str_contains(req('GET', "$base/")['body'], 'mein-foto-aerztin-2026.webp'), 'Umbenennen: Seite zeigt den neuen Namen');
 $vers = (string)q("SELECT GROUP_CONCAT(data) FROM ar_versions WHERE kind = 'item' AND ref = ?", [(string)$rid])->fetchColumn();
 ok(!str_contains($vers, 'mein-foto-aerztin-2026.webp'), 'Umbenennen: auch frühere Fassungen angepasst');
@@ -1175,6 +1210,8 @@ ok(is_file("$root/uploads/bericht-uebersicht.pdf") && str_contains(follow($r)['b
 $r = req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'media_bulk_delete', 'names' => ['neuer-name-aerztin.webp', 'mein-foto-aerztin-2026-2.webp', 'bericht-uebersicht.pdf', 'bericht-uebersicht-2.pdf', '../config.php']]);
 ok(is_file("$root/uploads/neuer-name-aerztin.webp") && !is_file("$root/uploads/mein-foto-aerztin-2026-2.webp") && !is_file("$root/uploads/bericht-uebersicht.pdf") && !is_file("$root/uploads/bericht-uebersicht-2.pdf") && is_file("$root/config.php"), 'Mehrfach löschen: ungenutzte weg, verwendete bleiben');
 q("UPDATE ar_items SET deleted_at = " . time() . " WHERE id = $rid");
+save_setting('hero', $heroR, 'test', true);
+clear_page_cache();
 reset_content_cache();
 @unlink("$root/uploads/neuer-name-aerztin.webp");
 @unlink($mimg); @unlink($mpdf); @unlink($mimg2);
@@ -1207,14 +1244,14 @@ ok(!str_contains(req('GET', "$base/admin/")['body'], 'p=group&amp;g=sections') &
 $nvAll = admin_nav();
 ok(($nvAll['start'][3][0][1] ?? '') === 'texts_start' && ($nvAll['arbeiten'][3][0][1] ?? '') === 'texts_arbeiten' && ($nvAll['ueber'][3][0][1] ?? '') === 'texts_ueber' && ($nvAll['kontakt'][3][0][1] ?? '') === 'texts_kontakt', '„Abschnittstexte“ ist jeweils der erste Punkt');
 $ons = ['on_questions', 'on_show', 's_podcast', 'on_about', 'on_cv', 'on_off', 'on_contact'];
-save_sections(array_fill_keys($ons, '1') + ['pod_listen' => 'Hier hören', 'pod_right' => 'Audio · On Air', 'q_label' => 'Leitfragen', 'cv_since' => 'ab']);
+save_sections(array_fill_keys($ons, '1') + ['pod_listen' => 'Hier hören', 'pod_h1' => 'Zuhören!', 'q_label' => 'Leitfragen', 'cv_since' => 'ab']);
 $pg = req('GET', "$base/")['body'];
 $allIds = true;
 foreach (['podcast', 'ueber', 'lebenslauf', 'offtherecord', 'kontakt', 'arbeiten'] as $idn) {
     $allIds = $allIds && str_contains($pg, 'id="' . $idn . '"');
 }
 ok($allIds && str_contains($pg, 'class="questions"') && str_contains($pg, 'class="rf-list"'), 'alle Abschnitte eingeschaltet sichtbar');
-ok(str_contains($pg, 'Audio · On Air') && str_contains($pg, '00 — Leitfragen') && str_contains($pg, '>ab '), 'bearbeitete Textbausteine erscheinen (inkl. „Zeile rechts“ beim Podcast)');
+ok(str_contains($pg, 'Zuhören!') && str_contains($pg, '>ab ') && str_contains($pg, 'aria-label="Leitfragen"'), 'bearbeitete Textbausteine erscheinen');
 save_sections([]);
 save_layout(array_fill_keys(array_merge(array_values(layout_toggles()), array_values(layout_sub_toggles())), ''));
 $pg = req('GET', "$base/")['body'];
@@ -1223,7 +1260,7 @@ foreach (['id="podcast"', 'id="ueber"', 'id="offtherecord"', 'class="rf-list"', 
     $none = $none && !str_contains($pg, $needle);
 }
 ok($none, 'ausgeschaltete Abschnitte fehlen auf der Seite');
-ok(str_contains($pg, 'class="ar-hero"') && str_contains($pg, '<footer class="foot">') && str_contains($pg, 'Impressum'), 'Start und Fußzeile bleiben');
+ok(str_contains($pg, 'class="ar-hero') && str_contains($pg, '<footer class="foot">') && str_contains($pg, 'Impressum'), 'Start und Fußzeile bleiben');
 ok(!preg_match('~href="#(podcast|ueber|offtherecord|kontakt|lebenslauf)"~', $pg), 'Menüpunkte ausgeblendeter Abschnitte entfallen');
 save_sections(array_fill_keys($ons, '1'));
 save_layout();
@@ -1242,10 +1279,9 @@ ok(!str_contains($hg, 'Namensschild') && str_contains(req('GET', "$base/admin/")
 ok(!str_contains(req('GET', "$base/admin/?p=edit&c=clips")['body'], 'name="tc"') && !function_exists('admin_menu') && !function_exists('auto_tc'), 'Timecode-Feld und ungenutzte Funktionen entfernt');
 ok(!str_contains(req('GET', "$base/")['body'], 'Ende Reel №1 · ') && !preg_match('~menu-foot.*? · </span>~s', req('GET', "$base/")['body']), 'Handy-Menü ohne hängendes „ · “');
 
-echo "Lebenslauf mit Zeitstrahl und Logoleiste\n";
+echo "Lebenslauf mit Zeitstrahl\n";
 $cf = req('GET', "$base/admin/?p=edit&c=cv")['body'];
-ok(str_contains($cf, 'data-logo') && str_contains($cf, '>freigestellt</strong>') && str_contains($cf, 'remove.bg') && str_contains($cf, '360 × 96'), 'Lebenslauf-Eintrag: Logo-Feld mit Hinweis auf Freistellen, Maximalgröße');
-ok(str_contains($cf, 'name="desk"') && !str_contains($cf, '<select name="desk"') && str_contains($cf, 'name="url"') && str_contains($cf, 'name="ongoing"'), 'Redaktion und Link sind Felder des Eintrags (Redaktion als Freitext)');
+ok(str_contains($cf, 'name="desk"') && !str_contains($cf, '<select name="desk"') && str_contains($cf, 'name="url"') && str_contains($cf, 'name="ongoing"') && str_contains($cf, 'name="outlet"'), 'Lebenslauf-Eintrag: Redaktion (Auswahl), Link, laufend');
 ok(!str_contains(req('GET', "$base/admin/?p=group&g=texts_ueber")['body'], 'name="st_mode"') && !str_contains(req('GET', "$base/admin/")['body'], 'Sender &amp; Redaktionen'), 'keine getrennte Stationen-Liste mehr im Backend');
 // Logo mit transparentem Rand, größer als erlaubt
 $lgw = tempnam(sys_get_temp_dir(), 'lg') . '.png';
@@ -1259,19 +1295,18 @@ $ul = json_decode(req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'upl
 ok(!empty($ul['ok']) && str_ends_with((string)$ul['name'], '.webp'), 'Logo-Upload wird in WebP umgewandelt');
 $li = @getimagesize("$root/uploads/" . ($ul['name'] ?? 'x'));
 ok($li && $li[0] === 360 && $li[1] === 90, 'Logo: leere Ränder abgeschnitten und auf höchstens 360 × 96 verkleinert (' . ($li ? $li[0] . '×' . $li[1] : '?') . ')');
-$cvA = ['_csrf' => $tok, 'action' => 'save_item', 'coll' => 'cv', 'org' => 'Teststation Eins', 'role' => 'Autorin', 'from' => '2031-05', 'ongoing' => '1', 'logo_pick' => (string)$ul['name'], 'desk' => 'Investigativ-Team', 'url' => 'https://example.org/', 'mode' => 'publish'];
-req('POST', "$base/admin/", $cvA);
+req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'save_item', 'coll' => 'outlets', 'name' => 'Teststation Eins', 'logo_pick' => (string)$ul['name'], 'published' => '1', 'mode' => 'publish']);
+$o1 = (int)q("SELECT id FROM ar_items WHERE coll = 'outlets' AND data LIKE '%Teststation Eins%'")->fetchColumn();
+req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'save_item', 'coll' => 'cv', 'org' => '', 'outlet' => (string)$o1, 'role' => 'Autorin', 'from' => '2031-05', 'ongoing' => '1', 'desk' => 'Investigativ-Team', 'url' => 'https://example.org/', 'mode' => 'publish']);
 req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'save_item', 'coll' => 'cv', 'org' => 'Teststation Zwei', 'role' => 'Reporterin', 'from' => '2031-02', 'to' => '2031-04', 'mode' => 'publish']);
-req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'save_item', 'coll' => 'cv', 'org' => 'Teststation Drei', 'role' => '', 'from' => '2030-01', 'logo_pick' => (string)$ul['name'], 'mode' => 'publish']);
+req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'save_item', 'coll' => 'cv', 'org' => 'Teststation Drei', 'outlet' => (string)$o1, 'role' => '', 'from' => '2030-01', 'mode' => 'publish']);
 $pgC = req('GET', "$base/")['body'];
-ok(str_contains($pgC, 'class="rf-list"') && str_contains($pgC, 'id="rf"') && !str_contains($pgC, 'class="ar-wall"') && !str_contains($pgC, 'class="ar-logos"'), 'Zeitstrahl (roter Faden) statt Namenswand und Lebenslauf-Liste');
+ok(str_contains($pgC, 'class="rf-list"') && str_contains($pgC, 'id="rf"') && !str_contains($pgC, 'class="ar-wall"') && !str_contains($pgC, 'class="cv-logos"'), 'Zeitstrahl (roter Faden), keine Logoleiste im Lebenslauf');
 ok(preg_match('~<li class="rf-y now" data-k="y"><span class="yn">2031</span></li>~', $pgC) === 1 && preg_match('~<li class="rf-y past" data-k="y"><span class="yn">2030</span></li>~', $pgC) === 1, 'Jahresanhänger: laufendes Jahr „now“, anderes „past“');
-$stripHtml = preg_match('~<ul class="cv-logos"[^>]*>(.*?)</ul>~s', $pgC, $sm) ? $sm[1] : '';
-ok(substr_count($stripHtml, (string)$ul['name']) === 1 && str_contains($stripHtml, 'href="https://example.org/"') && preg_match('~alt="Teststation Eins"~', $stripHtml) === 1, 'Logoleiste: dasselbe Logo nur einmal (trotz zwei Einträgen), mit Link');
-ok(substr_count($pgC, (string)$ul['name']) === 3, 'Logo erscheint in der Leiste einmal und auf den zwei Karten (' . substr_count($pgC, (string)$ul['name']) . ')');
+ok(substr_count($pgC, (string)$ul['name']) === 2 && preg_match('~<span class="c-org">Teststation Eins</span>~', $pgC) === 1, 'Logo und Name der Redaktion stehen auf den Karten (Anzeigename leer = Redaktionsname)');
 ok(str_contains($pgC, 'Investigativ-Team') && preg_match('~class="rf-it [lr] p\d big t\d" data-k="c"~', $pgC) === 1, 'laufende Station hervorgehoben, Redaktion auf der Karte');
-ok(preg_match('~<span class="c-role">Teststation Drei</span>~', $pgC) === 1, 'Eintrag ohne Rolle zeigt die Organisation als Titel');
-foreach (q("SELECT id FROM ar_items WHERE coll = 'cv' AND data LIKE '%Teststation%'")->fetchAll() as $row) {
+ok(preg_match('~<span class="c-role">Teststation Drei</span>~', $pgC) === 1, 'Eintrag ohne Rolle zeigt den Anzeigenamen als Titel');
+foreach (q("SELECT id FROM ar_items WHERE (coll = 'cv' AND data LIKE '%Teststation%') OR (coll = 'cv' AND data LIKE '%Teststation Eins%') OR (coll = 'outlets' AND data LIKE '%Teststation%')")->fetchAll() as $row) {
     req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'trash', 'id' => $row['id']]);
     req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'purge', 'id' => $row['id']]);
 }
@@ -1439,23 +1474,19 @@ save_layout();
 $featId = (int)q("SELECT id FROM ar_items WHERE coll = 'clips' AND deleted_at IS NULL ORDER BY sort LIMIT 1")->fetchColumn();
 req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'toggle_featured', 'id' => $featId]);
 $lf = req('GET', "$base/admin/?p=group&g=layout")['body'];
-ok(substr_count($lf, 'name="on_') === 6 && substr_count($lf, 'name="s_') === 8 && substr_count($lf, 'data-lay="up"') === 13 && str_contains($lf, 'id="lay-order"') && str_contains($lf, 'name="sub_arbeiten"') && str_contains($lf, 'name="sub_about"') && str_contains($lf, 'name="sub_cv"'), 'Aufbau-Seite: Schalter und Pfeile für Abschnitte und Unterabschnitte (6 + 8)');
+ok(substr_count($lf, 'name="on_') === 6 && substr_count($lf, 'name="s_') === 7 && substr_count($lf, 'data-lay="up"') === 12 && str_contains($lf, 'id="lay-order"') && str_contains($lf, 'name="sub_arbeiten"') && str_contains($lf, 'name="sub_about"') && str_contains($lf, 'name="sub_cv"'), 'Aufbau-Seite: Schalter und Pfeile für Abschnitte und Unterabschnitte (6 + 7)');
 $pgL0 = req('GET', "$base/")['body'];
 $ord0 = array_map(fn($id) => pos_of($pgL0, 'id="' . $id . '"'), ['arbeiten', 'podcast', 'ueber', 'lebenslauf', 'offtherecord', 'kontakt']);
 $sorted0 = $ord0;
 sort($sorted0);
 ok(!in_array(-1, $ord0, true) && $ord0 === $sorted0, 'Standardreihenfolge: Arbeiten, Podcast, Über mich, Lebenslauf, Off the record, Kontakt');
-preg_match_all('~<span class="rec-t">REC</span><span>(\d\d) — ([^<]+)</span>~', $pgL0, $rm);
-ok(in_array('01 — Showreel', array_map(fn($a, $b) => "$a — $b", $rm[1], $rm[2]), true) && in_array('04 — Kontakt', array_map(fn($a, $b) => "$a — $b", $rm[1], $rm[2]), true), 'Nummern der REC-Zeilen wie bisher (Showreel 01, Kontakt 04)');
+ok(substr_count($pgL0, 'class="sdiv"') >= 4 && !str_contains($pgL0, 'rec-t'), 'Haarlinien statt Abschnittszeilen');
 save_layout(['order' => 'about,cv,arbeiten,podcast,questions,off']);
 $pgL1 = req('GET', "$base/")['body'];
 $ord1 = array_map(fn($id) => pos_of($pgL1, 'id="' . $id . '"'), ['ueber', 'lebenslauf', 'arbeiten', 'podcast']);
 $s1 = $ord1;
 sort($s1);
 ok(!in_array(-1, $ord1, true) && $ord1 === $s1 && pos_of($pgL1, 'class="questions"') > pos_of($pgL1, 'id="podcast"') && pos_of($pgL1, 'id="offtherecord"') > pos_of($pgL1, 'class="questions"') && pos_of($pgL1, 'id="kontakt"') > pos_of($pgL1, 'id="offtherecord"'), 'neue Reihenfolge: Über mich, Lebenslauf, Arbeiten, Podcast, Leitfragen, Off the record, Kontakt unten');
-preg_match_all('~<span class="rec-t">REC</span><span>(\d\d) — ([^<]+)</span>~', $pgL1, $rm1);
-$nums1 = array_map(fn($a, $b) => "$a — $b", $rm1[1], $rm1[2]);
-ok(in_array('01 — Über mich', $nums1, true) && in_array('02 — Lebenslauf', $nums1, true) && in_array('03 — Showreel', $nums1, true) && in_array('03 — Podcast', $nums1, true), 'Nummern folgen der Reihenfolge (nebeneinander stehende Showreel und Podcast teilen sich eine Nummer)');
 $navHtml = (string)(preg_match('~<nav aria-label="Mobile Navigation">.*?</nav>~s', $pgL1, $nm) ? $nm[0] : '');
 $navPos = array_map(fn($a) => pos_of($navHtml, 'href="#' . $a . '"'), ['ueber', 'lebenslauf', 'arbeiten', 'kontakt']);
 $navSorted = $navPos;
@@ -1464,15 +1495,14 @@ ok(!in_array(-1, $navPos, true) && $navPos === $navSorted, 'Menüpunkte folgen d
 save_layout(['order' => 'x,off,off,nix']);
 $lf2 = req('GET', "$base/admin/?p=group&g=layout")['body'];
 ok(str_contains($lf2, 'name="order" id="lay-order" value="off,questions,arbeiten,about,cv"'), 'ungültige und doppelte Einträge entfallen, fehlende folgen in Standardreihenfolge');
-save_layout(['sub_about' => 'lang,cross', 'sub_cv' => 'thread,logos', 'sub_arbeiten' => 'editor,featured,list']);
+save_layout(['sub_about' => 'lang,cross', 'sub_arbeiten' => 'editor,featured,list']);
 $pgL2 = req('GET', "$base/")['body'];
 ok(pos_of($pgL2, 'class="langs"') > -1 && pos_of($pgL2, 'class="langs"') < pos_of($pgL2, 'class="cross-wrap"'), 'Über mich: Sprachen vor Crossmedial');
-ok(pos_of($pgL2, 'id="rf"') > -1 && pos_of($pgL2, 'id="rf"') < pos_of($pgL2, 'class="cv-logos"'), 'Lebenslauf: Zeitstrahl vor der Logoleiste');
 ok(pos_of($pgL2, 'class="ar-ed-desk editor"') > -1 && pos_of($pgL2, 'class="ar-ed-desk editor"') < pos_of($pgL2, 'class="fa"') && pos_of($pgL2, 'class="fa"') < pos_of($pgL2, 'class="clip-list"') && substr_count($pgL2, 'id="arbeiten"') === 1, 'Arbeiten: Schnittplatz, Featured, Beitragsliste; die id steht nur einmal');
-save_layout(['s_lang' => '', 's_logos' => '', 's_featured' => '', 's_podcast' => '']);
+save_layout(['s_lang' => '', 's_featured' => '', 's_podcast' => '']);
 $pgL3 = req('GET', "$base/")['body'];
 $nav3 = (string)(preg_match('~<nav aria-label="Mobile Navigation">.*?</nav>~s', $pgL3, $nm3) ? $nm3[0] : '');
-ok(!str_contains($pgL3, 'class="langs"') && !str_contains($pgL3, 'class="cv-logos"') && !str_contains($pgL3, 'class="fa"') && !str_contains($pgL3, 'id="podcast"') && !str_contains($nav3, 'href="#podcast"') && str_contains($pgL3, 'class="rf-list"') && str_contains($pgL3, 'class="clip-list"'), 'Schalter: Unterabschnitte und Abschnitte lassen sich ausblenden (Menüpunkt entfällt), der Rest bleibt');
+ok(!str_contains($pgL3, 'class="langs"') && !str_contains($pgL3, 'class="fa"') && !str_contains($pgL3, 'id="podcast"') && !str_contains($nav3, 'href="#podcast"') && str_contains($pgL3, 'class="rf-list"') && str_contains($pgL3, 'class="clip-list"'), 'Schalter: Unterabschnitte und Abschnitte lassen sich ausblenden (Menüpunkt entfällt), der Rest bleibt');
 save_layout(['on_show' => '']);
 $pgL4 = req('GET', "$base/")['body'];
 ok(!str_contains($pgL4, 'class="clip-list"') && !str_contains($pgL4, 'class="ar-ed-desk editor"') && str_contains($pgL4, 'class="fa"'), 'Showreel aus: Featured bleibt, Schnittplatz und Liste entfallen');
@@ -1543,8 +1573,8 @@ ok(str_contains($adm, '(?!(index|vorschau)\\.php$)') && $blocked, 'Admin: nur in
 // Englischer Text ohne deutschen Text erscheint nicht (geleerte deutsche Überschriftenteile)
 $rowO = json_decode((string)q('SELECT data FROM ar_settings WHERE grp = ?', ['texts_arbeiten'])->fetchColumn(), true) ?: [];
 $bakO = $rowO;
-$rowO['show_right'] = '';
-$rowO['show_right_en'] = 'ORPHANTEST';
+$rowO['pod_h1'] = '';
+$rowO['pod_h1_en'] = 'ORPHANTEST';
 q('UPDATE ar_settings SET data = ? WHERE grp = ?', [json_encode($rowO), 'texts_arbeiten']);
 reset_content_cache();
 foreach (glob("$root/data/cache/*") ?: [] as $cf) {
@@ -1557,212 +1587,9 @@ reset_content_cache();
 foreach (glob("$root/data/cache/*") ?: [] as $cf) {
     @unlink($cf);
 }
-// Stile (Gestaltungsvarianten je Bereich)
-echo "Stile\n";
-function save_stile(array $v = []): void
-{
-    global $base, $tok;
-    $all = [];
-    foreach (array_keys(style_registry()) as $a) {
-        $all['st_' . $a] = 'aktuell';
-    }
-    req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'save_group', 'g' => 'stile', 'mode' => 'publish'] + array_merge($all, $v));
-    reset_content_cache();
-    foreach (glob(dirname(__DIR__) . '/data/cache/*') ?: [] as $cf) {
-        @unlink($cf);
-    }
-}
-$stPg = req('GET', "$base/admin/?p=group&g=stile")['body'];
-ok(str_contains($stPg, 'name="st_head"') && str_contains($stPg, 'Kapitelzähler') && str_contains($stPg, 'Haarlinie'), 'Backend „Stile“: Auswahl für die Abschnittszeile');
-save_stile();
-$h0 = req('GET', "$base/")['body'];
-ok(str_contains($h0, 'class="rec-t">REC') && !str_contains($h0, 'sh-kap') && !str_contains($h0, 'assets/stile/'), 'Standard „aktuell“: REC-Zeile wie bisher, kein zusätzliches Stylesheet');
-save_stile(['st_head' => 'kapitel']);
-$h1 = req('GET', "$base/")['body'];
-preg_match_all('~class="sh-n"><b>(\d\d)</b> / (\d\d)~', $h1, $km);
-ok(count($km[1]) >= 5 && str_contains($h1, 'assets/stile/head-kapitel.css') && !str_contains($h1, 'class="rec-t"') && count(array_unique($km[2])) === 1, 'Kapitelzähler: „01 / 04“ in allen Abschnittszeilen (auch Start und Off), Stylesheet geladen');
-ok(str_contains(req('GET', "$base/en/")['body'], 'class="sh-l">What drives me'), 'Kapitelzähler: englischer Titel');
-save_stile(['st_head' => 'haarlinie']);
-$h2 = req('GET', "$base/")['body'];
-ok(substr_count($h2, 'sh-hair') >= 5 && str_contains($h2, 'assets/stile/head-haarlinie.css') && !str_contains($h2, 'sh-kap'), 'Haarlinie: Nummer und Titel, feine Linie');
-save_stile(['st_head' => 'gibtsnicht']);
-ok(str_contains(req('GET', "$base/")['body'], 'class="rec-t">REC'), 'unbekannter Stil fällt auf „aktuell“ zurück');
-save_stile();
-ok(is_file(dirname(__DIR__) . '/assets/stile/head-kapitel.css') && is_file(dirname(__DIR__) . '/assets/stile/head-haarlinie.css'), 'Stylesheets der Stile vorhanden');
-// Featured-Beitrag: Plakat und Schlicht, ohne „Von …“
-$fRow = q('SELECT id, data FROM ar_items WHERE coll = ? AND deleted_at IS NULL ORDER BY id LIMIT 1', ['clips'])->fetch();
-$fId = (int)$fRow['id'];
-$fData = json_decode((string)$fRow['data'], true);
-$fSave = $fData;
-$fData['featured'] = true;
-q('UPDATE ar_items SET data = ? WHERE id = ?', [json_encode($fData), $fId]);
-save_stile();
-reset_content_cache();
-$fa = req('GET', "$base/")['body'];
-ok(str_contains($fa, 'class="fa"') && !str_contains($fa, 'class="fa-by">Von') && !preg_match('~class="fa-by">[^<]*Von~', $fa), 'Featured „aktuell“: Titelfläche ohne „Von Antonia Rüller“');
-save_stile(['st_featured' => 'plakat']);
-$fp = req('GET', "$base/")['body'];
-ok(str_contains($fp, 'class="fp') && str_contains($fp, 'assets/stile/featured-plakat.css') && !str_contains($fp, 'class="fa"') && str_contains($fp, 'fp-h'), 'Featured „Plakat“: Sandfläche mit Serifen-Titel');
-save_stile(['st_featured' => 'schlicht']);
-$fs = req('GET', "$base/")['body'];
-ok(str_contains($fs, 'class="fs') && str_contains($fs, 'assets/stile/featured-schlicht.css') && !str_contains($fs, 'class="fa"') && str_contains($fs, 'fs-h'), 'Featured „Schlicht“: eine Zeile mit Textlink');
-ok(!str_contains($fp . $fs, 'Von Antonia'), 'Featured: kein „Von Antonia Rüller“ in den Stilen');
-save_stile();
-q('UPDATE ar_items SET data = ? WHERE id = ?', [json_encode($fSave), $fId]);
-reset_content_cache();
-$pod0 = req('GET', "$base/")['body'];
-ok(pos_of($pod0, 'id="arbeiten"') < pos_of($pod0, 'id="podcast"') && pos_of($pod0, 'id="podcast"') < pos_of($pod0, 'id="ueber"') && !str_contains(json_encode(layout_order([])), 'podcast'), 'Podcast gehört jetzt zu Arbeiten (Unterabschnitt, folgt auf die Beitragsliste)');
-
-// Stile für Arbeiten: Beitragsliste, Übersicht, Podcast
-echo "Stile Arbeiten\n";
-$nClips = substr_count($h0, '<li class="ar-clip');
-$nEp = substr_count($h0, 'class="pod-card"');
-save_stile(['st_list' => 'magazin']);
-$m1 = req('GET', "$base/")['body'];
-ok(substr_count($m1, '<li class="ar-clip mg') === $nClips && str_contains($m1, 'cl-mag') && str_contains($m1, 'assets/stile/list-magazin.css') && str_contains($m1, 'class="mg-title"') && preg_match_all('~id="clip-\d+" data-id="\d+"~', $m1) === $nClips, 'Magazin-Cover: jede Referenz als Kachel mit Anker, Stylesheet geladen');
-save_stile(['st_list' => 'zeilen']);
-$m2 = req('GET', "$base/")['body'];
-ok(substr_count($m2, '<li class="ar-clip zl') === $nClips && str_contains($m2, 'cl-zl') && str_contains($m2, 'class="zl-t"') && str_contains($m2, 'class="zl-s"'), 'Liste mit Vorschaubild: jede Referenz als Zeile');
-save_stile(['st_editor' => 'sendeplan']);
-$m3 = req('GET', "$base/")['body'];
-ok(str_contains($m3, 'class="sp-tbl"') && substr_count($m3, 'class="tl-it') === $nClips && str_contains($m3, 'scope="row"') && str_contains($m3, 'assets/stile/editor-sendeplan.css') && !str_contains($m3, 'class="ed-grid"'), 'Sendeplan: Tabelle mit Spuren, jede Referenz einmal, Stylesheet geladen, Schnittplatz entfällt');
-save_stile(['st_editor' => 'zeitstrahl']);
-$m4 = req('GET', "$base/")['body'];
-ok(str_contains($m4, 'class="zs-stage"') && substr_count($m4, 'class="tl-it') === $nClips && preg_match_all('~class="zs-i (u1|d1|u2|d2)~', $m4) === $nClips && str_contains($m4, 'class="zs-y"'), 'Zeitstrahl: jede Referenz auf einer von vier Ebenen, Jahresmarken');
-$scM = overview_scale([['date' => '2025-12-03'], ['date' => '2026-09-01'], ['date' => '']]);
-$scQ = overview_scale([['date' => '2024-02-20'], ['date' => '2026-08-15']]);
-$scY = overview_scale([['date' => '2015-01-01'], ['date' => '2026-01-01']]);
-ok($scM['unit'] === 'm' && count($scM['keys']) === 10 && $scM['undated'] === true && $scQ['unit'] === 'q' && $scQ['keys'][0] === '2024-Q1' && end($scQ['keys']) === '2026-Q3' && $scY['unit'] === 'y' && count($scY['keys']) === 12 && overview_key($scQ, '2025-05-09') === '2025-Q2' && overview_key($scM, '') === '', 'Zeitskala: Monate bis 14 Monate, dann Quartale, dann Jahre; ohne Datum eigene Spalte');
-save_stile(['st_podcast' => 'verzeichnis']);
-$m5 = req('GET', "$base/")['body'];
-ok(substr_count($m5, 'class="pd-r"') === $nEp && str_contains($m5, 'pd-vz') && str_contains($m5, 'assets/stile/podcast-verzeichnis.css') && str_contains($m5, 'id="podcast"'), 'Folgenverzeichnis: jede Folge als Zeile');
-save_stile(['st_podcast' => 'welle']);
-$m6 = req('GET', "$base/")['body'];
-ok(substr_count($m6, 'class="pd-e"') === $nEp && str_contains($m6, 'class="pd-w"') && str_contains($m6, 'pd-wl'), 'Großes Wellenband: jede Folge mit Wellenband');
-save_stile(['st_list' => 'magazin', 'st_editor' => 'sendeplan', 'st_podcast' => 'welle']);
-$m7 = req('GET', "$base/en/")['body'];
-ok(str_contains($m7, 'cl-mag') && str_contains($m7, 'sp-tbl') && str_contains($m7, 'pd-wl') && !str_contains($m7, 'Fatal error'), 'alle neuen Stile auch auf der englischen Seite');
-save_stile();
-ok(str_contains(file_get_contents(dirname(__DIR__) . '/lib/schema.php'), "'still_style'") && str_contains(req('GET', "$base/admin/?p=list&c=clips")['body'], 'Referenzen'), 'Referenz: Feld „Bildstil“ im Schema');
-
-// Stile für den Start: Hero und Leitfragen
-echo "Stile Start\n";
-$nQ = substr_count($h0, 'class="q-no"');
-save_stile(['st_hero' => 'bogen']);
-$s1 = req('GET', "$base/")['body'];
-ok(str_contains($s1, 'class="ar-hero hb"') && str_contains($s1, 'class="hb-arch"') && str_contains($s1, 'hb-img') && substr_count($s1, '<h1') === 1 && str_contains($s1, 'assets/stile/hero-bogen.css') && !str_contains($s1, 'ar-hero-circle'), 'Hero „Bogen“: Foto im Bogen, genau eine Überschrift, Stylesheet geladen');
-save_stile(['st_hero' => 'sucher']);
-$s2 = req('GET', "$base/")['body'];
-ok(str_contains($s2, 'class="ar-hero hs"') && str_contains($s2, 'class="hs-name"') && str_contains($s2, 'class="hs-sub"') && substr_count($s2, '<h1') === 1 && str_contains($s2, 'aria-label="Antonia Rüller"'), 'Hero „Sucher“: Name in der Bauchbinde, Einleitung als Untertitel, eine Überschrift mit vollem Namen');
-save_stile(['st_hero' => 'sucher', 'st_head' => 'kapitel']);
-ok(str_contains(req('GET', "$base/")['body'], 'class="sec-head sh-kap"'), 'Hero und Abschnittszeile lassen sich kombinieren');
-save_stile(['st_questions' => 'karten']);
-$s3 = req('GET', "$base/")['body'];
-ok(substr_count($s3, 'class="qk-c') === $nQ && $nQ >= 2 && str_contains($s3, 'class="qk-g"') && str_contains($s3, 'mk-i') && str_contains($s3, 'assets/stile/questions-karten.css'), 'Leitfragen „Zwei Karten“: jede Frage als Karte mit Hintergrundzahl');
-save_stile(['st_questions' => 'fragezeichen']);
-$s4 = req('GET', "$base/")['body'];
-ok(substr_count($s4, 'class="qz-q"') === $nQ && str_contains($s4, 'class="qz-m"') && str_contains($s4, 'assets/stile/questions-fragezeichen.css'), 'Leitfragen „Fragezeichen“: jede Frage neben dem großen Zeichen');
-save_stile(['st_hero' => 'bogen', 'st_questions' => 'karten']);
-ok(str_contains(req('GET', "$base/en/")['body'], 'class="qk-l">01 · Question'), 'neue Stile auf der englischen Seite (Beschriftung „Question“)');
-save_stile();
-
-// Stile: Über mich und Lebenslauf
-echo "Stile Über mich und Lebenslauf\n";
-$nSt = substr_count($h0, 'class="rf-it');
-save_stile(['st_about' => 'geteilt']);
-$u1 = req('GET', "$base/")['body'];
-ok(str_contains($u1, 'class="ag') && str_contains($u1, 'class="ag-h"') && str_contains($u1, 'class="cross-wrap"') && str_contains($u1, 'class="langs"') && str_contains($u1, 'assets/stile/about-geteilt.css') && substr_count($u1, 'id="ueber"') === 1, 'Über mich „Geteilt, dunkel“: Foto, Aussage, Texte, Crossmedial und Sprachen');
-save_stile(['st_about' => 'feature']);
-$u2 = req('GET', "$base/")['body'];
-ok(str_contains($u2, 'class="af-h"') && str_contains($u2, 'class="af-band"') && pos_of($u2, 'class="af-band"') < pos_of($u2, 'class="cross-wrap"') && str_contains($u2, 'class="langs"') && str_contains($u2, 'assets/stile/about-feature.css'), 'Über mich „Feature-Seite“: Crossmedial und Sprachen in eigener Zeile unter Text und Foto');
-save_layout(['s_cross' => '', 's_lang' => '']);
-reset_content_cache();
-foreach (glob(dirname(__DIR__) . '/data/cache/*') ?: [] as $cf) {
-    @unlink($cf);
-}
-$u3 = req('GET', "$base/")['body'];
-ok(!str_contains($u3, 'class="cross-wrap"') && !str_contains($u3, 'class="langs"') && str_contains($u3, 'class="af-h"'), 'Über mich neue Stile beachten die Schalter für Crossmedial und Sprachen');
-save_layout();
-save_stile(['st_cv' => 'tabelle']);
-$c1 = req('GET', "$base/")['body'];
-ok(substr_count($c1, 'class="ct-r"') === $nSt && str_contains($c1, 'class="ct-yn"') && str_contains($c1, 'ct-b') && str_contains($c1, 'class="cv-logos"') && str_contains($c1, 'assets/stile/cv-tabelle.css'), 'Lebenslauf „Tabelle nach Jahren“: jede Station als Zeile, Logoleiste und „Davor“ bleiben');
-save_stile(['st_cv' => 'kacheln']);
-$c2 = req('GET', "$base/")['body'];
-ok(substr_count($c2, 'class="ck-c') === $nSt && str_contains($c2, 'class="ck-b"') && str_contains($c2, 'assets/stile/cv-kacheln.css') && str_contains(req('GET', "$base/en/")['body'], 'class="ck-nw">Current'), 'Lebenslauf „Stations-Kacheln“: jede Station als Kachel, laufende mit „Aktuell“ (englisch „Current“)');
-save_stile();
-
-// Stile: Off the record und Kontakt
-echo "Stile Off und Kontakt\n";
-$nOff = substr_count($h0, 'class="off-r"');
-save_stile(['st_off' => 'fragebogen']);
-$o1 = req('GET', "$base/")['body'];
-ok(substr_count($o1, 'class="of-it"') === $nOff && $nOff >= 1 && str_contains($o1, '<i>the</i>') && !str_contains($o1, 'ar-redact') && str_contains($o1, 'assets/stile/off-fragebogen.css') && substr_count($o1, 'id="offtherecord"') === 1, 'Off the record „Fragebogen“: Fragen und Antworten offen, ohne Balken');
-save_stile(['st_off' => 'lexikon']);
-$o2 = req('GET', "$base/")['body'];
-ok(substr_count($o2, 'class="ol-r"') === $nOff && str_contains($o2, 'class="ol-n"') && !str_contains($o2, 'ar-redact'), 'Off the record „Lexikon“: Nummer, Frage und Antwort');
-save_stile(['st_contact' => 'schriftzug']);
-$k1 = req('GET', "$base/")['body'];
-ok(str_contains($k1, 'class="ks ks-schriftzug"') && str_contains($k1, 'class="ks-h"') && str_contains($k1, '<footer class="foot">') && str_contains($k1, 'id="mailnote"') && substr_count($k1, 'id="kontakt"') === 1, 'Kontakt „Schriftzug“: Überschrift, Profile, Fußzeile bleibt');
-save_stile(['st_contact' => 'abspann']);
-$k2 = req('GET', "$base/")['body'];
-ok(str_contains($k2, 'class="ks ks-abspann"') && str_contains($k2, 'class="ka-h"') && str_contains($k2, '<footer class="foot">') && str_contains($k2, 'assets/stile/contact-abspann.css'), 'Kontakt „Abspann“: dunkle Fläche mit Fußzeile');
-q('UPDATE ar_settings SET data = ? WHERE grp = ?', [json_encode(array_merge($contactBak = (json_decode((string)q('SELECT data FROM ar_settings WHERE grp = ?', ['contact'])->fetchColumn(), true) ?: []), ['email' => 'test@example.org'])), 'contact']);
-save_stile(['st_contact' => 'abspann']);
-$k3 = req('GET', "$base/")['body'];
-ok(str_contains($k3, 'id="mailbtn"') && str_contains($k3, 'class="ka-mail"') && !str_contains($k3, 'test@example.org'), 'Kontakt: E-Mail-Knopf lädt die Adresse erst beim Klick (nicht im Quelltext)');
-q('UPDATE ar_settings SET data = ? WHERE grp = ?', [json_encode($contactBak), 'contact']);
-save_stile();
-
-// Abschluss: alle Stile in allen Paletten
-echo "Alle Stile mit allen Paletten\n";
-$colBak = json_decode((string)q('SELECT data FROM ar_settings WHERE grp = ?', ['colors'])->fetchColumn(), true) ?: [];
-$allOk = true;
-$bad = [];
-foreach (array_keys(palette_presets()) as $pk) {
-    q('UPDATE ar_settings SET data = ? WHERE grp = ?', [json_encode(['palette' => $pk] + $colBak), 'colors']);
-    $tk = palette_tokens(palette_base(['palette' => $pk]));
-    foreach ([['acc-lt', 'teal', 4.5], ['mint', 'teal', 4.5], ['mint', 'ink', 4.5], ['paper', 'ink', 4.5], ['paper', 'teal', 4.5], ['rec', 'paper', 3.0]] as [$fg, $bg, $min]) {
-        if (color_contrast($tk[$fg], $tk[$bg]) < $min) {
-            $bad[] = "$pk: $fg auf $bg";
-        }
-    }
-    foreach ([1, 2] as $i) {
-        $v = [];
-        foreach (style_registry() as $area => $def) {
-            $keys = array_keys($def[1]);
-            $v['st_' . $area] = $keys[$i] ?? 'aktuell';
-        }
-        save_stile($v);
-        foreach (["$base/", "$base/en/"] as $u) {
-            $pgx = req('GET', $u)['body'];
-            if (str_contains($pgx, 'Fatal error') || str_contains($pgx, 'Warning:') || str_contains($pgx, 'Notice:') || str_contains($pgx, 'Deprecated:') || !str_contains($pgx, '</footer>') || substr_count($pgx, '<h1') !== 1) {
-                $allOk = false;
-                $bad[] = "$pk/$i: $u";
-            }
-        }
-    }
-}
-q('UPDATE ar_settings SET data = ? WHERE grp = ?', [json_encode($colBak), 'colors']);
-save_stile();
-ok($allOk && !$bad, 'jeder neue Stil in jeder Palette (deutsch und englisch) ohne Fehler, genau eine Hauptüberschrift, Kontraste der dunklen Flächen ausreichend' . ($bad ? ' – ' . json_encode($bad, JSON_UNESCAPED_UNICODE) : ''));
-
-// Stile-Auswahl mit echten Vorschaubildern, Live-Vorschau bei Farben und Schrift
-echo "Auswahl und Live-Vorschau\n";
-$nOpts = array_sum(array_map(fn($d) => count($d[1]), style_registry()));
-$pickPg = req('GET', "$base/admin/?p=group&g=stile")['body'];
-ok(substr_count($pickPg, 'class="stylepick"') === count(style_registry()) && substr_count($pickPg, 'class="sk"') === $nOpts && substr_count($pickPg, 'assets/stile/vorschau/') === $nOpts && substr_count($pickPg, '<em>(aktuell)</em>') === count(style_registry()) && !str_contains($pickPg, 'Vorschau fehlt'), 'Stile-Auswahl: je Stil eine Karte mit echtem Vorschaubild, Name und Beschreibung, „(aktuell)“ markiert');
-$cardsOk = true;
-foreach (style_registry() as $area => $def) {
-    $cards = style_cards()[$area] ?? null;
-    foreach (array_keys($def[1]) as $key) {
-        $cardsOk = $cardsOk && $cards && isset($cards[2][$key]) && is_file(dirname(__DIR__) . '/assets/stile/vorschau/' . $area . '-' . $key . '.jpg') && filesize(dirname(__DIR__) . '/assets/stile/vorschau/' . $area . '-' . $key . '.jpg') > 1500;
-    }
-    $cardsOk = $cardsOk && $cards && count($cards[2]) === count($def[1]);
-}
-ok($cardsOk, 'jeder Stil hat Kartentext und ein Vorschaubild (keine leeren Bilder)');
 $colPg = req('GET', "$base/admin/?p=group&g=colors")['body'];
 $typPg = req('GET', "$base/admin/?p=group&g=typo")['body'];
-ok(str_contains($colPg, 'id="lcFrame"') && str_contains($colPg, 'admin/vorschau.php?embed=1') && str_contains($typPg, 'id="lcFrame"') && str_contains($typPg, 'data-sizes=') && !str_contains($pickPg, 'id="lcFrame"'), 'Farben und Schrift: Live-Vorschau des Startbereichs eingebaut');
+ok(str_contains($colPg, 'id="lcFrame"') && str_contains($colPg, 'admin/vorschau.php?embed=1') && str_contains($typPg, 'id="lcFrame"') && str_contains($typPg, 'data-sizes='), 'Farben und Schrift: Live-Vorschau des Startbereichs eingebaut');
 $embed = req('GET', "$base/admin/vorschau.php?embed=1")['body'];
 $plain = req('GET', "$base/admin/vorschau.php")['body'];
 ok(!str_contains($embed, 'Vorschau mit allen Entwürfen') && str_contains($embed, 'class="ar-hero') && str_contains($plain, 'Vorschau mit allen Entwürfen'), 'Vorschau zum Einbetten ohne gelbes Band');

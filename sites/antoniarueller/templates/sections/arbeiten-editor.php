@@ -1,4 +1,3 @@
-<?php if ($__tpl = style_template('editor')) { include $__tpl; return; } ?>
 <div class="ar-ed-desk editor">
 <div class="ed-bar">
 <span class="ed-t"><span style="width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block"></span><?= e($sec['editor_title']) ?></span>
@@ -16,7 +15,7 @@
 <?php foreach ($tracks as $t): $lane = $timeline['byTrack'][$t['code']] ?? []; ?>
 <div class="ed-lane<?= $lane ? '' : ' is-empty' ?>" data-track="<?= e($t['code']) ?>">
 <?php foreach ($lane as $b): $c = $clipsById[$b['id']]; ?>
-<button type="button" class="ar-tlclip" data-id="<?= $c['_id'] ?>" aria-pressed="false" data-tip="<?= e(implode(' · ', array_filter([(string)$c['title'], (string)$c['outlet']]))) ?>" data-tip-title="<?= e((string)$c['title']) ?>" data-tip-outlet="<?= e((string)$c['outlet']) ?>"<?php $tImg = upload_url((string)$c['still']); if ($tImg !== ''): $tv = img_square_set((string)$c['still'], (string)($c['still_focus'] ?? '')); ?> data-tip-img="<?= e($tv['src'] ?? $tImg) ?>"<?php endif; ?> style="--w:<?= $b['w'] ?>;background:<?= e(track_colors($t)[0]) ?>;color:<?= e(track_colors($t)[1]) ?>"><?php if ($b['year'] !== ''): ?><span class="yr-flag" aria-hidden="true"><?= e($b['year']) ?></span><?php endif; ?><span class="tl-no"><?= e($c['_no']) ?></span><?php if ($c['short'] !== ''): ?><span class="tl-sh"><?= e($c['short']) ?></span><?php endif; ?></button>
+<button type="button" class="ar-tlclip" data-id="<?= $c['_id'] ?>" aria-pressed="false" data-tip="<?= e(implode(' · ', array_filter([(string)$c['title'], (string)$c['outlet']]))) ?>" data-tip-title="<?= e((string)$c['title']) ?>" data-tip-outlet="<?= e((string)$c['outlet']) ?>"<?php $tImg = (string)$c['_logo'] !== '' ? upload_url((string)$c['_logo']) : ''; if ($tImg !== ''): ?> data-tip-img="<?= e($tImg) ?>"<?php endif; ?> style="--w:<?= $b['w'] ?>;background:<?= e(track_colors($t)[0]) ?>;color:<?= e(track_colors($t)[1]) ?>"><?php if ($b['year'] !== ''): ?><span class="yr-flag" aria-hidden="true"><?= e($b['year']) ?></span><?php endif; ?><span class="tl-no"><?= e($c['_no']) ?></span><?php if ($c['short'] !== ''): ?><span class="tl-sh"><?= e($c['short']) ?></span><?php endif; ?></button>
 <?php endforeach; ?>
 </div>
 <?php endforeach; ?>

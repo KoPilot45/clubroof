@@ -71,24 +71,6 @@ function write_page_cache(string $key, string $html, bool $noindex): void
     }
 }
 
-/**
- * Logoleiste: jedes Logo (Datei) nur einmal, in der Reihenfolge des jeweils neuesten Eintrags.
- * Gibt je Logo [logo, org, url] zurück; Einträge ohne Logo erscheinen nicht.
- */
-function cv_logo_strip(array $groups): array
-{
-    $out = [];
-    foreach ($groups as $rows) {
-        foreach ($rows as $r) {
-            $lg = (string)($r['logo'] ?? '');
-            if ($lg !== '' && upload_url($lg) !== '' && !isset($out[$lg])) {
-                $out[$lg] = ['logo' => $lg, 'org' => (string)$r['org'], 'url' => (string)($r['url'] ?? '')];
-            }
-        }
-    }
-    return array_values($out);
-}
-
 function img_attrs(string $name): string
 {
     if (upload_url($name) === '') {
@@ -148,72 +130,6 @@ function rec_dot(int $px = 10): string
     return '<span class="ar-rec" style="width:' . $px . 'px;height:' . $px . 'px"></span>';
 }
 
-/** Abschnittszeile in den Stilen „Kapitelzähler“ und „Haarlinie“ (der Stil „aktuell“ steht in sec_head selbst). */
-function sec_head_style(string $style, string $no, string $label, string $right, string $mb, string $extra = ''): string
-{
-    $mbs = ' style="margin-bottom:' . e($mb) . '"';
-    $rt = $right !== '' ? '<span class="sh-r">' . e($right) . '</span>' : '';
-    if ($style === 'kapitel') {
-        $total = style_no_total();
-        $n = (int)$no;
-        $segs = '';
-        for ($i = 1; $i <= $total; $i++) {
-            $segs .= '<i' . ($i <= $n ? ' class="on"' : '') . '></i>';
-        }
-        return '<div class="sec-head sh-kap' . $extra . '"' . $mbs . '><span class="sh-n"><b>' . e($no) . '</b> / ' . sprintf('%02d', $total) . '</span><span class="sh-l">' . e(tr($label)) . '</span><span class="sh-seg" aria-hidden="true">' . $segs . '</span>' . $rt . '</div>';
-    }
-    return '<div class="sec-head sh-hair' . $extra . '"' . $mbs . '><span class="sh-l">' . e($no) . ' — ' . e(tr($label)) . '</span>' . $rt . '</div>';
-}
-
-/** Kopfzeile des Startbereichs („REC 00 — Intro“ …) im gewählten Stil der Abschnittszeile. */
-function hero_head(array $sec, array $hero): string
-{
-    $st = style_of('head');
-    if ($st !== 'aktuell') {
-        return sec_head_style($st, '00', $sec['intro_label'], (string)$hero['meta'], '0');
-    }
-    return '<div class="sec-head" style="margin-bottom:0"><span class="sec-l">' . rec_dot() . '<span class="rec-t">REC</span><span>00 — ' . e(tr($sec['intro_label'])) . '</span></span>'
-        . '<span class="muted">' . e($hero['meta']) . '</span><span class="muted">' . e($sec['hero_tc']) . '</span></div>';
-}
-
-/** Teile des Heros, die alle Hero-Stile brauchen: Foto-HTML und die „Aktuell“-Zeilen. */
-function hero_photo_html(array $hero, string $cls, string $sizes): string
-{
-    $u = upload_url((string)$hero['photo']);
-    if ($u === '') {
-        return '';
-    }
-    $hv = img_width_set((string)$hero['photo']);
-    return '<img class="' . $cls . '" src="' . e($u) . '"' . ($hv ? ' srcset="' . e($hv['srcset']) . '" sizes="' . e($sizes) . '"' : '') . img_attrs((string)$hero['photo']) . ' alt="' . e($hero['photo_alt']) . '" fetchpriority="high" decoding="async">';
-}
-
-function hero_now_lines(array $hero): array
-{
-    return array_values(array_filter(array_map('trim', explode("\n", (string)$hero['now_lines']))));
-}
-
-/** Porträt von „Über mich“ mit „On Air“-Stempel (leer ohne Foto). */
-function about_photo_html(array $about, string $cls, string $sizes): string
-{
-    $u = upload_url((string)$about['portrait']);
-    if ($u === '') {
-        return '';
-    }
-    $pv = img_width_set((string)$about['portrait']);
-    return '<img class="' . $cls . '" src="' . e($u) . '"' . ($pv ? ' srcset="' . e($pv['srcset']) . '" sizes="' . e($sizes) . '"' : '') . img_attrs((string)$about['portrait']) . ' alt="' . e($about['portrait_alt']) . '" loading="lazy" decoding="async">'
-        . ($about['onair'] !== '' ? '<span class="ar-onair">' . e($about['onair']) . '</span>' : '');
-}
-
-/** Kopfzeile von „Off the record“ (der Stil „aktuell“ der Abschnittszeile zeigt den Ring statt des REC-Punkts). */
-function off_head(string $no, array $sec, string $mb = '24px'): string
-{
-    $st = style_of('head');
-    if ($st !== 'aktuell') {
-        return sec_head_style($st, $no, $sec['off_label'], (string)$sec['off_right'], $mb);
-    }
-    return '<div class="sec-head off-head" style="margin-bottom:' . e($mb) . '"><span class="sec-l"><span style="width:10px;height:10px;border-radius:50%;border:1.5px solid var(--mute);box-sizing:border-box;display:inline-block"></span><span style="font-weight:600">Off</span><span>' . e($no) . ' — ' . e(tr($sec['off_label'])) . '</span></span><span>' . e($sec['off_right']) . '</span></div>';
-}
-
 /** E-Mail-Knopf des Kontaktbereichs (Adresse wird erst beim Klick geladen). */
 function contact_mail_button(array $contact, bool $hasMail, array $sec, string $cls): string
 {
@@ -233,15 +149,6 @@ function contact_social_links(array $social, string $cls): string
     return $o;
 }
 
-function sec_head(string $no, string $label, string $right, string $mb = '40px'): string
-{
-    $st = style_of('head');
-    if ($st !== 'aktuell') {
-        return sec_head_style($st, $no, $label, $right, $mb);
-    }
-    return '<div class="sec-head" style="margin-bottom:' . $mb . '"><span class="sec-l">' . rec_dot() . '<span class="rec-t">REC</span><span>' . e($no) . ' — ' . e(tr($label)) . '</span></span>'
-        . ($right !== '' ? '<span class="muted">' . e($right) . '</span>' : '') . '</div>';
-}
 
 function fmt_month(string $date): string
 {
@@ -570,17 +477,26 @@ function clip_cta_html(array $c): string
     return '<span class="cl-cta"><span>' . e(tr($c['_cta'])) . '</span>' . $ic . '</span>' . $note;
 }
 
-/** Bild einer Beitragskachel (Vorschaubild mit Fokuspunkt), leer ohne Bild. */
-function clip_img_html(array $c, string $sizes = '(max-width: 600px) 90vw, 380px'): string
+/** Muster der Beitragskachel je Art (Symbol der Kategorie): lines, arcs, dots, hatch. */
+function clip_pattern(string $medium): string
 {
-    $u = upload_url((string)$c['still']);
-    if ($u === '') {
-        return '';
-    }
-    $iv = img_width_set((string)$c['still']);
-    return '<img src="' . e($u) . '"' . ($iv ? ' srcset="' . e($iv['srcset']) . '" sizes="' . e($sizes) . '"' : '') . img_attrs((string)$c['still']) . ' alt="" loading="lazy" decoding="async" style="object-position:' . e(focus_pos((string)($c['still_focus'] ?? ''))) . '">';
+    return match ($medium) {
+        'video', 'tv', 'film', 'camera', 'play', 'social' => 'lines',
+        'radio', 'podcast', 'live' => 'arcs',
+        'newspaper', 'book', 'pen' => 'hatch',
+        default => 'dots',
+    };
 }
 
+/** Logo einer Redaktion auf heller Plakette (leer ohne Logo). */
+function outlet_plate(string $logo, string $name, string $cls = 'lgp'): string
+{
+    $u = $logo !== '' ? upload_url($logo) : '';
+    if ($u === '') {
+        return $name !== '' ? '<span class="' . $cls . ' lgp-txt">' . e($name) . '</span>' : '';
+    }
+    return '<span class="' . $cls . '"><img src="' . e($u) . '"' . img_attrs($logo) . ' alt="' . e($name) . '" loading="lazy" decoding="async"></span>';
+}
 
 /** Links einer Podcast-Folge: [[Name, URL], …] (nur gefüllte). */
 function podcast_links(array $ep): array

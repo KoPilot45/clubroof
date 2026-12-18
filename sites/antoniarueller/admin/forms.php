@@ -171,6 +171,14 @@ function render_field_inner(array $f, mixed $val, array $vals = []): void
             }
             echo '</select>';
             break;
+        case 'outletpick':
+            $sel = array_filter(explode(',', (string)$val), 'strlen');
+            echo '<fieldset class="outletpick" id="' . $id . '"' . $desc . '><legend class="sr-only">' . e($f['label']) . '</legend>';
+            foreach (select_options(['options_from' => 'outlets']) as $ov => $ol) {
+                echo '<label class="op"><input type="checkbox" name="' . e($k) . '[]" value="' . e((string)$ov) . '"' . (in_array((string)$ov, $sel, true) ? ' checked' : '') . '> ' . e($ol) . '</label>';
+            }
+            echo '</fieldset>';
+            break;
         case 'palettepick':
             $opts = select_options($f);
             $cur = (string)$val !== '' && isset($opts[(string)$val]) ? (string)$val : (string)($f['default'] ?? '');
@@ -191,22 +199,6 @@ function render_field_inner(array $f, mixed $val, array $vals = []): void
                     . '<span class="pp-ok ' . ($ok ? 'ok' : 'warn') . '">' . ($ok ? 'Lesbarkeit gut' : 'Kontrast prüfen') . '</span></label>';
             }
             echo '</fieldset><div class="pp-checks" id="pp-checks" aria-live="polite"></div>';
-            break;
-        case 'stylepick':
-            $opts = select_options($f);
-            $cur = (string)$val !== '' && isset($opts[(string)$val]) ? (string)$val : 'aktuell';
-            $area = (string)($f['area'] ?? '');
-            $card = style_cards()[$area] ?? [$f['label'], '', []];
-            echo '<fieldset class="stylepick" id="' . $id . '"' . $desc . '><legend class="sr-only">' . e($f['label']) . '</legend>';
-            foreach ($opts as $ov => $ol) {
-                $c = $card[2][$ov] ?? [$ol, ''];
-                $img = style_preview_url($area, (string)$ov);
-                echo '<label class="sk"><input type="radio" name="' . e($k) . '" value="' . e($ov) . '"' . ($cur === (string)$ov ? ' checked' : '') . '>'
-                    . '<span class="sk-i">' . ($img !== '' ? '<img src="' . e($img) . '" alt="" loading="lazy" decoding="async">' : '<i>Vorschau fehlt</i>') . '</span>'
-                    . '<span class="sk-n"><span>' . e($c[0]) . ($ov === 'aktuell' ? ' <em>(aktuell)</em>' : '') . '</span><span class="sk-c" aria-hidden="true"></span></span>'
-                    . '<span class="sk-d">' . e($c[1]) . '</span></label>';
-            }
-            echo '</fieldset>';
             break;
         case 'fontpick':
             $opts = select_options($f);

@@ -234,6 +234,9 @@ function save_item(string $coll, ?int $id, array $data, string $who, bool $publi
 {
     reset_content_cache();
     $now = time();
+    if ($coll === 'cv' && trim((string)($data['org'] ?? '')) === '' && (string)($data['outlet'] ?? '') !== '') {
+        $data['org'] = select_options(['options_from' => 'outlets'])[(string)$data['outlet']] ?? '';
+    }
     $json = enc($data);
     if ($id) {
         if ($publish) {
@@ -523,6 +526,10 @@ function sanitize_fields(array $fields, array $post, array $files, array $old): 
             case 'color':
                 $v = preg_match('~^#[0-9a-fA-F]{6}$~', (string)$raw) ? strtolower((string)$raw) : ($f['default'] ?? '#000000');
                 break;
+            case 'outletpick':
+                $ids = array_map('strval', array_keys(select_options(['options_from' => 'outlets'])));
+                $v = implode(',', array_values(array_intersect($ids, array_map('strval', (array)$raw))));
+                break;
             case 'orderlist':
                 $v = implode(',', layout_normalize(is_string($raw) ? $raw : '', array_keys((array)($f['options'] ?? []))));
                 break;
@@ -530,7 +537,6 @@ function sanitize_fields(array $fields, array $post, array $files, array $old): 
             case 'icon':
             case 'fontpick':
             case 'palettepick':
-            case 'stylepick':
                 $opts = select_options($f);
                 $v = (string)$raw;
                 if ($v !== '' && !isset($opts[$v])) {
@@ -610,7 +616,24 @@ function select_options(array $f): array
         }
         return $o;
     }
+    if (($f['options_from'] ?? '') === 'outlets') {
+        $o = [];
+        foreach (items('outlets', false, true) as $x) {
+            $o[(string)$x['_id']] = (string)$x['name'];
+        }
+        return $o;
+    }
     return [];
+}
+
+/** Name einer Redaktion: ID aus der Liste „Redaktionen“; ein älterer Freitext bleibt unverändert. */
+function outlet_name(string $v): string
+{
+    $v = trim($v);
+    if ($v === '' || !ctype_digit($v)) {
+        return $v;
+    }
+    return select_options(['options_from' => 'outlets'])[$v] ?? '';
 }
 
 // ---------- Uploads ----------

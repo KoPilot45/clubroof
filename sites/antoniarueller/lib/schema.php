@@ -87,20 +87,17 @@ function schema(): array
 
     // ---------- Listen ----------
     $s['collections']['clips'] = [
-        'label' => 'Referenzen (Showreel)', 'singular' => 'Referenz', 'title' => 'title', 'sub' => ['outlet', 'date_label'], 'star' => 'featured',
+        'label' => 'Referenzen (Showreel)', 'singular' => 'Referenz', 'title' => 'title', 'sub' => ['date_label'], 'star' => 'featured',
         'help' => 'Alle Arbeitsproben. Die Reihenfolge hier bestimmt die Nummerierung („01, 02 …“). Mit dem Schalter blendest du eine Referenz ein oder aus, mit dem Stern hebst du sie als „Featured“ ganz oben hervor (immer nur eine). Entfernte Referenzen landen zuerst im Papierkorb.',
         'fields' => [
             f('section', '', 'Inhalt'),
             f('text', 'title', 'Titel', ['required' => true, 'max' => 200]),
             f('text', 'short', 'Kurzname (für den Schnittplatz)', ['max' => 40, 'hint' => 'Erscheint im Clip des Schnittplatzes, z. B. „Istanbul“.']),
-            f('text', 'outlet', 'Redaktion / Sender', ['max' => 120, 'tr' => 'opt', 'hint' => 'Markennamen bleiben unverändert. Eine englische Fassung ist nur bei allgemeinen Angaben nötig (z. B. „Online-Magazin“).']),
+            f('select', 'outlet', 'Redaktion / Sender', ['options_from' => 'outlets', 'empty' => '— keine —', 'hint' => 'Wird aus „Redaktionen“ gewählt (Name und Logo). Neue Redaktionen legst du im Hauptmenü unter „Redaktionen“ an.']),
             f('select', 'tl_track', 'Kategorie', ['options_from' => 'tracks', 'required' => true, 'hint' => 'Die Kategorie bestimmt die Spur im Schnittplatz, die Farbe und das Symbol. Kategorien legst du unter „Arbeiten → Kategorien“ an.']),
             f('date', 'date', 'Datum (Veröffentlichung)', ['hint' => 'Bestimmt die Anzeige „MM/JJJJ“ und das Jahres-Fähnchen im Schnittplatz.']),
             f('text', 'date_label', 'Datumsanzeige überschreiben (optional)', ['max' => 40, 'tr' => 'opt', 'hint' => 'Nur nötig für Zeiträume wie „2024–2025“ oder wenn kein genaues Datum bekannt ist. Englisch nur bei Wörtern wie „Herbst 2026“ nötig.']),
             f('textarea', 'desc', 'Beschreibung', ['max' => 600]),
-            f('image', 'still', 'Vorschaubild (optional)', ['hint' => 'Erscheint als quadratische Kachel in der Liste „Alle Beiträge“ und im Featured-Block. Mit dem Fokuspunkt legst du fest, welcher Ausschnitt sichtbar bleibt.']),
-            f('text', 'still_credit', 'Bildnachweis (optional)', ['max' => 80, 'hint' => 'z. B. „Bild: buten un binnen“. Erscheint klein im Bild.']),
-            f('select', 'still_style', 'Bildstil', ['options' => ['foto' => 'Foto (bildfüllend)', 'screenshot' => 'Bildschirmfoto (eingerahmt, nicht beschnitten)'], 'default' => 'foto', 'hint' => 'Nur für den Stil „Magazin-Cover“: Fotos füllen die Kachel, Bildschirmfotos von Webseiten bleiben vollständig sichtbar und stehen eingerahmt auf einer Farbfläche.', 'tr' => false]),
             f('section', '', 'Link zum Beitrag'),
             f('switch', 'link_mode', 'Wo liegt der Beitrag?', ['options' => ['external' => 'Externer Link', 'hosted' => 'Beitrag selbst hosten'], 'default' => 'external']),
             f('url', 'url', 'Link zum Beitrag', ['show_if' => ['link_mode', 'external']]),
@@ -148,17 +145,26 @@ function schema(): array
     ];
     $s['collections']['cv'] = [
         'label' => 'Stationen', 'singular' => 'Station', 'title' => 'org', 'sub' => ['role', 'when_label'], 'with' => 'before',
-        'help' => 'Eine Liste für den Zeitstrahl und die Logoleiste im Abschnitt „Lebenslauf“. Die Einträge werden automatisch nach Jahr des Beginns gruppiert (neueste zuerst). Das Jahr ist farbig, wenn in diesem Jahr mindestens eine Station mit „Läuft noch“ beginnt. Die Logoleiste zeigt jedes Logo nur einmal.',
+        'help' => 'Eine Liste für den Zeitstrahl im Abschnitt „Lebenslauf“. Die Einträge werden automatisch nach Jahr des Beginns gruppiert (neueste zuerst). Das Jahr ist farbig, wenn in diesem Jahr mindestens eine Station mit „Läuft noch“ beginnt. Die Logoleiste zeigt jedes Logo nur einmal.',
         'fields' => [
-            f('text', 'org', 'Organisation', ['required' => true, 'max' => 120, 'hint' => 'z. B. „WDR“. Dient auch als Alternativtext des Logos.']),
-            f('image', 'logo', 'Logo (optional)', ['logo' => true]),
+            f('select', 'outlet', 'Redaktion', ['options_from' => 'outlets', 'empty' => '— keine —', 'hint' => 'Name und Logo kommen aus „Redaktionen“ (Hauptmenü).']),
+            f('text', 'org', 'Anzeigename (optional)', ['max' => 120, 'hint' => 'Leer = Name der Redaktion. Nur nötig, wenn die Station anders heißen soll, z. B. „WDR · Aktuelle Stunde“.']),
             f('text', 'role', 'Rolle', ['max' => 80, 'hint' => 'z. B. „Autorin“.']),
             f('ym', 'from', 'Beginn', ['required' => true, 'hint' => 'Nur das Jahr ist Pflicht, der Monat ist optional.']),
             f('ym', 'to', 'Ende', ['hint' => 'Leer lassen, wenn die Station noch läuft. Nur das Jahr reicht.']),
             f('bool', 'ongoing', 'Läuft noch („seit …“)', ['hint' => 'Hebt die Karte hervor und färbt die Jahreszahl des Beginns ein.']),
             f('text', 'when_label', 'Zeitangabe überschreiben (optional)', ['max' => 120, 'hint' => 'Leer = automatisch aus Beginn/Ende, z. B. „06/2016 — 06/2018“.']),
             f('text', 'desk', 'Redaktion (optional)', ['max' => 40, 'hint' => 'Freitext, z. B. „TV“, „Radio“ oder „Investigativ-Team“. Erscheint auf der Karte.']),
-            f('url', 'url', 'Link (optional)', ['hint' => 'Wenn gesetzt, ist das Logo in der Logoleiste anklickbar.']),
+            f('url', 'url', 'Link (optional)', ['hint' => 'Wenn gesetzt, ist der Name der Station anklickbar.']),
+            f('bool', 'published', 'Auf der Seite anzeigen', ['default' => true, 'hidden' => true]),
+        ],
+    ];
+    $s['collections']['outlets'] = [
+        'label' => 'Redaktionen', 'singular' => 'Redaktion', 'title' => 'name', 'sub' => [],
+        'help' => 'Hier legst du einmal alle Redaktionen und Sender an (Name und Logo). Referenzen und Stationen wählen sie von hier aus; die Logoleiste unter dem Startbild wird im Hero-Bereich aus dieser Liste zusammengestellt. Die Reihenfolge hier bestimmt die Reihenfolge der Logoleiste.',
+        'fields' => [
+            f('text', 'name', 'Name', ['required' => true, 'max' => 80, 'hint' => 'z. B. „Radio Bremen“. Dient auch als Alternativtext des Logos. Markennamen werden nicht übersetzt.']),
+            f('image', 'logo', 'Logo', ['logo' => true, 'hint' => 'Am besten mit transparentem Hintergrund (PNG oder WebP); sonst wirkt das Logo als Block.']),
             f('bool', 'published', 'Auf der Seite anzeigen', ['default' => true, 'hidden' => true]),
         ],
     ];
@@ -264,7 +270,6 @@ function schema(): array
             f('bool', 's_podcast', 'Sichtbar', ['default' => true]),
             f('bool', 's_cross', 'Sichtbar', ['default' => true]),
             f('bool', 's_lang', 'Sichtbar', ['default' => true]),
-            f('bool', 's_logos', 'Sichtbar', ['default' => true]),
             f('bool', 's_thread', 'Sichtbar', ['default' => true]),
         ],
     ];
@@ -320,29 +325,25 @@ function schema(): array
             f('text', 'first', 'Vorname', ['max' => 40, 'default' => 'Antonia']),
             f('text', 'last', 'Nachname', ['max' => 40, 'default' => 'Rüller']),
             f('textarea', 'lead', 'Einleitung', ['max' => 300]),
-            f('text', 'meta', 'Zeile oben (Beruf · Ort)', ['max' => 80]),
+            f('text', 'meta', 'Zeile unter dem Namen (Beruf · Ort)', ['max' => 80]),
             f('text', 'now_label', 'Überschrift „Aktuell“', ['max' => 30, 'default' => 'Aktuell']),
             f('textarea', 'now_lines', 'Aktuell (eine Zeile pro Eintrag)', ['max' => 200]),
-            f('image', 'photo', 'Foto (am besten freigestellt, WebP/PNG)'),
+            f('image', 'photo', 'Startbild (Querformat, ca. 2000 × 960 px)', ['hint' => 'Füllt den Hero vollflächig. Mit dem Fokuspunkt legst du fest, was auf dem Handy sichtbar bleibt.']),
             f('text', 'photo_alt', 'Bildbeschreibung (Alt-Text)', ['max' => 160, 'required' => true]),
+            f('section', '', 'Logoleiste unter dem Startbild'),
+            f('bool', 'logo_bar', 'Logoleiste anzeigen', ['default' => true]),
+            f('outletpick', 'logo_outlets', 'Redaktionen in der Logoleiste', ['hint' => 'Die Reihenfolge folgt der Liste unter „Redaktionen“.']),
         ],
-    ];
-    $s['groups']['stile'] = [
-        'label' => 'Stile',
-        'help' => 'Für jeden Bereich der Seite kannst du eine Gestaltungsvariante wählen. „(aktuell)“ ist das bisherige Design und bleibt der Standard. Texte und Inhalte ändern sich dadurch nicht, nur die Darstellung. Mit „Vorschau“ siehst du das Ergebnis vor dem Veröffentlichen.',
-        'fields' => array_map(fn($a, $d) => f('stylepick', 'st_' . $a, $d[0], ['options' => $d[1], 'default' => 'aktuell', 'area' => $a]), array_keys(style_registry()), array_values(style_registry())),
     ];
     $s['groups']['texts_start'] = [
         'label' => 'Abschnittstexte: Hero-Bereich',
         'help' => 'Namen und Texte der Abschnitte im Hero-Bereich („Intro“ und „Leitfragen“). Ein- und Ausblenden und die Reihenfolge der Abschnitte stehen unter „Seite & Design → Aufbau der Seite“.',
         'fields' => [
             f('section', '', 'Start (Intro)', ['card' => true, 'fixed' => true, 'note' => 'Der Startbereich ist immer sichtbar.', 'link' => ['g', 'hero']]),
-            f('text', 'intro_label', 'Abschnittsname in der REC-Zeile', ['max' => 30, 'default' => 'Intro', 'dict' => true]),
-            f('text', 'hero_tc', 'Timecode rechts oben', ['max' => 30, 'default' => 'TC 00:00:00:01', 'dict' => true]),
+            f('text', 'intro_label', 'Abschnittsname (Menü, Screenreader)', ['max' => 30, 'default' => 'Intro', 'dict' => true]),
 
             f('section', '', 'Leitfragen', ['card' => true, 'link' => ['c', 'questions']]),
-            f('text', 'q_label', 'Abschnittsname in der REC-Zeile', ['max' => 40, 'default' => 'Was mich antreibt', 'dict' => true]),
-            f('text', 'q_right', 'Rechts neben „REC“', ['max' => 40, 'default' => 'Zwei Fragen']),
+            f('text', 'q_label', 'Abschnittsname (Menü, Screenreader)', ['max' => 40, 'default' => 'Was mich antreibt', 'dict' => true]),
         ],
     ];
     $s['groups']['texts_arbeiten'] = [
@@ -350,9 +351,8 @@ function schema(): array
         'help' => 'Namen, Überschriften und Beschriftungen der Abschnitte „Showreel“ und „Podcast“. Ein- und Ausblenden und die Reihenfolge stehen unter „Seite & Design → Aufbau der Seite“.',
         'fields' => [
             f('section', '', 'Showreel', ['card' => true, 'note' => 'Das Featured ganz oben wird mit dem Stern in der Referenzen-Liste gewählt. Ein- und Ausblenden und die Reihenfolge stehen unter „Aufbau der Seite“.', 'link' => ['c', 'clips']]),
-            f('text', 'show_label', 'Abschnittsname in der REC-Zeile', ['max' => 40, 'default' => 'Showreel', 'dict' => true]),
+            f('text', 'show_label', 'Abschnittsname (Menü, Screenreader)', ['max' => 40, 'default' => 'Showreel', 'dict' => true]),
             f('text', 'show_h1', 'Überschrift', ['max' => 40, 'default' => 'Showreel', 'hint' => 'Leer = keine sichtbare Überschrift.']),
-            f('text', 'show_right', 'Zeile rechts', ['max' => 80, 'hint' => 'Leer = automatisch (Anzahl, Kategorien und Zeitraum).']),
             f('section', '', 'Hervorgehobener Beitrag', ['sub' => true]),
             f('text', 'feat_label', 'Beschriftung im Featured-Block', ['max' => 30, 'default' => 'Featured', 'dict' => true]),
             f('section', '', 'Schnittplatz', ['sub' => true]),
@@ -364,9 +364,8 @@ function schema(): array
             f('text', 'show_unit', 'Wort für die Anzahl in der automatischen Zeile rechts', ['max' => 20, 'default' => 'Clips', 'dict' => true, 'hint' => 'z. B. „Clips“ oder „Beiträge“.']),
 
             f('section', '', 'Podcast', ['card' => true, 'link' => ['c', 'episodes']]),
-            f('text', 'pod_label', 'Abschnittsname in der REC-Zeile', ['max' => 40, 'default' => 'Podcast', 'dict' => true]),
+            f('text', 'pod_label', 'Abschnittsname (Menü, Screenreader)', ['max' => 40, 'default' => 'Podcast', 'dict' => true]),
             f('text', 'pod_h1', 'Überschrift', ['max' => 40, 'default' => 'Hör mal rein.', 'hint' => 'Leer = keine sichtbare Überschrift.']),
-            f('text', 'pod_right', 'Zeile rechts', ['max' => 40, 'default' => 'Audio · On Air', 'hint' => 'Leer = keine Zeile.']),
             f('text', 'pod_listen', 'Beschriftung vor den Plattform-Knöpfen', ['max' => 30, 'default' => 'Anhören bei', 'dict' => true]),
             f('text', 'pod_episode', 'Wort für „Folge“', ['max' => 20, 'default' => 'Folge', 'dict' => true]),
         ],
@@ -376,23 +375,21 @@ function schema(): array
         'help' => 'Namen und Texte der Abschnitte „Über mich“, „Lebenslauf“ und „Off the record“. Ein- und Ausblenden und die Reihenfolge stehen unter „Seite & Design → Aufbau der Seite“.',
         'fields' => [
             f('section', '', 'Über mich', ['card' => true, 'link' => ['g', 'about']]),
-            f('text', 'about_label', 'Abschnittsname in der REC-Zeile', ['max' => 40, 'default' => 'Über mich', 'dict' => true]),
+            f('text', 'about_label', 'Abschnittsname (Menü, Screenreader)', ['max' => 40, 'default' => 'Über mich', 'dict' => true]),
             f('section', '', 'Überschriften im Abschnitt', ['sub' => true]),
             f('text', 'cross_label', 'Überschrift „Crossmedial“', ['max' => 40, 'default' => 'Crossmedial unterwegs']),
             f('text', 'lang_label', 'Überschrift „Sprachen“', ['max' => 40, 'default' => 'Sprachen']),
 
             f('section', '', 'Lebenslauf', ['card' => true, 'link' => ['c', 'cv']]),
-            f('text', 'cv_label', 'Abschnittsname in der REC-Zeile', ['max' => 40, 'default' => 'Lebenslauf', 'dict' => true]),
+            f('text', 'cv_label', 'Abschnittsname (Menü, Screenreader)', ['max' => 40, 'default' => 'Lebenslauf', 'dict' => true]),
             f('text', 'cv_h1', 'Überschrift', ['max' => 40, 'default' => 'Lebenslauf', 'hint' => 'Leer = keine sichtbare Überschrift.']),
-            f('text', 'cv_right', 'Zeile rechts', ['max' => 60, 'default' => 'rückwärts abgespielt']),
             f('text', 'cv_today', 'Wort für „heute“ (Zeitraum in der Zeile rechts)', ['max' => 20, 'default' => 'heute', 'dict' => true]),
             f('text', 'cv_since', 'Wort für „seit“ (laufende Stationen)', ['max' => 20, 'default' => 'seit', 'dict' => true]),
             f('text', 'cv_before', 'Beschriftung „Davor“', ['max' => 20, 'default' => 'Davor']),
             f('text', 'cv_pdf_label', 'Knopf für den CV-Download', ['max' => 30, 'default' => 'CV als PDF']),
 
             f('section', '', 'Off the record', ['card' => true, 'note' => 'Die große Überschrift „Off the record“ mit dem durchgestrichenen „the“ ist fest gestaltet.', 'link' => ['c', 'offrecord']]),
-            f('text', 'off_label', 'Abschnittsname in der REC-Zeile', ['max' => 40, 'default' => 'Off the record', 'dict' => true]),
-            f('text', 'off_right', 'Zeile rechts', ['max' => 40, 'default' => 'Nicht zitierfähig']),
+            f('text', 'off_label', 'Abschnittsname (Menü, Screenreader)', ['max' => 40, 'default' => 'Off the record', 'dict' => true]),
             f('text', 'off_hint', 'Hinweis unter der Überschrift', ['max' => 120, 'default' => 'Zum Aufdecken über die Balken fahren oder tippen.']),
         ],
     ];
@@ -401,7 +398,7 @@ function schema(): array
         'help' => 'Name und Texte des Kontaktbereichs und der Fußzeile.',
         'fields' => [
             f('section', '', 'Kontakt & Fußzeile', ['card' => true, 'note' => 'Bei ausgeschaltetem Kontakt bleibt die Fußzeile mit Impressum und Datenschutz immer sichtbar.', 'link' => ['g', 'contact']]),
-            f('text', 'contact_label', 'Abschnittsname in der REC-Zeile', ['max' => 40, 'default' => 'Kontakt', 'dict' => true]),
+            f('text', 'contact_label', 'Abschnittsname (Menü, Screenreader)', ['max' => 40, 'default' => 'Kontakt', 'dict' => true]),
             f('text', 'mail_fail', 'Hinweis, wenn sich das Mailprogramm nicht öffnet', ['max' => 80, 'default' => 'Mailprogramm öffnet sich nicht? Adresse:', 'dict' => true]),
             f('text', 'copy_label', 'Knopf „Kopieren“', ['max' => 20, 'default' => 'Kopieren', 'dict' => true]),
             f('text', 'copied_label', 'Bestätigung „Kopiert“', ['max' => 20, 'default' => 'Kopiert', 'dict' => true]),
@@ -418,19 +415,16 @@ function schema(): array
     $s['groups']['about'] = [
         'label' => 'Über mich',
         'fields' => [
-            f('text', 'right', 'Zeile rechts neben „REC“', ['max' => 40, 'default' => 'TC 00:03:58:12']),
-            f('image', 'portrait', 'Porträtfoto'),
-            f('text', 'portrait_alt', 'Bildbeschreibung (Alt-Text)', ['max' => 160, 'required' => true]),
-            f('text', 'onair', 'Stempel am Foto', ['max' => 12, 'default' => 'On Air', 'hint' => 'Leer = kein Stempel.']),
             f('markup', 'headline', 'Große Aussage', ['max' => 240, 'hint' => MARKUP_HINT]),
-            f('textarea', 'text1', 'Text, linke Spalte', ['max' => 1500]),
-            f('textarea', 'text2', 'Text, rechte Spalte', ['max' => 1500]),
+            f('textarea', 'text1', 'Text', ['max' => 3000, 'hint' => 'Zeilenumbrüche bleiben erhalten.']),
+            f('textarea', 'text2', 'Zweiter Absatz (optional)', ['max' => 1500]),
         ],
     ];
     $s['groups']['contact'] = [
         'label' => 'Kontakt & Fußzeile',
         'fields' => [
-            f('text', 'right', 'Zeile rechts neben „REC“', ['max' => 40, 'default' => 'TC 00:04:12:00']),
+            f('image', 'photo', 'Foto (Hochformat, ca. 4:5)', ['hint' => 'Steht rechts neben dem Kontaktbereich. Mit dem Fokuspunkt legst du den Ausschnitt fest.']),
+            f('text', 'photo_alt', 'Bildbeschreibung (Alt-Text)', ['max' => 160]),
             f('text', 'h1', 'Überschrift', ['max' => 40, 'default' => 'Schreib mir.']),
             f('text', 'intro', 'Einleitung', ['max' => 160, 'default' => 'Für Themen, Recherchen und Zusammenarbeit.']),
             f('text', 'cta_label', 'Button in der Kopfzeile', ['max' => 24, 'default' => 'Schreib mir', 'hint' => 'Öffnet eine E-Mail an die Adresse unten. Leer = kein Button. Ohne E-Mail-Adresse wird der Button nicht gezeigt.']),
@@ -438,7 +432,7 @@ function schema(): array
             f('text', 'email', 'E-Mail-Adresse', ['max' => 120, 'hint' => 'Steht nicht im Seitenquelltext: Die Adresse wird erst beim Klick auf den Button geladen (Spam-Schutz). Adressen, die du im Impressum oder in der Datenschutzerklärung einträgst, werden automatisch geschützt ausgegeben (nicht im Quelltext lesbar, im Browser klickbar).']),
             f('pdf', 'cv_pdf', 'Lebenslauf als PDF'),
             f('text', 'copyright', 'Copyright-Zeile', ['max' => 120, 'default' => '© 2026 Antonia Rüller']),
-            f('text', 'photo_credit', 'Fotonachweis', ['max' => 120, 'hint' => 'z. B. „Fotos: Name“ – leer = nichts anzeigen.']),
+            f('text', 'photo_credit', 'Fotonachweis', ['max' => 120, 'hint' => 'z. B. „Foto: Name“ – erscheint unter dem Kontaktfoto. Leer = nichts anzeigen.']),
             f('url', 'photo_credit_url', 'Fotonachweis: Link (optional)', ['hint' => 'Der Fotonachweis in der Fußzeile wird dann zum Link, z. B. auf die Seite der Fotografin. Öffnet in einem neuen Tab.']),
             f('text', 'end_note', 'Schlusszeile', ['max' => 60, 'default' => 'Stop — Ende Reel №1']),
         ],
@@ -464,8 +458,11 @@ function admin_nav(): array
     return [
         'start' => ['Hero-Bereich', 'home', 'Das Erste, was Besucher sehen.', [
             ['g', 'texts_start', 'Abschnittstexte', 'Namen und Texte von „Intro“ und „Leitfragen“; Abschnitte ein- oder ausblenden.'],
-            ['g', 'hero', 'Startbild & Einleitung', 'Foto, Überschrift und Einstiegstext ganz oben.'],
+            ['g', 'hero', 'Startbild & Logoleiste', 'Querformat-Foto, Einstiegstext und die Logoleiste ganz oben.'],
             ['c', 'questions', 'Leitfragen', '„Was mich antreibt“ – die kurzen Fragen mit Nummer.'],
+        ]],
+        'redaktionen' => ['Redaktionen', 'doc', 'Sender und Redaktionen mit Logo – zentral für Logoleiste, Referenzen und Stationen.', [
+            ['c', 'outlets', 'Redaktionen', 'Name und Logo; Reihenfolge per Ziehen.'],
         ]],
         'arbeiten' => ['Arbeiten', 'film', 'Referenzen, Featured, Schnittplatz und Podcast.', [
             ['g', 'texts_arbeiten', 'Abschnittstexte', 'Namen, Überschriften und Beschriftungen von „Showreel“ und „Podcast“; Abschnitte ein- oder ausblenden.'],
@@ -473,22 +470,21 @@ function admin_nav(): array
             ['c', 'tracks', 'Kategorien', 'Video, Online, Radio …: jede Kategorie ist eine Spur im Schnittplatz.'],
             ['c', 'episodes', 'Podcast-Folgen', 'Jede Folge mit Titel, Wellenform und Plattform-Links.'],
         ]],
-        'ueber' => ['Über mich', 'user', 'Porträt, Text, Stationen und Off the record.', [
+        'ueber' => ['Über mich', 'user', 'Text, Stationen und Off the record.', [
             ['g', 'texts_ueber', 'Abschnittstexte', 'Namen und Texte von „Über mich“, „Lebenslauf“ und „Off the record“; Abschnitte ein- oder ausblenden.'],
-            ['g', 'about', 'Text & Porträt', 'Foto und Text im Abschnitt „Über mich“.'],
+            ['g', 'about', 'Text', 'Überschrift und Text im Abschnitt „Über mich“.'],
             ['c', 'crossmedia', 'Crossmedial', 'Die Kacheln mit Medien, in denen Antonia arbeitet.'],
             ['c', 'languages', 'Sprachen', 'Sprachen mit Niveau.'],
-            ['c', 'cv', 'Stationen', 'Zeitstrahl und Logoleiste (Organisation, Logo, Rolle, Zeitraum, Redaktion), darunter „Davor“.'],
+            ['c', 'cv', 'Stationen', 'Zeitstrahl (Redaktion, Rolle, Zeitraum), darunter „Davor“.'],
             ['c', 'offrecord', 'Off the record', 'Die persönlichen Fragen und Antworten im Abschnitt „Off the record“.'],
         ]],
-        'kontakt' => ['Kontakt', 'mail', 'Kontaktangaben und Profile.', [
+        'kontakt' => ['Kontakt', 'mail', 'Kontaktangaben, Foto und Profile.', [
             ['g', 'texts_kontakt', 'Abschnittstexte', 'Name und Texte des Kontaktbereichs und der Fußzeile; Bereich ein- oder ausblenden.'],
-            ['g', 'contact', 'Kontakt & Fußzeile', 'E-Mail, Texte beim Kontakt und die Fußzeile.'],
+            ['g', 'contact', 'Kontakt & Fußzeile', 'E-Mail, Texte, Foto und Fußzeile.'],
             ['c', 'social', 'Social-Media-Profile', 'Links zu LinkedIn, Instagram usw.'],
         ]],
         'design' => ['Seite & Design', 'palette', 'Farben, Kopfzeile und Menü.', [
             ['g', 'layout', 'Aufbau der Seite', 'Reihenfolge und Sichtbarkeit der Abschnitte und ihrer Unterabschnitte.'],
-            ['g', 'stile', 'Stile', 'Gestaltungsvarianten je Bereich: das aktuelle Design oder neue Stile.'],
             ['g', 'colors', 'Farben', 'Fertige Farbpaletten oder eigene Farben mit Lesbarkeits-Prüfung.'],
             ['g', 'site', 'Kopfzeile', 'Text links oben und Titel im Handy-Menü.'],
             ['g', 'typo', 'Schrift', 'Schriften und Textgrößen: je Verwendung drei Alternativen.'],

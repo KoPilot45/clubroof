@@ -744,6 +744,17 @@ function run_migrations(PDO $pdo): void
         }
     }
 
+    // Redaktionen zentral (Logoleiste, Referenzen, Stationen) und neue Bilder für Startbereich und Kontakt
+    if (!in_array('redaktionen_v1', $applied, true)) {
+        try {
+            outlets_migrate($pdo);
+            photos_migrate($pdo);
+            $applied[] = 'redaktionen_v1';
+        } catch (Throwable $e) {
+            // Tabelle noch nicht vorhanden: beim nächsten Aufruf erneut
+        }
+    }
+
     // Sitemap mit echtem lastmod und Bildern: robots.txt/sitemap.xml/llms.txt werden nach dem Update neu geschrieben
     if (!in_array('seo_files_v1', $applied, true)) {
         $applied[] = 'seo_files_v1';
@@ -830,5 +841,193 @@ function migrate_en_dictionary(): void
                 q('INSERT INTO ar_settings (grp, data, updated_at, updated_by) VALUES (?,?,?,?)', [$g, enc($d), time(), 'migration']);
             }
         }
+    }
+}
+
+
+/** JSON-Spalten (data, draft) einer Zeile bearbeiten. */
+function migrate_json_cols(PDO $pdo, string $table, string $idCol, $idVal, callable $fn): void
+{
+    // Beim ersten Anlegen gibt es die Spalte „draft“ noch nicht (kommt später per Migration)
+    $withDraft = true;
+    try {
+        $r = $pdo->prepare("SELECT data, draft FROM $table WHERE $idCol = ?");
+        $r->execute([$idVal]);
+    } catch (Throwable $e) {
+        $withDraft = false;
+        $r = $pdo->prepare("SELECT data FROM $table WHERE $idCol = ?");
+        $r->execute([$idVal]);
+    }
+    $row = $r->fetch();
+    if (!$row) {
+        return;
+    }
+    $new = [];
+    foreach ($withDraft ? ['data', 'draft'] : ['data'] as $col) {
+        $d = $row[$col] !== null ? json_decode((string)$row[$col], true) : null;
+        $new[$col] = is_array($d) ? json_encode($fn($d), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : $row[$col];
+    }
+    if ($withDraft) {
+        $pdo->prepare("UPDATE $table SET data = ?, draft = ? WHERE $idCol = ?")->execute([$new['data'], $new['draft'], $idVal]);
+    } else {
+        $pdo->prepare("UPDATE $table SET data = ? WHERE $idCol = ?")->execute([$new['data'], $idVal]);
+    }
+}
+
+/**
+ * Aus Stationen (Name, Logo) und Referenzen (Redaktions-Text) wird die zentrale Liste „Redaktionen“.
+ * Gleiche Logos und gleiche Namen werden zusammengeführt; die Reihenfolge entspricht der bisherigen Logoleiste (neueste zuerst).
+ * Läuft nur, wenn es noch keine Redaktionen gibt; auch beim ersten Anlegen der Startinhalte genutzt.
+ */
+function outlets_migrate(PDO $pdo): void
+{
+    if ((int)$pdo->query("SELECT COUNT(*) FROM ar_items WHERE coll = 'outlets'")->fetchColumn() > 0) {
+        return;
+    }
+    $cv = [];
+    foreach ($pdo->query("SELECT id, data FROM ar_items WHERE coll = 'cv' AND deleted_at IS NULL ORDER BY sort ASC, id ASC")->fetchAll() as $r) {
+        $d = json_decode((string)$r['data'], true) ?: [];
+        if (trim((string)($d['outlet'] ?? '')) !== '') {
+            continue;
+        }
+        $cv[] = ['id' => (int)$r['id'], 'org' => trim((string)($d['org'] ?? '')), 'logo' => trim((string)($d['logo'] ?? '')), 'from' => (string)($d['from'] ?? '')];
+    }
+    $clips = [];
+    foreach ($pdo->query("SELECT id, data FROM ar_items WHERE coll = 'clips' AND deleted_at IS NULL ORDER BY sort ASC, id ASC")->fetchAll() as $r) {
+        $d = json_decode((string)$r['data'], true) ?: [];
+        $o = trim((string)($d['outlet'] ?? ''));
+        if ($o !== '' && !ctype_digit($o)) {
+            $clips[] = ['id' => (int)$r['id'], 'name' => $o];
+        }
+    }
+    if (!$cv && !$clips) {
+        return;
+    }
+    $byFrom = $cv;
+    usort($byFrom, fn($a, $b) => strcmp($b['from'], $a['from']));
+    $outlets = [];   // schlüssel => ['name', 'logo']
+    $byLogo = [];
+    foreach ($byFrom as $c) {
+        if ($c['logo'] === '') {
+            continue;
+        }
+        if (!isset($byLogo[$c['logo']])) {
+            $byLogo[$c['logo']] = 'l:' . $c['logo'];
+            $outlets['l:' . $c['logo']] = ['name' => $c['org'], 'logo' => $c['logo']];
+        } elseif ($c['org'] !== '' && ($outlets['l:' . $c['logo']]['name'] === '' || mb_strlen($c['org']) < mb_strlen($outlets['l:' . $c['logo']]['name']))) {
+            $outlets['l:' . $c['logo']]['name'] = $c['org'];
+        }
+    }
+    $byName = [];
+    foreach ($outlets as $k => $o) {
+        $byName[mb_strtolower($o['name'])] = $k;
+    }
+    $keyFor = function (string $name) use (&$outlets, &$byName): string {
+        $n = mb_strtolower($name);
+        if (!isset($byName[$n])) {
+            $byName[$n] = 'n:' . $n;
+            $outlets['n:' . $n] = ['name' => $name, 'logo' => ''];
+        }
+        return $byName[$n];
+    };
+    foreach ($byFrom as $c) {
+        if ($c['logo'] === '' && $c['org'] !== '') {
+            $keyFor($c['org']);
+        }
+    }
+    foreach ($clips as $c) {
+        $keyFor($c['name']);
+    }
+    $ids = [];
+    $ins = $pdo->prepare('INSERT INTO ar_items (coll, data, sort, created_at, updated_at, updated_by) VALUES (?,?,?,?,?,?)');
+    $i = 0;
+    foreach ($outlets as $k => $o) {
+        if (trim($o['name']) === '') {
+            continue;
+        }
+        $ins->execute(['outlets', json_encode(['name' => $o['name'], 'logo' => $o['logo'], 'published' => true], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ++$i, time(), time(), 'migration']);
+        $ids[$k] = (int)$pdo->lastInsertId();
+    }
+    foreach ($cv as $c) {
+        $k = $c['logo'] !== '' ? $byLogo[$c['logo']] : ($c['org'] !== '' ? $byName[mb_strtolower($c['org'])] : '');
+        $oid = $ids[$k] ?? 0;
+        migrate_json_cols($pdo, 'ar_items', 'id', $c['id'], function (array $d) use ($oid): array {
+            unset($d['logo']);
+            $d['outlet'] = $oid ? (string)$oid : '';
+            return $d;
+        });
+    }
+    foreach ($clips as $c) {
+        $oid = $ids[$byName[mb_strtolower($c['name'])] ?? ''] ?? 0;
+        migrate_json_cols($pdo, 'ar_items', 'id', $c['id'], function (array $d) use ($oid): array {
+            $d['outlet'] = $oid ? (string)$oid : '';
+            return $d;
+        });
+    }
+    // Logoleiste unter dem Startbild: bisher sichtbare Logos der Stationen
+    $show = true;
+    $lay = $pdo->query("SELECT data FROM ar_settings WHERE grp = 'layout'")->fetchColumn();
+    if ($lay) {
+        $ld = json_decode((string)$lay, true) ?: [];
+        $show = !array_key_exists('s_logos', $ld) || !empty($ld['s_logos']);
+    }
+    $withLogo = [];
+    foreach ($outlets as $k => $o) {
+        if ($o['logo'] !== '' && isset($ids[$k])) {
+            $withLogo[] = (string)$ids[$k];
+        }
+    }
+    $set = function (array $d) use ($show, $withLogo): array {
+        $d['logo_bar'] = $show;
+        $d['logo_outlets'] = implode(',', $withLogo);
+        return $d;
+    };
+    if ($pdo->query("SELECT 1 FROM ar_settings WHERE grp = 'hero'")->fetchColumn()) {
+        migrate_json_cols($pdo, 'ar_settings', 'grp', 'hero', $set);
+    } else {
+        $pdo->prepare("INSERT INTO ar_settings (grp, data, updated_at, updated_by) VALUES ('hero', ?, ?, 'migration')")->execute([json_encode($set([]), JSON_UNESCAPED_UNICODE), time()]);
+    }
+}
+
+/** Neue Bilder: Querformat-Startbild und Kontaktfoto (liegen in seed-assets, werden in die Mediathek kopiert). */
+function photos_migrate(PDO $pdo): void
+{
+    $up = AR_ROOT . '/uploads';
+    if (!is_dir($up)) {
+        @mkdir($up, 0755, true);
+    }
+    $files = ['hero-vollbild.webp' => 'hero', 'kontakt-foto.webp' => 'contact'];
+    foreach (array_keys($files) as $f) {
+        if (!is_file("$up/$f") && is_file(AR_ROOT . '/seed-assets/' . $f)) {
+            @copy(AR_ROOT . '/seed-assets/' . $f, "$up/$f");
+        }
+    }
+    $upsert = function (string $grp, callable $fn) use ($pdo): void {
+        if ($pdo->query("SELECT 1 FROM ar_settings WHERE grp = " . $pdo->quote($grp))->fetchColumn()) {
+            migrate_json_cols($pdo, 'ar_settings', 'grp', $grp, $fn);
+        } else {
+            $pdo->prepare('INSERT INTO ar_settings (grp, data, updated_at, updated_by) VALUES (?,?,?,?)')
+                ->execute([$grp, json_encode($fn([]), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), time(), 'migration']);
+        }
+    };
+    if (is_file("$up/hero-vollbild.webp")) {
+        $upsert('hero', function (array $d): array {
+            $d['photo'] = 'hero-vollbild.webp';
+            $d['photo_focus'] = '74,30';
+            $d['photo_alt'] = 'Antonia Rüller vor einer grünen Wand';
+            unset($d['photo_alt_en']);
+            return $d;
+        });
+    }
+    if (is_file("$up/kontakt-foto.webp")) {
+        $upsert('contact', function (array $d): array {
+            $d['photo'] = 'kontakt-foto.webp';
+            $d['photo_focus'] = '50,22';
+            $d['photo_alt'] = 'Antonia Rüller, das Kinn auf die Hand gestützt';
+            if (trim((string)($d['photo_credit'] ?? '')) === '') {
+                $d['photo_credit'] = 'Foto: Andrea Kiesendahl';
+            }
+            return $d;
+        });
     }
 }

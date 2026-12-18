@@ -9,7 +9,6 @@ foreach (items_shown('nav') as $nv) {
 }
 ?>
 <section class="nf" aria-labelledby="nf-h">
-<?= sec_head('404', 'Clip nicht gefunden', 'TC 00:00:00:00', '40px') ?>
 <p class="nf-code" aria-hidden="true"><span class="ar-outline">4</span><span class="nf-zero"></span><span class="ar-outline">4</span></p>
 <h1 class="nf-h" id="nf-h"><?= mk(tr('Diese Seite gibt es *nicht* (mehr).')) ?></h1>
 <p class="nf-p"><?= e(tr('Der Link ist vielleicht veraltet oder falsch geschrieben. Hier geht es weiter:')) ?></p>

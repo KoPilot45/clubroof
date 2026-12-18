@@ -4,6 +4,7 @@ declare(strict_types=1);
 /** Startinhalte: der aktuelle Stand der Seite (Entwurf vom Artefakt). Danach wird alles im Admin gepflegt. */
 function seed_defaults(PDO $pdo): void
 {
+    require_once __DIR__ . '/migrations.php';
     $now = time();
     $ins = $pdo->prepare('INSERT INTO ar_items (coll, data, sort, created_at, updated_at, updated_by) VALUES (?,?,?,?,?,?)');
     $add = function (string $coll, array $rows) use ($ins, $now) {
@@ -24,16 +25,6 @@ function seed_defaults(PDO $pdo): void
     if (!is_dir($up)) {
         @mkdir($up, 0755, true);
     }
-    $hero = $portrait = '';
-    foreach (['antonia-hero.webp' => 'seed-hero.webp', 'antonia-portrait.jpg' => 'seed-portrait.jpg'] as $from => $to) {
-        if (is_file(AR_ROOT . '/seed-assets/' . $from) && @copy(AR_ROOT . '/seed-assets/' . $from, "$up/$to")) {
-            if ($to === 'seed-hero.webp') {
-                $hero = $to;
-            } else {
-                $portrait = $to;
-            }
-        }
-    }
 
     $set('site', []);
     $set('seo', ['description' => 'Antonia Rüller – Journalistin und Reporterin in Bremen. Recherche und dokumentarisches Erzählen für Radio, Podcast und Bewegtbild.', 'noindex' => false]);
@@ -41,7 +32,6 @@ function seed_defaults(PDO $pdo): void
         'lead' => 'Recherche und dokumentarisches Erzählen — für Radio, Podcast und Bewegtbild, in Deutschland und im Ausland.',
         'meta' => 'Journalistin & Reporterin · Bremen',
         'now_lines' => "Investigativ-Recherche\nRadio Bremen · seit 11/2026",
-        'photo' => $hero, 'photo_alt' => 'Antonia Rüller im roten Pullover, Arme verschränkt',
     ]);
     foreach (array_keys(texts_groups()) as $tg) {
         $set($tg, []);
@@ -49,7 +39,6 @@ function seed_defaults(PDO $pdo): void
     $set('layout', []);
     $set('timeline', []);
     $set('about', [
-        'portrait' => $portrait, 'portrait_alt' => 'Porträt von Antonia Rüller vor grüner Wand',
         'headline' => 'Ich brenne für *Innovation*, für *Aktivismus* — und vor allem für **Menschen.**',
         'text1' => 'Ich bin in Essen aufgewachsen. Mein Vater ist Elektriker, meine Mutter Altenpflegerin. Als Kind habe ich klassisches Ballett getanzt, mit Prüfungen in London — ab fünfzehn habe ich gekellnert, um das zu bezahlen. Nach der Schule habe ich zwei Jahre in Frankreich gelebt und dort verschiedene Jobs gemacht.',
         'text2' => 'Sieben Jahre war ich beim WDR, als Autorin und Reporterin für die Lokalzeit, WDR aktuell und das YouTube-Format MordOrte. 2025 habe ich mich bewusst noch einmal für ein Volontariat entschieden, bei Radio Bremen. Seitdem habe ich in Genf, im ARD-Hauptstadtstudio, beim Y-Kollektiv und im ARD-Studio Istanbul gearbeitet. Ab November 2026 recherchiere ich im Investigativ-Bereich von Radio Bremen.',
@@ -127,6 +116,8 @@ function seed_defaults(PDO $pdo): void
         ['org' => 'Radio Bochum 98.5', 'logo' => $lg('logo-radio-bochum'), 'role' => '[Rolle]', 'from' => '2016-07', 'to' => '2019-05', 'desk' => 'Radio'],
         ['org' => 'funk', 'logo' => $lg('logo-funk'), 'role' => 'Freie Mitarbeiterin', 'from' => '2015-01', 'to' => '2016-04', 'desk' => 'Online'],
     ]);
+    outlets_migrate($pdo);
+    photos_migrate($pdo);
     $add('before', [
         ['text' => 'Studium, *TU Dortmund*', 'side' => '[Studiengang · Jahre]'],
         ['text' => 'Zwei Jahre *Frankreich*', 'side' => 'nach der Schule · verschiedene Jobs'],

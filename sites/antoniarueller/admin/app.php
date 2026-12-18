@@ -122,9 +122,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $publish = ($_POST['mode'] ?? 'publish') !== 'draft';
             $id = save_item($coll, $id, $data, $who, $publish);
-            if ($publish && $coll === 'clips' && trim((string)($data['still'] ?? '')) !== '') {
-                img_square_set((string)$data['still'], (string)($data['still_focus'] ?? ''));
-            }
             audit($who, $publish ? 'publish_item' : 'draft_item', $coll . '#' . $id . ' ' . ($data[$s['collections'][$coll]['title']] ?? ''));
             if ($publish) {
                 $back(list_url($coll), 'Veröffentlicht.');
@@ -157,10 +154,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $publish = ($_POST['mode'] ?? 'publish') !== 'draft';
             save_setting($g, $data, $who, $publish);
             if ($publish) {
-                foreach (['photo', 'portrait'] as $pk) {
-                    if ($g !== 'site' && !empty($data[$pk]) && is_string($data[$pk]) && in_array($g, ['hero', 'about'], true)) {
-                        img_width_set($data[$pk]);
-                    }
+                if (!empty($data['photo']) && is_string($data['photo']) && in_array($g, ['hero', 'contact'], true)) {
+                    img_width_set($data['photo'], $g === 'hero' ? [640, 960, 1280, 1600] : [480, 720]);
                 }
             }
             cleanup_uploads();

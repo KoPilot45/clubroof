@@ -11,12 +11,12 @@ return [
             [
                 'id' => 'referenz-anlegen', 'title' => 'Eine Referenz anlegen und bearbeiten', 'shot' => 'referenz-bearbeiten', 'alt' => 'Formular einer Referenz',
                 'lead' => 'Eine Referenz ist eine Arbeitsprobe: ein Beitrag mit Titel, Redaktion, Kategorie und Link.',
-                'legend' => ['**Titel** (Pflicht)', '**Kategorie** (Pflicht): bestimmt Spur, Farbe und Symbol im Schnittplatz', '**Datum**: ergibt die Anzeige „MM/JJJJ“ und das Jahres-Fähnchen im Schnittplatz', '**Beschreibung** (ein bis zwei Sätze, erscheint auf der Kachel)', '**Vorschaubild** (optional, wird quadratisch gezeigt)'],
+                'legend' => ['**Titel** (Pflicht)', '**Kategorie** (Pflicht): bestimmt Spur, Farbe und Symbol im Schnittplatz', '**Datum**: ergibt die Anzeige „MM/JJJJ“ und das Jahres-Fähnchen im Schnittplatz', '**Beschreibung** (ein bis zwei Sätze, erscheint auf der Kachel)', '**Redaktion / Sender** (Auswahl aus „Redaktionen“, ergibt das Logo auf der Kachel)'],
                 'steps' => [
                     'Öffne **Arbeiten → Referenzen** und klicke **Referenz hinzufügen**.',
-                    'Trage **Titel**, **Kurzname** (kurz, für den Schnittplatz) und **Redaktion / Sender** ein und wähle die **Kategorie**.',
+                    'Trage **Titel**, **Kurzname** (kurz, für den Schnittplatz) ein, wähle die **Redaktion / Sender** (aus der Liste „Redaktionen“) und die **Kategorie**.',
                     'Setze das **Datum**. Bei Zeiträumen („2024–2025“) hilft das Feld **Datumsanzeige überschreiben**.',
-                    'Ergänze die **Beschreibung**. Ein **Vorschaubild** ist optional, ein **Bildnachweis** erscheint klein im Bild.',
+                    'Ergänze die **Beschreibung**. Bilder sind nicht nötig: Die Kachel zeigt eine Farbfläche mit dem Zeichen der Kategorie und dem Logo der Redaktion.',
                     'Lege unter **Link zum Beitrag** fest, wohin der Knopf führt (eigener Artikel in dieser Hilfe).',
                     '**Als Entwurf speichern** und prüfen, dann **Veröffentlichen**.',
                 ],
@@ -56,7 +56,7 @@ return [
                 'steps' => [
                     'Klicke in der Referenzen-Liste auf den **Stern** der gewünschten Referenz. Es ist immer **nur eine** hervorgehoben: Ein Klick bei einer anderen nimmt den Stern der bisherigen weg.',
                     'Ein zweiter Klick auf den aktiven Stern hebt das Featured auf, dann entfällt der Bereich auf der Seite.',
-                    'Das Featured zeigt Titel, Beschreibung, Redaktion und das Vorschaubild. Mit Knopf zum Beitrag.',
+                    'Das Featured zeigt Titel, Beschreibung, das Logo der Redaktion und das große Zeichen der Kategorie. Mit Knopf zum Beitrag.',
                 ],
                 'tips' => ['Ist die hervorgehobene Referenz ausgeblendet, steht in der Liste „Featured – aktuell ausgeblendet“ und der Bereich fehlt auf der Seite.', 'Der Stern wirkt sofort, ohne Veröffentlichen.'],
             ],
@@ -75,20 +75,18 @@ return [
                 'tips' => ['Die Eingaben des jeweils anderen Modus bleiben gespeichert, du kannst jederzeit zurückwechseln.'],
             ],
             [
-                'id' => 'vorschaubild', 'title' => 'Vorschaubild und Bildnachweis', 'lead' => 'Jede Referenz kann ein eigenes quadratisches Vorschaubild bekommen.',
+                'id' => 'vorschaubild', 'title' => 'Kacheln: Muster, Zeichen und Logo', 'lead' => 'Jede Referenz erscheint als petrolfarbene Kachel; die Art zeigt sich im feinen Muster.',
                 'steps' => [
-                    'Lade im Feld **Vorschaubild** ein Bild hoch. Es wird als **quadratische Kachel** gezeigt.',
-                    'Setze den **Fokuspunkt** durch einen Klick auf die wichtige Stelle, damit der Ausschnitt gut sitzt.',
-                    'Trage bei Bedarf den **Bildnachweis** ein (z. B. „Bild: buten un binnen“). Er erscheint klein im Bild.',
-                    'Ohne Vorschaubild zeigt die Kachel eine farbige Fläche mit der Nummer.',
-                    'Passende **Bildgrößen** legt die Seite selbst an (quadratisch um den Fokuspunkt). Jedes Gerät lädt nur die Größe, die es braucht. Du musst nichts einstellen.',
-                ],
+                    'Das **Muster** und das blasse **Zeichen** kommen vom Symbol der **Kategorie** (Video: Linien und Kamera, Radio: Kreisbögen und Mikrofon, Online: Punktraster, Magazin: Schraffur).',
+                    'Das **Logo** der Redaktion steht unten auf einer hellen Plakette. Es wird einmal unter **Redaktionen** hochgeladen.',
+                    'Ohne gewählte Redaktion zeigt die Kachel nur Rubrik und Titel.',
+                                                        ],
             ],
         ],
     ],
     [
         'id' => 'mehr', 'title' => 'Podcast, Lebenslauf, Über mich & Kontakt', 'icon' => 'user',
-        'intro' => 'Folgen, Stationen, Porträt, Off the record und die Kontaktangaben.',
+        'intro' => 'Folgen, Stationen, Off the record und die Kontaktangaben.',
         'articles' => [
             [
                 'id' => 'podcast', 'title' => 'Podcast-Folgen', 'shot' => 'podcast-folge', 'alt' => 'Formular einer Podcast-Folge',
@@ -105,12 +103,12 @@ return [
             ],
             [
                 'id' => 'lebenslauf', 'title' => 'Lebenslauf und Stationen', 'shot' => 'lebenslauf', 'alt' => 'Liste der Lebenslauf-Stationen',
-                'lead' => 'Die Stationen bilden den Zeitstrahl und die Logoleiste. Sie gruppieren sich automatisch nach Jahr (neueste zuerst).',
-                'legend' => ['**Organisation**, z. B. „WDR“ (Pflicht)', '**Rolle**, z. B. „Autorin“', '**Beginn** (nur das Jahr ist Pflicht, der Monat optional), darunter **Ende**', 'Der Haken **Läuft noch** hebt die Karte hervor und färbt das Jahr ein'],
+                'lead' => 'Die Stationen bilden den Zeitstrahl. Sie gruppieren sich automatisch nach Jahr (neueste zuerst).',
+                'legend' => ['**Redaktion**, aus der Liste „Redaktionen“ gewählt', '**Rolle**, z. B. „Autorin“', '**Beginn** (nur das Jahr ist Pflicht, der Monat optional), darunter **Ende**', 'Der Haken **Läuft noch** hebt die Karte hervor und färbt das Jahr ein'],
                 'steps' => [
-                    '**Lebenslauf → Stationen:** eine Liste für den **Zeitstrahl** und die **Logoleiste**. Pro Eintrag: **Organisation**, optional **Logo**, **Rolle**, **Beginn** und **Ende** (nur das **Jahr** ist Pflicht, der Monat optional), **Redaktion** (Freitext, z. B. „TV“ oder „Radio“) und ein optionaler **Link**.',
+                    '**Lebenslauf → Stationen:** eine Liste für den **Zeitstrahl**. Pro Eintrag: **Redaktion** (Auswahl, bringt Name und Logo mit), optional ein **Anzeigename**, **Rolle**, **Beginn** und **Ende** (nur das **Jahr** ist Pflicht, der Monat optional), **Redaktion** (Freitext, z. B. „TV“ oder „Radio“) und ein optionaler **Link**.',
                     'Der Haken **Läuft noch** hebt die Karte hervor und färbt das Jahr im Zeitstrahl ein. Mit **Zeitangabe überschreiben** setzt du einen eigenen Text, z. B. „rund 7 Jahre · Lokalzeit“.',
-                    '**Logos:** am besten freigestellt (transparenter Hintergrund). Beim Hochladen werden sie auf höchstens 360 × 96 Pixel verkleinert, von leeren Rändern befreit und in WebP umgewandelt. Eine Auswahl fertiger Logos liegt in der **Mediathek**. Die **Logoleiste** über dem Zeitstrahl zeigt jedes Logo nur einmal, auch wenn es bei mehreren Einträgen steht.',
+                    '**Redaktionen** legst du einmal zentral an (Hauptmenü **Redaktionen**): Name und Logo, am besten freigestellt (transparenter Hintergrund). Beim Hochladen wird das Logo auf höchstens 360 × 96 Pixel verkleinert, von leeren Rändern befreit und in WebP umgewandelt. Dieselbe Redaktion nutzen Stationen, Referenzen und die Logoleiste unter dem Startbild; die Liste zeigt, wo eine Redaktion verwendet wird.',
                     '**Davor:** frühere Erfahrungen und Ausbildung als kurze Zeilen am Ende des Zeitstrahls. Die Liste steht auf derselben Seite unter den Stationen (**Über mich → Stationen**).',
                     'Das **CV als PDF** (Download-Knopf) lädst du unter **Kontakt & Fußzeile** hoch.',
                 ],
@@ -119,7 +117,7 @@ return [
             [
                 'id' => 'stationen-liste', 'title' => 'Stationen sortieren und „Davor“', 'shot' => 'stationen', 'alt' => 'Liste der Stationen mit „Davor“ darunter',
                 'lead' => 'Die Liste der Stationen steht unter Über mich; „Davor“ gehört auf dieselbe Seite.',
-                'legend' => ['Station hinzufügen', 'Eine Station mit Logo; per Ziehen änderst du die Reihenfolge innerhalb des Jahres', 'Darunter: „Davor“ mit eigenem Knopf zum Hinzufügen'],
+                'legend' => ['Station hinzufügen', 'Eine Station mit Redaktion; per Ziehen änderst du die Reihenfolge innerhalb des Jahres', 'Darunter: „Davor“ mit eigenem Knopf zum Hinzufügen'],
                 'steps' => [
                     'Öffne **Über mich → Stationen**. Oben stehen die Stationen, darunter die Liste **Davor** (Studium, frühere Erfahrungen).',
                     'Das Jahr bestimmt, wo eine Station im Zeitstrahl steht. Innerhalb eines Jahres bestimmt die Reihenfolge der Liste, wie die Karten folgen.',
@@ -128,12 +126,12 @@ return [
                 'open' => ['Stationen öffnen', 'p=list&c=cv'],
             ],
             [
-                'id' => 'ueber-mich', 'title' => 'Über mich: Text, Porträt, Medien, Sprachen', 'lead' => 'Foto und Text im Abschnitt „Über mich“.',
+                'id' => 'ueber-mich', 'title' => 'Über mich: Text, Medien, Sprachen', 'lead' => 'Überschrift und Text im Abschnitt „Über mich“.',
                 'steps' => [
-                    '**Text & Porträt:** Foto mit Alt-Text, optional der Stempel „On Air“, die **große Aussage** und der Text in zwei Spalten.',
+                    '**Text:** die **große Aussage** und der Text; Zeilenumbrüche bleiben erhalten. Die **Sprachen** stehen rechts neben dem Text.',
                     '**Crossmedial:** Kacheln mit Medium (Symbol), Name und den Sendern, für die du arbeitest.',
                     '**Sprachen:** Sprache und Niveau, z. B. „Deutsch – Muttersprache“.',
-                    'Die Überschriften „Crossmedial unterwegs“ und „Sprachen“ stehen im Formular **Text & Porträt**.',
+                    'Die Überschriften „Crossmedial unterwegs“ und „Sprachen“ stehen unter **Abschnittstexte**.',
                 ],
                 'open' => ['Über mich öffnen', 'p=group&g=about'],
             ],

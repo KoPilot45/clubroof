@@ -1,4 +1,3 @@
-<?php if ($__tpl = style_template('cv')) { include $__tpl; return; } ?>
 <div class="rf" id="rf">
 <svg class="rf-svg" aria-hidden="true"><path class="rfp" fill="none"/></svg>
 <ol class="rf-list">
@@ -9,11 +8,11 @@
     $side = $cvI % 2 === 0 ? 'l' : 'r';
     $pos = 'p' . (($cvI * 2 + intdiv($cvI, 3)) % 3);
     $when = trim(cv_when($r, tr($sec['cv_since'])) . ((string)$r['desk'] !== '' ? ' · ' . $r['desk'] : ''), ' ·');
-    $lu = (string)$r['logo'] !== '' ? upload_url((string)$r['logo']) : '';
+    $lu = (string)$r['_logo'] !== '' ? upload_url((string)$r['_logo']) : '';
     $cvI++;
 ?>
 <li class="rf-it <?= $side ?> <?= $pos ?><?= !empty($r['ongoing']) ? ' big' : '' ?> t<?= ($cvI - 1) % 4 ?>" data-k="c"><div class="rf-card">
-<?php if ($lu !== ''): ?><span class="c-lg"><img src="<?= e($lu) ?>"<?= img_attrs((string)$r['logo']) ?> alt="" loading="lazy" decoding="async"></span><?php endif; ?>
+<?php if ($lu !== ''): ?><span class="c-lg"><img src="<?= e($lu) ?>"<?= img_attrs((string)$r['_logo']) ?> alt="" loading="lazy" decoding="async"></span><?php endif; ?>
 <span class="c-role"><?= e($r['role'] !== '' ? $r['role'] : $r['org']) ?></span>
 <?php if ($r['role'] !== ''): ?><span class="c-org"><?= e($r['org']) ?></span><?php endif; ?>
 <span class="c-when"><?= e($when) ?></span>

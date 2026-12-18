@@ -24,7 +24,7 @@ foreach ($subOrder['arbeiten'] as $subId):
     if (!$open):
         $open = true;
 ?>
-<section aria-label="<?= e(tr($sec['show_label'])) ?>"<?= $idPlaced ? '' : ' id="arbeiten"' ?> style="padding-top:<?= $headDone ? 80 : 128 ?>px">
+<section aria-label="<?= e(tr($sec['show_label'])) ?>"<?= $idPlaced ? '' : ' id="arbeiten"' ?><?= $headDone ? ' style="padding-top:80px"' : '' ?>>
 <?php
         $idPlaced = true;
     endif;

@@ -122,14 +122,14 @@ return [
         'intro' => 'Das Erste auf der Seite, Leitfragen, Menü, Farben und das Ein- und Ausblenden ganzer Abschnitte.',
         'articles' => [
             [
-                'id' => 'hero-bereich', 'title' => 'Hero-Bereich: Name, Einleitung und Foto', 'shot' => 'hero', 'alt' => 'Formular des Hero-Bereichs',
-                'lead' => 'Der „Hero“ ist der große Auftakt der Seite: Name, ein Satz zu dir, Foto.',
-                'legend' => ['Vor- und Nachname (erscheinen groß)', 'Einleitung: der erste Satz unter dem Namen', '„Aktuell“: eine Zeile pro Eintrag', 'Foto, am besten freigestellt', 'Alt-Text (Pflicht)'],
+                'id' => 'hero-bereich', 'title' => 'Hero-Bereich: Startbild, Einleitung und Logoleiste', 'shot' => 'hero', 'alt' => 'Formular des Hero-Bereichs',
+                'lead' => 'Der „Hero“ ist der große Auftakt der Seite: Name, ein Satz zu dir, ein Querformat-Foto und darunter die Logoleiste.',
+                'legend' => ['Vor- und Nachname (erscheinen groß)', 'Einleitung: der erste Satz unter dem Namen', '„Aktuell“: eine Zeile pro Eintrag', 'Startbild im Querformat (ca. 2000 × 960 px)', 'Logoleiste mit Auswahl der Redaktionen', 'Alt-Text (Pflicht)'],
                 'steps' => [
-                    'Öffne **Hero-Bereich → Startbild & Einleitung**.',
-                    'Trage **Vorname** und **Nachname** ein, schreibe die **Einleitung** (kurz!) und die Zeile **oben** (z. B. „Journalistin · Bremen“).',
+                    'Öffne **Hero-Bereich → Startbild & Logoleiste**.',
+                    'Trage **Vorname** und **Nachname** ein, schreibe die **Einleitung** (kurz!) und die Zeile **unter dem Namen** (z. B. „Journalistin · Bremen“).',
                     'Unter **Aktuell** steht pro Zeile ein Eintrag, zum Beispiel wo gerade gearbeitet wird.',
-                    'Lade das **Foto** hoch und beschreibe es im Feld **Bildbeschreibung**.',
+                    'Lade das **Startbild** (Querformat) hoch, setze den **Fokuspunkt** und beschreibe es im Feld **Bildbeschreibung**. Unter **Logoleiste** wählst du die Redaktionen, deren Logos unter dem Bild stehen.',
                     '**Veröffentlichen**.',
                 ],
                 'open' => ['Hero-Bereich öffnen', 'p=group&g=hero'],
@@ -151,23 +151,13 @@ return [
                 'steps' => [
                     'Öffne bei **Hero-Bereich**, **Arbeiten**, **Über mich** oder **Kontakt** den ersten Punkt **Abschnittstexte**. Hero-Bereich: Intro und Leitfragen. Arbeiten: Showreel und Podcast. Über mich: Über mich, Lebenslauf und Off the record. Kontakt: Kontakt und Fußzeile.',
                     'Ausblenden und die Reihenfolge der Abschnitte findest du unter **Seite & Design → Aufbau der Seite**.',
-                    'Auf der Karte änderst du die Texte: **Abschnittsname** (in der „REC“-Zeile), **Überschrift** in zwei Teilen, **Zeile rechts** und kleinere Beschriftungen wie „Anhören bei“.',
+                    'Auf der Karte änderst du die Texte: **Abschnittsname** (für Menü und Screenreader), **Überschrift** und kleinere Beschriftungen wie „Anhören bei“.',
                     '**Veröffentlichen**.',
                 ],
                 'tips' => ['Der Startbereich ist immer sichtbar. Die Fußzeile mit Impressum und Datenschutz bleibt auch bei ausgeschaltetem Kontaktbereich bestehen.', 'Das **Featured** wird mit dem Stern bei den Referenzen gewählt; ausblenden kannst du es unter **Aufbau der Seite**.'],
                 'open' => ['Abschnittstexte (Arbeiten) öffnen', 'p=group&g=texts_arbeiten'],
             ],
-            [
-                'id' => 'stile', 'title' => 'Stile: Gestaltungsvarianten je Bereich', 'lead' => 'Für jeden Bereich der Seite kannst du zwischen dem aktuellen Design und weiteren Stilen wählen. Inhalte und Texte bleiben unverändert.',
-                'steps' => [
-                    'Öffne **Seite & Design → Stile**.',
-                    'Wähle bei jedem Bereich einen Stil. „(aktuell)“ ist das bisherige Design und der Standard.',
-                    'Mit **Vorschau** siehst du das Ergebnis, mit **Veröffentlichen** wird es öffentlich.',
-                ],
-                'tips' => ['Für „Magazin-Cover“ stellst du bei jeder Referenz unter **Bildstil** ein, ob das Bild ein Foto ist (füllt die Kachel) oder ein Bildschirmfoto (bleibt vollständig sichtbar, eingerahmt).', 'Sendeplan und Zeitstrahl ordnen die Referenzen nach ihrem Datum; die Zeitskala (Monate, Quartale oder Jahre) wählt die Seite selbst. Referenzen ohne Datum stehen in einer eigenen Spalte beziehungsweise am Ende.', 'Der Stil gilt für Deutsch und Englisch. Wählst du wieder „(aktuell)“, ist alles wie vorher.', 'Farben und Schrift stellst du weiterhin unter **Farben** und **Schrift** ein; sie gelten für jeden Stil.'],
-                'open' => ['Stile öffnen', 'p=group&g=stile'],
-            ],
-            [
+                        [
                 'id' => 'seitenaufbau', 'title' => 'Aufbau der Seite: Reihenfolge und Sichtbarkeit', 'shot' => 'aufbau', 'alt' => 'Aufbau der Seite mit Abschnitten und Unterabschnitten',
                 'lead' => 'Lege fest, in welcher Reihenfolge die Abschnitte erscheinen und welche sichtbar sind, auch innerhalb eines Abschnitts.',
                 'legend' => ['Schieberegler: Abschnitt zeigen oder ausblenden', 'Pfeile oder Ziehen am Griff: Reihenfolge ändern', 'Unterabschnitte lassen sich innerhalb ihres Abschnitts ordnen und ausblenden'],
@@ -175,7 +165,7 @@ return [
                     'Öffne **Seite & Design → Aufbau der Seite**.',
                     'Ändere die Reihenfolge mit den **Pfeilen** oder indem du einen Abschnitt am **Griff** (⠿) ziehst. Das geht auch bei den Unterabschnitten, zum Beispiel Featured, Schnittplatz und Beitragsliste im Showreel.',
                     'Mit dem **Schieberegler** blendest du einen Abschnitt oder Unterabschnitt aus. Sein Menüpunkt verschwindet automatisch mit; die Inhalte bleiben gespeichert.',
-                    '**Veröffentlichen**. Die Menüpunkte oben und die Nummern in den REC-Zeilen passen sich der Reihenfolge an.',
+                    '**Veröffentlichen**. Die Menüpunkte oben passen sich der Reihenfolge an; zwischen den Abschnitten steht automatisch eine feine Linie.',
                 ],
                 'tips' => ['Der Startbereich bleibt immer oben. Kontakt und Fußzeile bleiben immer unten, weil die Fußzeile zum Kontakt gehört.', 'Namen, Überschriften und Beschriftungen der Abschnitte findest du bei **Abschnittstexte** unter dem jeweiligen Menüpunkt.'],
                 'open' => ['Aufbau der Seite öffnen', 'p=group&g=layout'],

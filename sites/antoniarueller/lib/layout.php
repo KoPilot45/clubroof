@@ -24,7 +24,7 @@ function layout_subs(): array
     return [
         'arbeiten' => ['featured' => 'Hervorgehobener Beitrag (Featured)', 'editor' => 'Schnittplatz', 'list' => 'Beitragsliste', 'podcast' => 'Podcast'],
         'about' => ['cross' => 'Crossmedial', 'lang' => 'Sprachen'],
-        'cv' => ['logos' => 'Logoleiste', 'thread' => 'Zeitstrahl'],
+        'cv' => ['thread' => 'Zeitstrahl'],
     ];
 }
 
@@ -37,7 +37,7 @@ function layout_toggles(): array
 /** Einstellungen der Unterabschnitte: Schlüssel => Einstellung des Schalters. */
 function layout_sub_toggles(): array
 {
-    return ['featured' => 's_featured', 'editor' => 's_editor', 'list' => 's_list', 'podcast' => 's_podcast', 'cross' => 's_cross', 'lang' => 's_lang', 'logos' => 's_logos', 'thread' => 's_thread'];
+    return ['featured' => 's_featured', 'editor' => 's_editor', 'list' => 's_list', 'podcast' => 's_podcast', 'cross' => 's_cross', 'lang' => 's_lang', 'thread' => 's_thread'];
 }
 
 /** Einstellung für die Reihenfolge der Unterabschnitte eines Abschnitts. */

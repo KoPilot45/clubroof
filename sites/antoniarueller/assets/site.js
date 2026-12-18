@@ -81,7 +81,7 @@
       tx.appendChild(document.createTextNode(ttl));
     }
     tip.appendChild(tx);
-    if (img) { var im = document.createElement('img'); im.src = img; im.alt = ''; im.width = 88; im.height = 88; tip.appendChild(im); }
+    if (img) { var fl = document.createElement('span'); fl.className = 'tt-fl'; var im = document.createElement('img'); im.src = img; im.alt = ''; fl.appendChild(im); tip.appendChild(fl); }
     tip.hidden = false;
     markLane(b);
     var r = b.getBoundingClientRect(), d = desk.getBoundingClientRect(), w = tip.offsetWidth, cx = r.left - d.left + r.width / 2;
