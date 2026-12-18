@@ -28,3 +28,6 @@ Das neue Querformat-Foto (Arme verschränkt, grüne Wand) füllt den Hero vollfl
 
 ## 6. Trenner zwischen den Abschnitten (abgestimmt: Haarlinie)
 Die Abschnittszeilen (Kapitelzähler „01 / 04“, Titel, Segmente, durchgehende Linie, ggf. TC-Angabe) entfallen **auf der gesamten Seite**. Zwischen den Abschnitten steht nur noch eine **Haarlinie**: 1 px in der Sandfarbe der Seite (`--line`, `#CDBBA3`), über die Inhaltsbreite, mit großzügigem Abstand (Desktop ca. 88 px oben und unten, Handy ca. 56 px). Betroffen: Über mich, Arbeiten, Stationen, Kontakt (Hero und Hervorgehobener Beitrag ohne Zeile). Der Kapitelzähler-Stil (Stil „Abschnittszeile“) wird damit hinfällig bzw. muss in der Auswahl neu bewertet werden.
+
+## 7. Logoleiste unter dem Hero (abgestimmt)
+Die Logoleiste (Radio Bremen, ARD, Good News Magazin, ARD-Hauptstadtstudio, Y-Kollektiv, WELT, WDR, heute-show, Radio Bochum, WAZ) wird aus dem Bereich „Stationen“ **entfernt** und **direkt unter dem Hero** platziert: grau und dezent, eine Zeile über die Inhaltsbreite, darunter die Haarlinie als Trenner zum nächsten Abschnitt. Handy: umbrechend, zentriert. Die Logos bleiben im Backend dort gepflegt, wo sie jetzt sind (Stationen/Logos); nur die Darstellung zieht um.
