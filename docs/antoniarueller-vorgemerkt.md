@@ -20,5 +20,8 @@ Stand: 18.12.2026. Diese Punkte sind abgestimmt, aber **noch nicht im Code**. Um
 ## 3. Login-Härtung (erst zum Livegang)
 Passwort zuerst, dann Code; Passwortpflicht (bestehende Konten beim ersten Login nach dem Update zum Setzen des Passworts auffordern); Einladungslink für neue Konten; Rechenaufgabe vorerst weglassen. Zusammen mit Statistik zurücksetzen und `noindex` ausschalten.
 
-## 4. Über mich ohne Bild, neues Foto bei „Schreib mir“ (Mockups in Arbeit)
-Das Porträt entfällt im Bereich „Über mich“; das neue Foto (Antonia, grüne Wand, Kinn auf die Hand gestützt, Hochformat) wird am Ende bei „Schreib mir“ platziert. Mockups zu beiden Bereichen liegen vor; Entscheidung steht aus.
+## 4. Über mich ohne Bild, neues Foto bei „Schreib mir“ (Layout „Aufgeräumt“ gewählt)
+Das Porträt entfällt im Bereich „Über mich“; das neue Foto (Antonia, grüne Wand, Kinn auf die Hand gestützt, Hochformat) wird am Ende bei „Schreib mir“ platziert. Layout: Überschrift groß, Text und Sprachen nebeneinander, darunter die Crossmedial-Kacheln; Kontakt links „Schreib mir.“ mit Knöpfen, rechts das Foto. **Es werden nur Layout und Foto geändert, nicht die Inhalte** (Mockup mit den Texten der Live-Seite).
+
+## 5. Hero mit vollflächigem Bild (Mockups liegen vor, Entscheidung steht aus)
+Neues Querformat-Foto (Arme verschränkt, grüne Wand) füllt den Hero vollflächig. Drei Entwürfe: 1 Bild pur mit zartem Petrol-Schleier, 2 Petrol-Verlauf von links, 3 Papier-Tafel unten links. Handy: Foto oben, Text darunter.
