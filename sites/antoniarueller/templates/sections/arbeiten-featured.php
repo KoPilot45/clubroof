@@ -14,6 +14,7 @@
 <?php if ($c['_date'] !== ''): ?><span class="date"><?= e($c['_date']) ?></span><?php endif; ?>
 <?php if ($c['_kind'] === 'pdf' || ($c['_kind'] === 'link' && $c['_href'] !== '')): ?><a class="go" href="<?= e($c['_href']) ?>"<?= $c['_blank'] ? ' target="_blank" rel="noopener noreferrer"' : '' ?> data-ev="clip" data-k="<?= (int)$c['_id'] ?>"><?= e(tr($c['_cta'])) ?> ↗</a>
 <?php elseif ($c['_kind'] === 'gallery'): ?><button type="button" class="go" data-gal="<?= (int)$c['_id'] ?>" data-ev="clip" data-k="<?= (int)$c['_id'] ?>"><?= e(tr($c['_cta'])) ?> →</button><?php endif; ?>
+<?php if ($c['_ext'] !== ''): ?><a class="go ext" href="<?= e($c['_ext']) ?>"<?= $c['new_tab'] ? ' target="_blank" rel="noopener noreferrer"' : '' ?> data-ev="clip" data-k="<?= (int)$c['_id'] ?>"><?= e(tr($c['_extTxt'])) ?> ↗</a><?php endif; ?>
 </div>
 </div>
 </div>

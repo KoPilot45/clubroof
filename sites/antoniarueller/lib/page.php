@@ -163,6 +163,9 @@ foreach ($clips as $i => $c) {
     $c['_href'] = $c['link_mode'] === 'hosted' ? ($c['_pdf'] ?: ($c['_video'] ?: $c['_audio'])) : safe_url($c['url']);
     $c['_blank'] = $c['_pdf'] !== '' || $c['_video'] !== '' || $c['_audio'] !== '' || $c['new_tab'];
     $c['_cta'] = $c['link_mode'] === 'hosted' ? ($c['gallery_text'] ?: 'Beitrag ansehen') : ($c['link_text'] ?: 'Zum Beitrag');
+    // zusätzlicher Link bei selbst gehosteten Beiträgen (kleiner Textlink)
+    $c['_ext'] = $c['link_mode'] === 'hosted' ? safe_url($c['url']) : '';
+    $c['_extTxt'] = $c['link_text'] ?: 'Zum Beitrag';
     $c['_no'] = sprintf('%02d', $i + 1);
     $c['_date'] = clip_date_label($c);
     if ($c['date'] !== '') {

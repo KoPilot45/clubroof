@@ -17,7 +17,7 @@ if ($k === 'video' || $k === 'audio'): ?>
 </div>
 <?php elseif ($k === 'pdf'): ?>
 <a class="pv pv-pdf" data-pat="<?= e($c['_pat']) ?>" href="<?= e($c['_pdf']) ?>" target="_blank" rel="noopener noreferrer" data-ev="clip" data-k="<?= $id ?>" aria-label="<?= e(tr('PDF öffnen')) ?>: <?= e($c['title']) ?>">
-<?= $tag ?><span class="pv-doc"><?= icon('doc', 56) ?><b>PDF</b></span><span class="pv-open"><?= e(tr('PDF öffnen')) ?> ↗</span><?= $plate ?>
+<?= $tag ?><span class="pv-doc"><svg width="56" height="64" viewBox="0 0 48 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 3h22l10 10v40H8z"/><path d="M30 3v10h10"/><path d="M15 28h18M15 35h18M15 42h11" stroke-linecap="round"/></svg><b>PDF</b></span><span class="pv-open"><?= e(tr('PDF öffnen')) ?> ↗</span><?= $plate ?>
 </a>
 <?php elseif ($k === 'gallery'): ?>
 <?php $g0 = (array)($c['gallery'][0] ?? []); $gu = upload_url((string)($g0['f'] ?? '')); ?>
