@@ -54,7 +54,7 @@ $r = req('GET', "$base/");
 ok($r['code'] === 200 && str_contains($r['body'], 'Antonia'), 'Startseite 200');
 ok(str_contains($r['head'], 'Content-Security-Policy'), 'CSP-Header');
 ok(!str_contains($r['body'], 'fonts.googleapis'), 'keine Google-Fonts');
-ok(substr_count($r['body'], '<li class="ar-clip') === 11, '11 Referenzen in der Liste');
+ok(preg_match_all('~ id="clip-\d+"~', $r['body']) === 11, '11 Beiträge (Slider und Liste)');
 foreach (['lib/bootstrap.php', 'config.php', 'data/', 'templates/page.php', 'tools/selftest.php'] as $p) {
     $c = req('GET', "$base/$p")['code'];
     ok(in_array($c, [403, 404], true), "$p gesperrt ($c)");
@@ -98,7 +98,7 @@ $r = req('POST', "$base/admin/", ['_csrf' => $tok, 'url' => 'https://example.org
 ok($r['code'] === 302, 'Referenz gespeichert');
 $pub = req('GET', "$base/");
 ok(str_contains($pub['body'], 'Test-Referenz &lt;b&gt;') && !str_contains($pub['body'], 'Test-Referenz <b>'), 'erscheint maskiert auf der Seite');
-ok(substr_count($pub['body'], '<li class="ar-clip') === 12, 'jetzt 12 Referenzen');
+ok(preg_match_all('~ id="clip-\d+"~', $pub['body']) === 12, 'jetzt 12 Beiträge');
 $list = req('GET', "$base/admin/?p=list&c=clips");
 preg_match_all('~name="id" value="(\d+)"~', $list['body'], $ids);
 $newId = (int)max($ids[1]);
@@ -631,16 +631,17 @@ echo "Lebenslauf: Jahreszahl nach aktiver Station\n";
 $cvp = ['_csrf' => $tok, 'action' => 'save_item', 'coll' => 'cv', 'role' => 'Testrolle', 'org' => 'Testorg', 'from' => '1999-05', 'mode' => 'publish'];
 req('POST', "$base/admin/", $cvp);
 $h = req('GET', "$base/")['body'];
-ok(preg_match('~<li class="rf-y past" data-k="y"><span class="yn">1999</span></li>~', $h) === 1, 'Jahr ohne laufende Station: „past“');
-req('POST', "$base/admin/", $cvp + ['ongoing' => '1', 'org' => 'Testorg2']);
+ok(preg_match('~<div class="when">[^<]*1999[^<]*</div>~', $h) === 1 && str_contains($h, 'Testorg'), 'Station erscheint in der Liste mit Zeitraum');
+req('POST', "$base/admin/", array_merge($cvp, ['ongoing' => '1', 'org' => 'Testorg2']));
 $h = req('GET', "$base/")['body'];
-ok(preg_match('~<li class="rf-y now" data-k="y"><span class="yn">1999</span></li>~', $h) === 1, 'Jahr mit laufender Station: „now“');
+ok(preg_match('~<div class="when">[^<]*1999[^<]*</div>~', $h) === 1 && str_contains($h, 'Testorg2'), 'laufende Station erscheint in der Liste');
 foreach (q("SELECT id FROM ar_items WHERE coll = 'cv' AND data LIKE '%Testorg%'")->fetchAll() as $row) {
     req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'trash', 'id' => $row['id']]);
     req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'purge', 'id' => $row['id']]);
 }
 
 echo "Redaktionen und Beitragskacheln\n";
+save_layout();
 $ef = req('GET', "$base/admin/?p=edit&c=clips")['body'];
 ok(preg_match('~<select[^>]*name="outlet"~', $ef) === 1 && !str_contains($ef, 'name="still"') && !str_contains($ef, 'name="still_credit"'), 'Referenz: Redaktion als Auswahl, keine Bildfelder');
 $ocf = req('GET', "$base/admin/?p=edit&c=outlets")['body'];
@@ -659,13 +660,13 @@ req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'save_item', 'coll' =>
 $oid = (int)q("SELECT id FROM ar_items WHERE coll = 'outlets' AND data LIKE '%Testsender%'")->fetchColumn();
 ok($oid > 0, 'Redaktion gespeichert');
 foreach (['V1' => 'lines', 'A1' => 'arcs', 'T1' => 'dots'] as $trk => $pat) {
-    req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'save_item', 'coll' => 'clips', 'title' => 'Kachel-Test ' . $trk, 'tl_track' => $trk, 'outlet' => (string)$oid, 'published' => '1', 'new_tab' => '1', 'link_text' => 'x', 'mode' => 'publish']);
+    req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'save_item', 'coll' => 'clips', 'title' => 'Kachel-Test ' . $trk, 'tl_track' => $trk, 'outlet' => (string)$oid, 'published' => '1', 'slider' => '1', 'date' => '2031-0' . (['V1' => 1, 'A1' => 2, 'T1' => 3][$trk]) . '-01', 'new_tab' => '1', 'link_text' => 'x', 'mode' => 'publish']);
 }
 $vp = req('GET', "$base/")['body'];
-ok(str_contains($vp, 'class="cl-fld" data-pat="lines"') && str_contains($vp, 'class="cl-fld" data-pat="arcs"') && str_contains($vp, 'class="cl-fld" data-pat="dots"'), 'Kachel: Muster je Art (Video Linien, Radio Kreisbögen, Online Punkte)');
+ok(str_contains($vp, 'data-pat="lines"') && str_contains($vp, 'data-pat="arcs"') && str_contains($vp, 'data-pat="dots"'), 'Vorschau: Muster je Art (Video Linien, Radio Kreisbögen, Online Punkte)');
 ok(!str_contains($vp, 'class="cl-fig"') && !str_contains($vp, 'cl-cred'), 'keine Bildkacheln mehr');
 ok(preg_match('~<span class="lgp"><img src="[^"]*' . preg_quote((string)$ulo['name'], '~') . '[^"]*"[^>]*alt="Testsender &lt;b&gt;"~', $vp) === 1, 'Logo der Redaktion auf heller Plakette, Name maskiert');
-ok(substr_count($vp, 'class="cl-pin"') >= 5, 'jede Kachel trägt einen Pin');
+ok(substr_count($vp, 'class="slide"') >= 3 && substr_count($vp, 'class="slide"') <= 5, 'Slider zeigt höchstens fünf Beiträge');
 // Editor-Hinweis zeigt das Logo
 ok(preg_match('~data-tip-title="Kachel-Test V1"[^>]*data-tip-outlet="Testsender &lt;b&gt;"[^>]*data-tip-img="[^"]*' . preg_quote((string)$ulo['name'], '~') . '~', $vp) === 1, 'Schnittplatz-Hinweis: Redaktion und Logo');
 // Logoleiste unter dem Startbild
@@ -788,7 +789,7 @@ ok(str_contains(req('GET', "$base/admin/?p=edit&c=clips")['body'], 'image/avif')
 echo "Schnittplatz als Übersicht, Beiträge dreispaltig\n";
 $sp = req('GET', "$base/")['body'];
 ok(str_contains($sp, 'data-tip="') && str_contains($sp, 'class="ed-ruler"') && !str_contains($sp, 'class="ed-sel') && !str_contains($sp, 'id="ar-clips"'), 'Schnittplatz ohne Detailfeld, Clips mit Hinweisschild');
-ok(preg_match_all('~<li class="ar-clip" id="clip-(\d+)"~', $sp) >= 5 && str_contains($sp, 'class="cl-desc"'), 'Kacheln mit Anker, Beschreibung und Rolle');
+ok(preg_match_all('~ id="clip-(\d+)"~', $sp) >= 5 && str_contains($sp, 'class="rrow"'), 'Beiträge mit Anker');
 ok(substr_count($sp, 'class="ar-tlclip"') >= 5 && substr_count($sp, 'ed-tl"><') >= 3 && !str_contains($sp, 'Nur diese Spur zeigen'), 'Spurköpfe sind reine Beschriftung');
 
 echo "SEO: noindex\n";
@@ -983,7 +984,7 @@ foreach (['tl_len', 'featured', 'published', 'headline', 'format', 'medium'] as 
     }
 }
 ok(str_contains($ed, 'name="tl_track"') && str_contains($ed, 'Kategorie') && !str_contains($ed, '>Spur im Schnittplatz<') && $gone, 'Referenz-Formular: Kategorie statt Spur, ohne Hauptclip, Überschrift, Format, Länge und „Anzeigen“');
-ok(str_contains($ed, 'data-v="external"') && str_contains($ed, 'data-v="hosted"') && str_contains($ed, 'Externer Link') && str_contains($ed, 'Beitrag selbst hosten'), 'Umschalter „Externer Link“ / „Beitrag selbst hosten“');
+ok(str_contains($ed, 'data-v="external"') && str_contains($ed, 'data-v="hosted"') && str_contains($ed, 'Externer Link') && str_contains($ed, 'Datei selbst hosten'), 'Umschalter „Externer Link“ / „Datei selbst hosten“');
 ok(!str_contains($ed, 'Hauptclip') && !str_contains($ed, 'Große Überschrift'), 'keine Reste von Hauptclip / Große Überschrift im Formular');
 $r = req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'save_item', 'coll' => 'clips', 'title' => 'Ohne Kategorie', 'mode' => 'publish']);
 ok(str_contains($r['body'], 'Kategorie ist ein Pflichtfeld'), 'Kategorie ist Pflicht');
@@ -1011,10 +1012,10 @@ $gi = item($gid);
 ok(count($gi['gallery']) === 2 && $gi['gallery'][0]['f'] === $up1['name'] && $gi['gallery'][1]['f'] === $up1b['name'] && $gi['link_mode'] === 'hosted', 'Galerie: Reihenfolge übernommen, ungültige Dateien verworfen');
 ok($gi['published'] === true && $gi['featured'] === false, 'versteckte Felder bekommen Standardwerte');
 $pub = req('GET', "$base/")['body'];
-ok(str_contains($pub, 'data-gal="' . $gid . '"') && str_contains($pub, 'Beitrag ansehen') && str_contains($pub, 'id="ar-gal"') && !str_contains($pub, 'example.org/alt'), 'Kachel: Knopf „Beitrag ansehen“ öffnet die Galerie (kein externer Link)');
+ok(str_contains($pub, 'data-gal="' . $gid . '"') && str_contains($pub, 'id="ar-gal"') && !str_contains($pub, 'example.org/alt'), 'Kachel: Knopf „Beitrag ansehen“ öffnet die Galerie (kein externer Link)');
 $hx = substr(json_encode('<', JSON_HEX_TAG), 1, -1);
 ok(str_contains($pub, 'Zweite ' . $hx . 'Seite') && !str_contains($pub, 'Zweite <Seite>') && !str_contains($pub, 'PDF gehört nicht'), 'Galerie-Daten maskiert, PDF-Dateien gehören nicht in die Galerie');
-ok(preg_match('~<a class="cl-link"[^>]*href="https://[^"]+"[^>]*>.*?<span class="cl-cta"><span>Zum Beitrag</span>~s', $pub) === 1, 'Auch externe Beiträge haben unten einen Knopf mit Linktext');
+ok(preg_match('~<a class="rrow"[^>]*href="https://[^"]+"~', $pub) === 1, 'Externe Beiträge stehen als Link in der Liste');
 $tp = req('GET', "$base/admin/?p=translate")['body'];
 ok(str_contains($tp, 'gallery.' . $up1['name']) && str_contains($tp, 'Bildunterschrift'), 'Bildunterschriften stehen in der Übersetzungstabelle');
 $r = req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'translate_save', 'ajax' => '1', 't' => ['c:' . $gid . ':gallery.' . $up1['name'] => 'First page']]);
@@ -1035,7 +1036,7 @@ reset_content_cache();
 $pid = (int)q("SELECT id FROM ar_items WHERE coll = 'clips' AND deleted_at IS NULL ORDER BY id DESC LIMIT 1")->fetchColumn();
 ok(item($pid)['pdf_file'] === $up2['name'], 'PDF gespeichert');
 $pub = req('GET', "$base/")['body'];
-ok(preg_match('~<a class="cl-link"[^>]*href="[^"]*' . preg_quote($up2['name'], '~') . '(\?v=\d+)?"[^>]*target="_blank"[^>]*>.*?<span class="cl-cta"><span>Beitrag ansehen</span>~s', $pub) === 1 && !str_contains($pub, 'data-gal="' . $pid . '"'), 'PDF-Beitrag: Knopf öffnet das PDF im neuen Tab (keine Lightbox)');
+ok(preg_match('~<a class="(rrow|pv pv-pdf)"[^>]*href="[^"]*' . preg_quote($up2['name'], '~') . '(\?v=\d+)?"[^>]*target="_blank"~', $pub) === 1 && !str_contains($pub, 'data-gal="' . $pid . '"'), 'PDF-Beitrag: Link öffnet das PDF im neuen Tab (keine Lightbox)');
 req('POST', "$base/admin/", array_merge($pdfPost, ['id' => $pid, '_remove_pdf_file' => '1', 'pdf_file_pick' => '']));
 reset_content_cache();
 ok(item($pid)['pdf_file'] === '' && !str_contains(req('GET', "$base/")['body'], $up2['name']), 'PDF entfernt');
@@ -1054,7 +1055,7 @@ $j = $feat($fb);
 reset_content_cache();
 ok($j['active'] === $fb && !empty(item($fb)['featured']) && empty(item($fa)['featured']), 'Stern bei einer anderen Referenz nimmt ihn der bisherigen');
 $pub = req('GET', "$base/")['body'];
-ok(str_contains($pub, '<article class="fa"') && str_contains($pub, '>Featured<') && !str_contains($pub, 'Hauptbeitrag'), 'Featured-Block heißt „Featured“');
+ok(str_contains($pub, 'class="work"') && str_contains($pub, 'class="slide"') && !str_contains($pub, 'Hauptbeitrag'), 'Featured steht im Slider');
 $lst = req('GET', "$base/admin/?p=list&c=clips")['body'];
 ok(substr_count($lst, 'class="star on"') === 1 && str_contains($lst, 'class="pill feat ok">Featured<'), 'Liste: genau ein aktiver Stern und Hinweis „Featured“');
 req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'toggle_pub', 'ajax' => '1', 'id' => $fb, 'to' => '0']);
@@ -1250,7 +1251,7 @@ $allIds = true;
 foreach (['podcast', 'ueber', 'lebenslauf', 'offtherecord', 'kontakt', 'arbeiten'] as $idn) {
     $allIds = $allIds && str_contains($pg, 'id="' . $idn . '"');
 }
-ok($allIds && str_contains($pg, 'class="questions"') && str_contains($pg, 'class="rf-list"'), 'alle Abschnitte eingeschaltet sichtbar');
+ok($allIds && str_contains($pg, 'class="questions"') && str_contains($pg, 'class="stl"'), 'alle Abschnitte eingeschaltet sichtbar');
 ok(str_contains($pg, 'Zuhören!') && str_contains($pg, '>ab ') && str_contains($pg, 'aria-label="Leitfragen"'), 'bearbeitete Textbausteine erscheinen');
 save_sections([]);
 save_layout(array_fill_keys(array_merge(array_values(layout_toggles()), array_values(layout_sub_toggles())), ''));
@@ -1270,10 +1271,10 @@ ok(str_contains($en, 'Select a clip to jump to the post') && !str_contains($en, 
 $tp = req('GET', "$base/admin/?p=translate")['body'];
 ok(!str_contains($tp, 'Beschriftung vor der Rolle'), 'Standardtexte mit Wörterbuch erscheinen nicht als offene Übersetzung');
 $sg = req('GET', "$base/admin/?p=group&g=texts_arbeiten")['body'];
-$pa = strpos($sg, 'Hervorgehobener Beitrag');
+$pa = strpos($sg, 'Ausgewählte Arbeiten (Slider)');
 $pb = strpos($sg, '>Schnittplatz<');
 $pc = strpos($sg, 'Beitragsliste');
-ok($pa !== false && $pb > $pa && $pc > $pb && strpos($sg, 'name="feat_label"') > $pa && strpos($sg, 'name="editor_title"') > $pb && strpos($sg, 'name="show_all"') > $pc, 'Showreel-Karte: Felder gruppiert (Hervorgehobener Beitrag, Schnittplatz, Beitragsliste)');
+ok($pa !== false && $pb > $pa && $pc > $pb && strpos($sg, 'name="feat_label"') > $pa && strpos($sg, 'name="editor_title"') > $pb && strpos($sg, 'name="show_all"') > $pc, 'Showreel-Karte: Felder gruppiert (Slider, Schnittplatz, Beitragsliste)');
 $hg = req('GET', "$base/admin/?p=group&g=hero")['body'];
 ok(!str_contains($hg, 'Namensschild') && str_contains(req('GET', "$base/admin/")['body'], 'Hero-Bereich') && !str_contains(req('GET', "$base/admin/")['body'], '>Startseite<'), 'Menü „Hero-Bereich“, keine leere Überschrift im Hero-Formular');
 ok(!str_contains(req('GET', "$base/admin/?p=edit&c=clips")['body'], 'name="tc"') && !function_exists('admin_menu') && !function_exists('auto_tc'), 'Timecode-Feld und ungenutzte Funktionen entfernt');
@@ -1301,11 +1302,11 @@ req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'save_item', 'coll' =>
 req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'save_item', 'coll' => 'cv', 'org' => 'Teststation Zwei', 'role' => 'Reporterin', 'from' => '2031-02', 'to' => '2031-04', 'mode' => 'publish']);
 req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'save_item', 'coll' => 'cv', 'org' => 'Teststation Drei', 'outlet' => (string)$o1, 'role' => '', 'from' => '2030-01', 'mode' => 'publish']);
 $pgC = req('GET', "$base/")['body'];
-ok(str_contains($pgC, 'class="rf-list"') && str_contains($pgC, 'id="rf"') && !str_contains($pgC, 'class="ar-wall"') && !str_contains($pgC, 'class="cv-logos"'), 'Zeitstrahl (roter Faden), keine Logoleiste im Lebenslauf');
-ok(preg_match('~<li class="rf-y now" data-k="y"><span class="yn">2031</span></li>~', $pgC) === 1 && preg_match('~<li class="rf-y past" data-k="y"><span class="yn">2030</span></li>~', $pgC) === 1, 'Jahresanhänger: laufendes Jahr „now“, anderes „past“');
-ok(substr_count($pgC, (string)$ul['name']) === 2 && preg_match('~<span class="c-org">Teststation Eins</span>~', $pgC) === 1, 'Logo und Name der Redaktion stehen auf den Karten (Anzeigename leer = Redaktionsname)');
-ok(str_contains($pgC, 'Investigativ-Team') && preg_match('~class="rf-it [lr] p\d big t\d" data-k="c"~', $pgC) === 1, 'laufende Station hervorgehoben, Redaktion auf der Karte');
-ok(preg_match('~<span class="c-role">Teststation Drei</span>~', $pgC) === 1, 'Eintrag ohne Rolle zeigt den Anzeigenamen als Titel');
+ok(str_contains($pgC, 'class="stl"') && str_contains($pgC, 'id="rf"') && !str_contains($pgC, 'class="ar-wall"') && !str_contains($pgC, 'class="cv-logos"'), 'Stationen als Liste, keine Logoleiste im Lebenslauf');
+ok(preg_match('~<div class="when">[^<]*2031[^<]*</div>~', $pgC) === 1, 'Zeitraum steht links');
+ok(substr_count($pgC, (string)$ul['name']) === 2 && preg_match('~<div class="org"><b>Teststation Eins</b>~', $pgC) === 1, 'Logo und Name der Redaktion stehen auf den Karten (Anzeigename leer = Redaktionsname)');
+ok(str_contains($pgC, 'Investigativ-Team') && str_contains($pgC, 'class="role"'), 'Schwerpunkte und Rolle stehen bei der Station');
+ok(preg_match('~<div class="org"><b>Teststation Drei</b>~', $pgC) === 1, 'Eintrag ohne Rolle zeigt den Namen der Redaktion');
 foreach (q("SELECT id FROM ar_items WHERE (coll = 'cv' AND data LIKE '%Teststation%') OR (coll = 'cv' AND data LIKE '%Teststation Eins%') OR (coll = 'outlets' AND data LIKE '%Teststation%')")->fetchAll() as $row) {
     req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'trash', 'id' => $row['id']]);
     req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'purge', 'id' => $row['id']]);
@@ -1462,14 +1463,14 @@ ok(str_contains($lf2, 'name="order" id="lay-order" value="off,questions,arbeiten
 save_layout(['sub_about' => 'lang,cross', 'sub_arbeiten' => 'editor,featured,list']);
 $pgL2 = req('GET', "$base/")['body'];
 ok(pos_of($pgL2, 'class="langs"') > -1 && pos_of($pgL2, 'class="langs"') < pos_of($pgL2, 'class="cross-wrap"'), 'Über mich: Sprachen vor Crossmedial');
-ok(pos_of($pgL2, 'class="ar-ed-desk editor"') > -1 && pos_of($pgL2, 'class="ar-ed-desk editor"') < pos_of($pgL2, 'class="fa"') && pos_of($pgL2, 'class="fa"') < pos_of($pgL2, 'class="clip-list"') && substr_count($pgL2, 'id="arbeiten"') === 1, 'Arbeiten: Schnittplatz, Featured, Beitragsliste; die id steht nur einmal');
+ok(pos_of($pgL2, 'class="ar-ed-desk editor"') > -1 && pos_of($pgL2, 'class="ar-ed-desk editor"') < pos_of($pgL2, 'class="car"') && pos_of($pgL2, 'class="car"') < pos_of($pgL2, 'class="rlist"') && substr_count($pgL2, 'id="arbeiten"') === 1, 'Arbeiten: Schnittplatz, Slider, Beitragsliste; die id steht nur einmal');
 save_layout(['s_lang' => '', 's_featured' => '', 's_podcast' => '']);
 $pgL3 = req('GET', "$base/")['body'];
 $nav3 = (string)(preg_match('~<nav aria-label="Mobile Navigation">.*?</nav>~s', $pgL3, $nm3) ? $nm3[0] : '');
-ok(!str_contains($pgL3, 'class="langs"') && !str_contains($pgL3, 'class="fa"') && !str_contains($pgL3, 'id="podcast"') && !str_contains($nav3, 'href="#podcast"') && str_contains($pgL3, 'class="rf-list"') && str_contains($pgL3, 'class="clip-list"'), 'Schalter: Unterabschnitte und Abschnitte lassen sich ausblenden (Menüpunkt entfällt), der Rest bleibt');
+ok(!str_contains($pgL3, 'class="langs"') && !str_contains($pgL3, 'class="car"') && !str_contains($pgL3, 'id="podcast"') && !str_contains($nav3, 'href="#podcast"') && str_contains($pgL3, 'class="stl"') && str_contains($pgL3, 'class="rlist"'), 'Schalter: Unterabschnitte und Abschnitte lassen sich ausblenden (Menüpunkt entfällt), der Rest bleibt');
 save_layout(['on_show' => '']);
 $pgL4 = req('GET', "$base/")['body'];
-ok(!str_contains($pgL4, 'class="clip-list"') && !str_contains($pgL4, 'class="ar-ed-desk editor"') && str_contains($pgL4, 'class="fa"'), 'Showreel aus: Featured bleibt, Schnittplatz und Liste entfallen');
+ok(!str_contains($pgL4, 'class="rlist"') && !str_contains($pgL4, 'class="ar-ed-desk editor"') && str_contains($pgL4, 'class="car"'), 'Showreel aus: Slider bleibt, Schnittplatz und Liste entfallen');
 save_layout();
 req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'toggle_featured', 'id' => $featId]);
 // Übernahme der Schalter (einmalige Migration)
@@ -1711,6 +1712,56 @@ ok(($ma['logo'] ?? '') === 'logo-wdr.webp' && ($ma['desk'] ?? '') === 'TV', 'Mig
 ok(($mb['org'] ?? '') === 'Migrationsstation Beta' && ($mb['when_label'] ?? '') === 'seit 2019' && ($mb['desk'] ?? '') === 'Radio', 'Migration: Station ohne passenden Eintrag wird als neuer Eintrag angelegt');
 q("DELETE FROM ar_items WHERE data LIKE '%Migrationsstation%'");
 reset_content_cache();
+
+echo "Beiträge: Video, Audio, Slider und Liste mit „Mehr laden“\n";
+$mp4 = tempnam(sys_get_temp_dir(), 'v') . '.mp4';
+file_put_contents($mp4, "\0\0\0\x18ftypmp42" . str_repeat("\0", 64));
+$mp3 = tempnam(sys_get_temp_dir(), 'a') . '.mp3';
+file_put_contents($mp3, 'ID3' . str_repeat("\0", 64));
+$fake = tempnam(sys_get_temp_dir(), 'f') . '.mp4';
+file_put_contents($fake, '<?php echo 1; ?>' . str_repeat('x', 64));
+$vpost = ['_csrf' => $tok, 'action' => 'save_item', 'coll' => 'clips', 'title' => 'Video-Beitrag', 'tl_track' => 'V1', 'link_mode' => 'hosted', 'hosted_kind' => 'video', 'slider' => '1', 'date' => '2032-01-01', 'published' => '1', 'mode' => 'publish'];
+req('POST', "$base/admin/", $vpost + ['video_file' => new CURLFile($mp4, 'video/mp4', 'film.mp4')], true);
+reset_content_cache();
+$vid = (int)q("SELECT id FROM ar_items WHERE coll = 'clips' AND data LIKE '%Video-Beitrag%' AND deleted_at IS NULL ORDER BY id DESC LIMIT 1")->fetchColumn();
+$vf = (string)(item($vid)['video_file'] ?? '');
+ok($vf !== '' && str_ends_with($vf, '.mp4') && is_file("$root/uploads/$vf"), 'Videodatei gespeichert');
+$pg = req('GET', "$base/")['body'];
+ok(str_contains($pg, 'class="pv pv-video"') && str_contains($pg, '<video class="pv-el"') && str_contains($pg, $vf) && str_contains($pg, 'data-play'), 'Video: Petrol-Vorschau mit Play-Knopf und Player');
+$r = req('GET', "$base/uploads/$vf");
+ok($r['code'] === 200, 'Videodatei ist abrufbar');
+req('POST', "$base/admin/", array_merge($vpost, ['title' => 'Falsches Video', 'video_file' => new CURLFile($fake, 'video/mp4', 'boese.mp4')]), true);
+reset_content_cache();
+$fid = (int)q("SELECT id FROM ar_items WHERE coll = 'clips' AND data LIKE '%Falsches Video%' AND deleted_at IS NULL ORDER BY id DESC LIMIT 1")->fetchColumn();
+ok($fid === 0 || (string)(item($fid)['video_file'] ?? '') === '', 'Datei mit falschem Inhalt wird als Video abgelehnt');
+req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'save_item', 'coll' => 'clips', 'title' => 'Audio-Beitrag', 'tl_track' => 'A1', 'link_mode' => 'hosted', 'hosted_kind' => 'audio', 'slider' => '1', 'date' => '2032-01-02', 'published' => '1', 'mode' => 'publish', 'audio_file' => new CURLFile($mp3, 'audio/mpeg', 'ton.mp3')], true);
+reset_content_cache();
+$aid = (int)q("SELECT id FROM ar_items WHERE coll = 'clips' AND data LIKE '%Audio-Beitrag%' AND deleted_at IS NULL ORDER BY id DESC LIMIT 1")->fetchColumn();
+$af = (string)(item($aid)['audio_file'] ?? '');
+ok($af !== '' && str_ends_with($af, '.mp3'), 'Audiodatei gespeichert');
+$pg = req('GET', "$base/")['body'];
+ok(str_contains($pg, 'class="pv pv-audio"') && str_contains($pg, '<audio class="pv-el"'), 'Audio: Petrol-Vorschau mit Player');
+$ml = req('GET', "$base/admin/?p=media")['body'];
+ok(str_contains($ml, $vf) && str_contains($ml, $af), 'Mediathek zeigt Video und Audio');
+ok(substr_count($pg, 'class="slide"') <= 5, 'Slider zeigt höchstens fünf Beiträge');
+$rl = preg_match('~<div class="rlist".*?</div>\s*(<noscript>|<div class="more-wrap">|</div>)~s', $pg, $mr) ? $mr[0] : '';
+$nr = substr_count($rl, 'class="rrow"');
+$nh = substr_count($rl, ' hidden');
+ok($nr > 5 && $nr - $nh === 5, 'Liste: fünf Beiträge sichtbar, der Rest versteckt (' . ($nr - $nh) . ' von ' . $nr . ')');
+ok(str_contains($pg, 'id="more"') && str_contains($pg, 'Mehr laden'), 'Knopf „Mehr laden“ vorhanden');
+$sl = preg_match_all('~class="slide" id="clip-(\d+)"~', $pg, $ms) ? $ms[1] : [];
+$rr = preg_match_all('~class="rrow" id="clip-(\d+)"~', $pg, $mm2) ? $mm2[1] : [];
+ok($sl && !array_intersect($sl, $rr), 'Beiträge aus dem Slider stehen nicht noch einmal in der Liste');
+$ed = req('GET', "$base/admin/?p=edit&c=clips")['body'];
+ok(str_contains($ed, 'name="video_file"') && str_contains($ed, 'name="audio_file"') && str_contains($ed, 'name="slider"'), 'Formular: Video, Audio und Slider-Haken');
+ok(str_contains(upload_url('x.mp4') ?? '', 'x.mp4') && str_contains(upload_url('x.mp3') ?? '', 'x.mp3') && upload_url('x.php') === '', 'upload_url kennt die neuen Endungen');
+foreach ([$vid, $aid] as $did) {
+    req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'trash', 'id' => $did]);
+    req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'purge', 'id' => $did]);
+}
+@unlink($mp4);
+@unlink($mp3);
+@unlink($fake);
 
 $r = req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'add_user', 'email' => 'antonia@antoniarueller.de', 'name' => 'A']);
 ok(str_contains(follow($r)['body'], 'eigenen Domain'), 'Domain-Postfach als Zugang abgelehnt');

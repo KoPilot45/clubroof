@@ -248,21 +248,25 @@ function view_media(array $user): void
     echo '<p class="empty" id="mnone" hidden>Keine Datei passt zum Filter.</p><div class="mlib" id="mlib">';
     foreach ($list as $m) {
         $u = $use[$m['name']] ?? [];
-        $pdf = $m['kind'] === 'pdf';
+        $pdf = $m['kind'] !== 'image';
+        $kl = ['pdf' => 'PDF', 'video' => 'Video', 'audio' => 'Audio'][$m['kind']] ?? '';
         $base = (string)preg_replace('~\.[a-z]+$~', '', $m['name']);
         $ext = (string)pathinfo($m['name'], PATHINFO_EXTENSION);
         echo '<figure class="mcard" data-kind="' . $m['kind'] . '" data-name="' . e($m['name']) . '" data-size="' . $m['size'] . '" data-time="' . $m['time'] . '" data-used="' . ($u ? '1' : '0') . '">';
         echo '<input type="checkbox" class="msel" name="names[]" value="' . e($m['name']) . '" form="mbulk" aria-label="' . e($m['name']) . ' auswählen"' . ($u ? ' disabled title="Wird verwendet"' : '') . '>';
-        echo '<a class="mthumb" href="' . e($m['url']) . '" target="_blank" rel="noopener" title="Datei öffnen">' . ($pdf ? '<span class="mpdf">' . aicon('doc', 34) . '<b>PDF</b></span>' : '<img src="' . e($m['url']) . '" alt="" loading="lazy">') . '</a>';
+        echo '<a class="mthumb" href="' . e($m['url']) . '" target="_blank" rel="noopener" title="Datei öffnen">' . ($pdf ? '<span class="mpdf">' . aicon('doc', 34) . '<b>' . $kl . '</b></span>' : '<img src="' . e($m['url']) . '" alt="" loading="lazy">') . '</a>';
         echo '<figcaption><form method="post" action="' . a() . '" class="mren">' . csrf_field($user) . '<input type="hidden" name="action" value="media_rename"><input type="hidden" name="name" value="' . e($m['name']) . '"><span class="mname"><input type="text" name="newname" value="' . e($base) . '" maxlength="60" aria-label="Dateiname von ' . e($m['name']) . '"><em>.' . e($ext) . '</em></span><button class="btn small ghost" title="Name speichern; Verweise werden angepasst">Umbenennen</button></form>';
-        echo '<small>' . ($pdf ? 'PDF' : $m['w'] . ' × ' . $m['h'] . ' px') . ' · ' . kb($m['size']) . ' · ' . e(date('d.m.Y', $m['time'])) . '</small>';
+        echo '<small>' . ($pdf ? $kl : $m['w'] . ' × ' . $m['h'] . ' px') . ' · ' . kb($m['size']) . ' · ' . e(date('d.m.Y', $m['time'])) . '</small>';
         if ($u) {
             $links = array_map(fn($x) => '<a href="' . e($x['url']) . '">' . e($x['label']) . '</a>', array_slice($u, 0, 3));
             echo '<small class="used">Verwendet in: ' . implode('; ', $links) . (count($u) > 3 ? ' … (+' . (count($u) - 3) . ')' : '') . '</small>';
         } else {
             echo '<small class="unused">nicht verwendet</small>';
         }
-        echo '<div class="mact"><form method="post" action="' . a() . '" enctype="multipart/form-data" class="mrep" data-pdf="' . ($pdf ? '1' : '0') . '">' . csrf_field($user) . '<input type="hidden" name="action" value="media_replace"><input type="hidden" name="name" value="' . e($m['name']) . '"><label class="btn small ghost">Ersetzen<input type="file" name="file" accept="' . ($pdf ? 'application/pdf' : 'image/jpeg,image/png,image/webp,image/avif,.avif') . '" hidden></label></form>';
+        echo '<div class="mact">';
+        if ($m['kind'] === 'image' || $m['kind'] === 'pdf') {
+            echo '<form method="post" action="' . a() . '" enctype="multipart/form-data" class="mrep" data-pdf="' . ($pdf ? '1' : '0') . '">' . csrf_field($user) . '<input type="hidden" name="action" value="media_replace"><input type="hidden" name="name" value="' . e($m['name']) . '"><label class="btn small ghost">Ersetzen<input type="file" name="file" accept="' . ($pdf ? 'application/pdf' : 'image/jpeg,image/png,image/webp,image/avif,.avif') . '" hidden></label></form>';
+        }
         if (!$u) {
             echo '<form method="post" action="' . a() . '" class="inline" data-confirm="Datei endgültig löschen?">' . csrf_field($user) . '<input type="hidden" name="action" value="media_delete"><input type="hidden" name="name" value="' . e($m['name']) . '"><button class="btn small danger-o">Löschen</button></form>';
         }

@@ -22,9 +22,9 @@ function layout_sections(): array
 function layout_subs(): array
 {
     return [
-        'arbeiten' => ['featured' => 'Hervorgehobener Beitrag (Featured)', 'editor' => 'Schnittplatz', 'list' => 'Beitragsliste', 'podcast' => 'Podcast'],
+        'arbeiten' => ['featured' => 'Ausgewählte Arbeiten (Slider)', 'editor' => 'Schnittplatz (Zeitstrahl, Sendeplan)', 'list' => 'Zuletzt veröffentlicht (Liste)', 'podcast' => 'Podcast'],
         'about' => ['cross' => 'Crossmedial', 'lang' => 'Sprachen'],
-        'cv' => ['thread' => 'Zeitstrahl'],
+        'cv' => ['thread' => 'Stationen (Liste)'],
     ];
 }
 

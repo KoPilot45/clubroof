@@ -24,6 +24,17 @@ return [
                 'open' => ['Referenzen öffnen', 'p=list&c=clips'],
             ],
             [
+                'id' => 'video-audio-slider', 'title' => 'Video, Audio, PDF, Slider und Liste',
+                'lead' => 'Beiträge können eine eigene Datei mitbringen. Oben auf der Seite steht der Slider „Ausgewählte Arbeiten“, darunter die Liste „Zuletzt veröffentlicht“.',
+                'steps' => [
+                    'Wähle im Beitrag **Wo liegt der Beitrag? → Datei selbst hosten** und dann **Video**, **Audio**, **PDF** oder **Bilder**.',
+                    'Video (mp4, webm) und Audio (mp3, m4a, ogg, wav) erscheinen mit einer Vorschau in Petrol und einem Play-Knopf; ein Klick startet den Player. Ein PDF erscheint als Vorschau-Link, Bilder als Galerie.',
+                    'Setze den Haken **Oben bei „Ausgewählte Arbeiten“ zeigen**, damit der Beitrag im Slider steht (höchstens fünf, der Featured-Beitrag zuerst).',
+                    'Alle übrigen Beiträge stehen darunter in der Liste, neueste zuerst: fünf sind sichtbar, mit **Mehr laden** blendest du jeweils fünf weitere ein.',
+                ],
+                'tip' => 'Die größte erlaubte Datei steht beim Hochladen. Sie hängt auch von den Einstellungen des Servers ab (upload_max_filesize, post_max_size).',
+            ],
+            [
                 'id' => 'symbole', 'title' => 'Symbole auswählen', 'shot' => 'symbole', 'alt' => 'Symbol-Auswahl bei einer Kategorie',
                 'lead' => 'Kategorien und die Kacheln unter „Crossmedial“ bekommen ein Symbol, das du aus einer Auswahl anklickst.',
                 'legend' => ['Die Auswahl mit allen Symbolen: ein Klick wählt, das gewählte ist umrandet', 'Ein einzelnes Symbol mit Bezeichnung'],

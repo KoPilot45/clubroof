@@ -796,3 +796,87 @@ body{font-family:var(--sans)}
   #ueber .about{padding:48px var(--gut)}
   .ar-root main>section#ueber{margin-top:56px}
 }
+
+/* ===== v114: Ausgewählte Arbeiten (Slider) und Liste „Zuletzt veröffentlicht“ ===== */
+.ar-root main>section.work{max-width:1100px;padding-top:72px;padding-bottom:24px}
+.sec-t{margin:0;text-align:center;padding-bottom:18px;border-bottom:1px solid var(--ink);font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;line-height:1.3}
+.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.car::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-margin-top:110px}
+.slide-in{display:flex;flex-wrap:wrap;gap:32px 48px;align-items:center;padding:40px 0 32px}
+.slide .media{flex:1 1 520px;min-width:0}
+.slide .meta{flex:1 1 340px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.kicker{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.slide .meta h3{margin:0;font-weight:400;font-size:calc(clamp(26px,2.6vw,34px) * var(--fs-t,1));line-height:1.2;text-wrap:balance}
+.slide .meta p{margin:0;font-size:calc(17px * var(--fs-b,1));line-height:1.55;color:var(--ink-2)}
+.slide .meta .date{font-family:var(--mono);font-size:13px;color:var(--mute)}
+.slide .meta .go{font-family:var(--mono);font-size:14px;font-weight:600;color:var(--ink);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.slide .meta .go:hover{color:var(--accent)}
+.ctrl{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:20px;border-top:1px solid var(--line)}
+.ctrl span{font-family:var(--mono);font-size:13px;color:var(--mute)}
+.ctrl div{display:flex;gap:12px}
+.ctrl button{width:48px;height:48px;border-radius:50%;border:1px solid var(--ink);background:transparent;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background-color .25s,color .25s}
+.ctrl button:hover{background:var(--ink);color:var(--paper)}
+.ctrl button:focus-visible,.car:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* Vorschaufläche: Petrol mit Muster, Play-Symbol und Logo-Plakette */
+.pv{--ln:color-mix(in srgb,var(--mint) 11%,transparent);--hi:color-mix(in srgb,var(--acc-lt) 20%,transparent);position:relative;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:16/9;overflow:hidden;border:0;padding:0;margin:0;color:var(--paper);text-decoration:none;cursor:pointer;font:inherit;background:var(--pat,none),linear-gradient(150deg,var(--accent),color-mix(in srgb,var(--accent) 70%,var(--ink)))}
+.pv[data-pat=lines]{--pat:repeating-linear-gradient(0deg,var(--ln) 0 1px,transparent 1px 5px),radial-gradient(120% 90% at 85% 0%,var(--hi),transparent 60%)}
+.pv[data-pat=arcs]{--pat:repeating-radial-gradient(circle at 100% 0%,var(--ln) 0 2px,transparent 2px 20px),radial-gradient(120% 90% at 85% 0%,var(--hi),transparent 60%)}
+.pv[data-pat=dots]{--pat:radial-gradient(var(--ln) 1.4px,transparent 1.7px) 0 0/14px 14px,radial-gradient(120% 90% at 85% 0%,var(--hi),transparent 60%)}
+.pv[data-pat=hatch]{--pat:repeating-linear-gradient(135deg,var(--ln) 0 1px,transparent 1px 9px),radial-gradient(120% 90% at 85% 0%,var(--hi),transparent 60%)}
+.pv-main{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:inherit;text-decoration:none}
+.pv-tag{position:absolute;left:16px;top:14px;display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:color-mix(in srgb,var(--paper) 88%,transparent)}
+.pv-btn{display:flex;align-items:center;justify-content:center;width:76px;height:76px;border-radius:50%;background:var(--paper);color:var(--accent);box-shadow:0 10px 30px color-mix(in srgb,var(--ink) 28%,transparent);transition:transform .25s}
+.pv-btn .pv-ic{width:30px;height:30px;margin-left:4px}
+.pv:hover .pv-btn,.pv-main:focus-visible .pv-btn{transform:scale(1.07)}
+.pv:focus-visible,.pv-main:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.pv-doc{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--paper)}
+.pv-doc b{font-family:var(--mono);font-size:13px;letter-spacing:.16em}
+.pv-open{position:absolute;left:16px;bottom:14px;font-family:var(--mono);font-size:14px;font-weight:600;color:var(--paper)}
+.pv-pdf .pv-doc,.pv-gal .pv-open{position:relative}
+.pv .lgp{position:absolute;right:14px;bottom:14px;padding:6px 10px}
+.pv .lgp img{height:22px;max-width:110px}
+.pv-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pv-gal:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,color-mix(in srgb,var(--accent) 80%,transparent),transparent 55%)}
+.pv-gal .pv-tag,.pv-gal .pv-open,.pv-gal .lgp{z-index:2}
+.pv-el{position:absolute;inset:0;width:100%;height:100%;background:var(--ink);display:block}
+.pv-audio .pv-el{inset:auto 16px 16px;width:calc(100% - 32px);height:44px;background:transparent}
+.pv.on .pv-main{display:none}
+.pv-audio.on:after{content:"";position:absolute;left:0;right:0;top:0;height:calc(100% - 76px);background:var(--pat,none);opacity:.9}
+.pv-audio.on .lgp{bottom:70px}
+
+/* Liste „Zuletzt veröffentlicht“ */
+.recent{max-width:1100px;margin:0 auto}
+.rlist{display:flex;flex-direction:column}
+.rrow{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:6px 24px;align-items:baseline;padding:18px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;text-decoration:none;color:var(--ink);font:inherit;cursor:default}
+a.rrow,button.rrow{cursor:pointer}
+a.rrow:hover .t,button.rrow:hover .t{color:var(--accent)}
+.rrow:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rrow .d{font-family:var(--mono);font-size:14px;color:var(--mute)}
+.rrow .t{font-size:calc(20px * var(--fs-t,1));line-height:1.3;transition:color .2s}
+.rrow .o{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--accent);text-align:right}
+.rrow.on{background:var(--sand)}
+.rrow.fade{animation:rowin .55s ease both}
+@keyframes rowin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.more-wrap{display:flex;justify-content:center;padding-top:28px}
+.more-btn{font-family:var(--mono);font-size:15px;font-weight:600;background:none;color:var(--ink);border:1px solid var(--ink);border-radius:2px;min-height:48px;padding:0 26px;cursor:pointer;transition:background-color .25s,color .25s}
+.more-btn:hover{background:var(--ink);color:var(--paper)}
+.more-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media (max-width:640px){.rrow{grid-template-columns:minmax(0,1fr)}.rrow .o{text-align:left}.pv-btn{width:64px;height:64px}}
+@media (prefers-reduced-motion:reduce){.rrow.fade{animation:none}.pv-btn{transition:none}}
+
+/* ===== v114: Stationen als Liste ===== */
+.ar-root main>section#lebenslauf{max-width:820px;padding-top:72px;padding-bottom:24px}
+.stl{display:flex;flex-direction:column}
+.st{display:grid;grid-template-columns:190px minmax(0,1fr);gap:8px 32px;padding:28px 0;border-bottom:1px solid var(--line)}
+.st .when{font-size:calc(20px * var(--fs-t,1));line-height:1.25;color:var(--mute)}
+.st .org{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.st .org b{font-weight:400;font-size:calc(23px * var(--fs-t,1))}
+.st .org img{height:20px;width:auto;max-width:72px;object-fit:contain;filter:grayscale(1);opacity:.75}
+.st .role{display:block;margin-top:2px;font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.st p{margin:8px 0 0;font-size:calc(15px * var(--fs-b,1));color:var(--ink-2)}
+.stl .before{padding:28px 0;color:var(--ink-2);font-size:calc(16px * var(--fs-b,1));display:flex;flex-direction:column;gap:4px}
+.stl .before b{font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);margin-bottom:6px}
+.stl .yb-r em{font-size:.85em;color:var(--mute)}
+@media (max-width:640px){.st{grid-template-columns:1fr;gap:6px}}

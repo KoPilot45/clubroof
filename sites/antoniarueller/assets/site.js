@@ -40,31 +40,64 @@
   });
 
   var flashT = null;
+  var car = $('#car'), carGo = null;
   function focusClip(id) {
     current = id;
     placeHeads(true);
     $$('.ar-tlclip').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-id') === id ? 'true' : 'false'); });
     var tile = document.getElementById('clip-' + id);
-    $$('.clip-list .ar-clip').forEach(function (li) { li.classList.toggle('on', li === tile); li.classList.remove('flash'); });
+    $$('.rlist .rrow').forEach(function (li) { li.classList.toggle('on', li === tile); });
     if (!tile) return;
+    if (tile.hidden) { tile.hidden = false; tile.classList.add('fade'); }
+    if (tile.classList.contains('slide') && carGo) { carGo(parseInt(tile.getAttribute('data-i'), 10) || 0); tile = car; }
     tile.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
     clearTimeout(flashT);
-    flashT = setTimeout(function () { tile.classList.add('flash'); setTimeout(function () { tile.classList.remove('flash'); }, 1600); }, reduce ? 0 : 450);
   }
-  // Eingangsanimation der Beitragskacheln: nacheinander, sobald sie ins Bild kommen
-  var clipList = $('.clip-list');
-  if (clipList && !reduce && 'IntersectionObserver' in window) {
-    clipList.classList.add('anim');
-    var pending = [], flushT = null;
-    var flush = function () {
-      pending.forEach(function (li, k) { li.style.animationDelay = (k * 130) + 'ms'; li.classList.add('shown'); });
-      pending = []; flushT = null;
-    };
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) { pending.push(e.target); io.unobserve(e.target); } });
-      if (pending.length && !flushT) flushT = setTimeout(flush, 30);
-    }, { threshold: 0.12 });
-    $$('.ar-clip', clipList).forEach(function (li) { io.observe(li); });
+
+  // Slider „Ausgewählte Arbeiten“: native Scroll-Leiste, Pfeile, Zähler, Pfeiltasten
+  if (car) {
+    var nS = car.children.length, cnt = $('#cnt');
+    var curSlide = function () { return Math.round(car.scrollLeft / car.clientWidth); };
+    carGo = function (i) { i = (i + nS) % nS; car.scrollTo({ left: i * car.clientWidth, behavior: reduce ? 'auto' : 'smooth' }); };
+    var pv = $('#prev'), nx = $('#next');
+    if (pv) pv.addEventListener('click', function () { carGo(curSlide() - 1); });
+    if (nx) nx.addEventListener('click', function () { carGo(curSlide() + 1); });
+    car.addEventListener('keydown', function (e) {
+      if (e.target !== car) return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); carGo(curSlide() - 1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); carGo(curSlide() + 1); }
+    });
+    car.addEventListener('scroll', function () {
+      if (cnt) cnt.textContent = (curSlide() + 1) + ' / ' + nS;
+      // Beim Weiterblättern laufende Wiedergabe anhalten
+      $$('.pv-el', car).forEach(function (m) { if (!m.paused && Math.abs(car.scrollLeft - m.closest('.slide').offsetLeft) > car.clientWidth * 0.6) m.pause(); });
+    }, { passive: true });
+  }
+  // Video und Audio: Klick auf die Petrol-Vorschau startet den Player an Ort und Stelle (ohne JavaScript öffnet der Link die Datei)
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('[data-play]') : null;
+    if (!a) return;
+    var box = a.closest('[data-player]'), m = box && $('.pv-el', box);
+    if (!m) return;
+    e.preventDefault();
+    box.classList.add('on'); m.hidden = false;
+    var pr = m.play(); if (pr && pr.catch) pr.catch(function () {});
+    if (m.focus) m.focus();
+  });
+  // „Mehr laden“: jeweils fünf weitere Beiträge sanft einblenden
+  var more = $('#more'), rl = $('#rlist');
+  if (more && rl) {
+    var step = parseInt(rl.getAttribute('data-step'), 10) || 5, mn = $('#more-n');
+    var rest = function () { return $$('.rrow[hidden]', rl); };
+    more.addEventListener('click', function () {
+      var show = rest().slice(0, step);
+      show.forEach(function (r, k) { r.hidden = false; r.classList.add('fade'); r.style.animationDelay = (k * 70) + 'ms'; });
+      var f = show[0] && show[0].matches('a,button') ? show[0] : null;
+      if (f) f.focus({ preventScroll: true });
+      var left = rest().length;
+      if (mn) mn.textContent = '(' + left + ')';
+      if (!left) { var w = more.closest('.more-wrap'); if (w) w.style.display = 'none'; }
+    });
   }
 
   // Hinweisschild mit Titel und Redaktion

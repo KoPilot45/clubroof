@@ -618,7 +618,7 @@ function run_migrations(PDO $pdo): void
                             continue;
                         }
                         // frische Installation: die Überschrift ist schon einteilig (neuer Standardtext), kein zweiter Teil gespeichert
-                        if (!array_key_exists($k2, $d) && in_array((string)($d[$k1] ?? ''), ['Showreel', 'Hör mal rein.', 'Lebenslauf', 'Schreib mir.'], true)) {
+                        if (!array_key_exists($k2, $d) && in_array((string)($d[$k1] ?? ''), ['Showreel', 'Ausgewählte Arbeiten', 'Hör mal rein.', 'Lebenslauf', 'Schreib mir.'], true)) {
                             continue;
                         }
                         $a = trim((string)($d[$k1] ?? $def1));
@@ -750,6 +750,16 @@ function run_migrations(PDO $pdo): void
             outlets_migrate($pdo);
             photos_migrate($pdo);
             $applied[] = 'redaktionen_v1';
+        } catch (Throwable $e) {
+            // Tabelle noch nicht vorhanden: beim nächsten Aufruf erneut
+        }
+    }
+
+    // Slider „Ausgewählte Arbeiten“ und Liste „Zuletzt veröffentlicht“ (Design nach Entwurf)
+    if (!in_array('slider_v1', $applied, true)) {
+        try {
+            slider_migrate($pdo);
+            $applied[] = 'slider_v1';
         } catch (Throwable $e) {
             // Tabelle noch nicht vorhanden: beim nächsten Aufruf erneut
         }
@@ -1030,4 +1040,68 @@ function photos_migrate(PDO $pdo): void
             return $d;
         });
     }
+}
+
+/**
+ * Design nach Entwurf: Slider „Ausgewählte Arbeiten“ bekommt das Featured und die drei neuesten Beiträge,
+ * die Abschnittstitel heißen neu, der Schnittplatz (Zeitstrahl, Sendeplan) wird ausgeblendet (lässt sich im Aufbau wieder einschalten).
+ */
+function slider_migrate(PDO $pdo): void
+{
+    $rows = $pdo->query("SELECT id, data FROM ar_items WHERE coll = 'clips'")->fetchAll();
+    $any = false;
+    $cand = [];
+    foreach ($rows as $r) {
+        $d = json_decode((string)$r['data'], true);
+        if (!is_array($d)) {
+            continue;
+        }
+        if (!empty($d['slider'])) {
+            $any = true;
+        }
+        if (!empty($d['published'])) {
+            $cand[(int)$r['id']] = [!empty($d['featured']), (string)($d['date'] ?? '')];
+        }
+    }
+    if (!$any && $cand) {
+        $pick = [];
+        $rest = [];
+        foreach ($cand as $id => [$feat, $date]) {
+            if ($feat) {
+                $pick[$id] = true;
+            } else {
+                $rest[$id] = $date;
+            }
+        }
+        arsort($rest);
+        foreach (array_slice(array_keys($rest), 0, max(0, 4 - count($pick))) as $id) {
+            $pick[$id] = true;
+        }
+        foreach ($rows as $r) {
+            $id = (int)$r['id'];
+            migrate_json_cols($pdo, 'ar_items', 'id', $id, function (array $d) use ($pick, $id) {
+                $d['slider'] = isset($pick[$id]);
+                return $d;
+            });
+        }
+    }
+    migrate_json_cols($pdo, 'ar_settings', 'grp', 'sections', function (array $d) {
+        if (($d['show_h1'] ?? '') === 'Showreel') {
+            $d['show_h1'] = 'Ausgewählte Arbeiten';
+            if (in_array($d['show_h1_en'] ?? '', ['', 'Showreel'], true)) {
+                $d['show_h1_en'] = 'Selected work';
+            }
+        }
+        if (($d['show_all'] ?? '') === 'Alle Beiträge') {
+            $d['show_all'] = 'Zuletzt veröffentlicht';
+            if (in_array($d['show_all_en'] ?? '', ['', 'All posts'], true)) {
+                $d['show_all_en'] = 'Recently published';
+            }
+        }
+        return $d;
+    });
+    migrate_json_cols($pdo, 'ar_settings', 'grp', 'layout', function (array $d) {
+        $d['s_editor'] = false;
+        return $d;
+    });
 }

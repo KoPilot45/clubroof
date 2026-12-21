@@ -1,7 +1,16 @@
 <?php
 declare(strict_types=1);
 
-const MEDIA_RE = '~^[a-z0-9_-]+\.(jpg|png|webp|pdf)$~';
+const MEDIA_RE = '~^[a-z0-9_-]+\.(jpg|png|webp|pdf|mp4|webm|mp3|m4a|ogg|wav)$~';
+const VIDEO_EXT = ['mp4', 'webm'];
+const AUDIO_EXT = ['mp3', 'm4a', 'ogg', 'wav'];
+
+/** Art einer hochgeladenen Datei nach der Endung: image, pdf, video oder audio. */
+function media_kind(string $name): string
+{
+    $e = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+    return $e === 'pdf' ? 'pdf' : (in_array($e, VIDEO_EXT, true) ? 'video' : (in_array($e, AUDIO_EXT, true) ? 'audio' : 'image'));
+}
 
 /** Bilder und PDFs in uploads/ (neueste zuerst). */
 function media_list(): array
@@ -12,9 +21,9 @@ function media_list(): array
         if (!preg_match(MEDIA_RE, $n)) {
             continue;
         }
-        $pdf = str_ends_with($n, '.pdf');
-        $i = $pdf ? false : @getimagesize($f);
-        $out[] = ['name' => $n, 'url' => upload_url($n), 'kind' => $pdf ? 'pdf' : 'image', 'size' => (int)filesize($f), 'w' => (int)($i[0] ?? 0), 'h' => (int)($i[1] ?? 0), 'time' => (int)filemtime($f)];
+        $kind = media_kind($n);
+        $i = $kind === 'image' ? @getimagesize($f) : false;
+        $out[] = ['name' => $n, 'url' => upload_url($n), 'kind' => $kind, 'size' => (int)filesize($f), 'w' => (int)($i[0] ?? 0), 'h' => (int)($i[1] ?? 0), 'time' => (int)filemtime($f)];
     }
     usort($out, fn($a, $b) => $b['time'] <=> $a['time']);
     return $out;
@@ -106,7 +115,7 @@ function optimize_media(): array
     $cfg = image_settings();
     $checked = $replaced = $saved = 0;
     foreach (media_list() as $m) {
-        if ($m['kind'] === 'pdf') {
+        if ($m['kind'] !== 'image') {
             continue;
         }
         $path = upload_dir() . '/' . $m['name'];

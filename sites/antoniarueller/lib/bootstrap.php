@@ -112,7 +112,7 @@ function safe_url(string $u): string
 
 function upload_url(string $name): string
 {
-    if (!preg_match('~^[a-z0-9_-]+\.(jpg|png|webp|pdf)$~', $name)) {
+    if (!preg_match('~^[a-z0-9_-]+\.(jpg|png|webp|pdf|mp4|webm|mp3|m4a|ogg|wav)$~', $name)) {
         return '';
     }
     // Änderungszeit als Version: ersetzte Dateien erscheinen trotz langem Browser-Cache sofort neu

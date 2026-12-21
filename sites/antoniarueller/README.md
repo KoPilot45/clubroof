@@ -146,7 +146,9 @@ Im Admin unter **SEO & Suche**: Titel, Beschreibung, Vorschaubild, noindex-Schal
 
 - Aufbau beim Laden in insgesamt 1 s, nur CSS (`@keyframes hNav/hIn/hRise/hCircle/hPhoto/hBand`, am Ende von `assets/site.css`), ohne JavaScript und ohne Aufblitzen: Navigationszeile (0,35 s), REC-Zeile, Name (steigt hinter einer unsichtbaren Linie nach oben), Einleitung, „Aktuell“, Kreis (wächst von 85 auf 100 %), Foto (gleitet 18 px nach oben, bleibt dabei sichtbar, damit die Ladezeit gleich bleibt) und Schnittband (zieht sich von links auf). Danach „atmet“ der Kreis (`hBreathe`, 9 s, ±3 %). Bei „Bewegung reduzieren“ entfällt alles.
 
-## Gestaltung (Stand v113)
+## Gestaltung (Stand v114)
+
+- **Beiträge (v114):** Slider „Ausgewählte Arbeiten“ (Featured + Beiträge mit Haken `slider`, höchstens fünf; `templates/sections/arbeiten-featured.php`), darunter die Liste „Zuletzt veröffentlicht“ mit allen übrigen Beiträgen, fünf sichtbar, Rest per „Mehr laden“ (`arbeiten-list.php`). Beiträge können Video (mp4/webm), Audio (mp3/m4a/ogg/wav) oder PDF selbst hosten (Feldtyp `mfile`, Prüfung per Magic-Bytes, Grenze `max_media_mb`, Standard 100 MB); Vorschau in Petrol (`arbeiten-media.php`). Stationen im Lebenslauf als schlichte Liste (`cv-thread.php`).
 
 - **Festes Design nach Entwurf (v113):** Schrift Libre Caslon Text (Fließtext, Namen, Titel) und Libre Franklin (Menü, Abschnittstitel, Knöpfe), selbst gehostet (`assets/fonts/`, `lib/fonts.php`). Palette „Papier & Petrol“ fest (`lib/colors.php`, ein Eintrag). Im Backend gibt es keine Farb- und Schriftauswahl mehr, nur die Textgröße (Seite & Design → Schrift). Abschnittstitel klein, zentriert, mit Linie; Über mich als weißes Band mit schmaler Spalte und Initiale; Hero mit Text links vertikal mittig; Knöpfe eckig in Tinte.
 

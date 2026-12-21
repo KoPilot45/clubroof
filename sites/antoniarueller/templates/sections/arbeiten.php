@@ -6,7 +6,7 @@ $open = false;
 $headDone = false;
 foreach ($subOrder['arbeiten'] as $subId):
     if ($subId === 'featured' || $subId === 'podcast') {
-        if ($subId === 'featured' ? (!$featured || !$sub['featured']) : (!$episodes || !$sub['podcast'])) {
+        if ($subId === 'featured' ? (!$slider || !$sub['featured']) : (!$episodes || !$sub['podcast'])) {
             continue;
         }
         if ($open) {
@@ -17,7 +17,7 @@ foreach ($subOrder['arbeiten'] as $subId):
         $idPlaced = true;
         continue;
     }
-    if (!$clips || !$sec['on_show'] || !$sub[$subId]) {
+    if (!$clips || !$sec['on_show'] || !$sub[$subId] || ($subId === 'list' && !$recent)) {
         continue;
     }
     $first = $clips[0];

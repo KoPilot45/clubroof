@@ -546,6 +546,22 @@ function sanitize_fields(array $fields, array $post, array $files, array $old): 
                     $v = $f['default'];
                 }
                 break;
+            case 'mfile':
+                $v = (string)($old[$k] ?? '');
+                if (!empty($post['_remove_' . $k])) {
+                    $v = '';
+                }
+                if (!empty($files[$k]['name']) && ($files[$k]['error'] ?? 4) !== UPLOAD_ERR_NO_FILE) {
+                    try {
+                        $v = store_media($files[$k], (string)($f['kind'] ?? 'video'));
+                    } catch (RuntimeException $ex) {
+                        $errors[] = $f['label'] . ': ' . $ex->getMessage();
+                    }
+                }
+                if ($v !== '' && (!preg_match(MEDIA_RE, $v) || media_kind($v) !== (string)($f['kind'] ?? 'video'))) {
+                    $v = '';
+                }
+                break;
             case 'image':
             case 'pdf':
                 $v = (string)($old[$k] ?? '');
@@ -592,7 +608,7 @@ function sanitize_fields(array $fields, array $post, array $files, array $old): 
             $fo = (string)($post[$k . '_focus'] ?? '');
             $out[$k . '_focus'] = preg_match('~^\d{1,3}(\.\d)?,\d{1,3}(\.\d)?$~', $fo) ? $fo : '';
         }
-        if (is_string($v) && $t !== 'image' && $t !== 'pdf' && $t !== 'gallery' && mb_strlen($v) > $max) {
+        if (is_string($v) && $t !== 'image' && $t !== 'pdf' && $t !== 'mfile' && $t !== 'gallery' && mb_strlen($v) > $max) {
             $errors[] = $f['label'] . ': höchstens ' . $max . ' Zeichen.';
             $v = mb_substr($v, 0, $max);
         }
@@ -647,8 +663,9 @@ function upload_dir(): string
     return $d;
 }
 
-function check_upload(array $file): void
+function check_upload(array $file, ?int $maxMb = null): void
 {
+    $maxMb = $maxMb ?? (int)cfg('max_upload_mb', 8);
     $err = $file['error'] ?? UPLOAD_ERR_NO_FILE;
     if ($err === UPLOAD_ERR_INI_SIZE || $err === UPLOAD_ERR_FORM_SIZE) {
         throw new RuntimeException('Datei zu groß (Server-Limit ' . ini_get('upload_max_filesize') . ').');
@@ -656,8 +673,8 @@ function check_upload(array $file): void
     if ($err !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) {
         throw new RuntimeException('Upload fehlgeschlagen.');
     }
-    if ($file['size'] > (int)cfg('max_upload_mb', 8) * 1048576) {
-        throw new RuntimeException('Datei zu groß (max. ' . (int)cfg('max_upload_mb', 8) . ' MB).');
+    if ($file['size'] > $maxMb * 1048576) {
+        throw new RuntimeException('Datei zu groß (max. ' . $maxMb . ' MB).');
     }
 }
 
@@ -673,7 +690,7 @@ function image_settings(): array
 /** Dateiname aus dem Originalnamen: klein, Umlaute umgeschrieben, Sonderzeichen zu „-“ (ohne Endung). */
 function upload_slug(string $name): string
 {
-    $s = preg_replace('~\.(jpe?g|png|webp|avif|pdf)$~i', '', trim($name));
+    $s = preg_replace('~\.(jpe?g|png|webp|avif|pdf|mp4|webm|mp3|m4a|ogg|wav)$~i', '', trim($name));
     $s = strtr((string)$s, ['ä' => 'ae', 'ö' => 'oe', 'ü' => 'ue', 'Ä' => 'ae', 'Ö' => 'oe', 'Ü' => 'ue', 'ß' => 'ss']);
     if (function_exists('iconv')) {
         $t = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $s);
@@ -783,6 +800,56 @@ function store_image(array $file, string $replace = '', bool $logo = false): str
         throw new RuntimeException('Bild konnte nicht gespeichert werden.');
     }
     @chmod("$dir/$name", 0644);
+    return $name;
+}
+
+/** Erlaubte Größe für Video und Audio in MB (config: max_media_mb, der Server kann kleiner sein). */
+function max_media_mb(): int
+{
+    return max(1, (int)cfg('max_media_mb', 100));
+}
+
+/** Erkennt die Endung einer Video- oder Audiodatei am Dateikopf; '' = nicht erlaubt. */
+function sniff_media(string $path, string $kind): string
+{
+    $h = (string)@file_get_contents($path, false, null, 0, 16);
+    if ($kind === 'video') {
+        if (substr($h, 4, 4) === 'ftyp') {
+            return 'mp4';
+        }
+        if (str_starts_with($h, "\x1A\x45\xDF\xA3")) {
+            return 'webm';
+        }
+        return '';
+    }
+    if (str_starts_with($h, 'ID3') || preg_match('~^\xFF[\xE0-\xFF]~', $h)) {
+        return 'mp3';
+    }
+    if (substr($h, 4, 4) === 'ftyp') {
+        return 'm4a';
+    }
+    if (str_starts_with($h, 'OggS')) {
+        return 'ogg';
+    }
+    if (str_starts_with($h, 'RIFF') && substr($h, 8, 4) === 'WAVE') {
+        return 'wav';
+    }
+    return '';
+}
+
+/** Video- (mp4, webm) oder Audiodatei (mp3, m4a, ogg, wav) speichern; $kind = 'video' | 'audio'. */
+function store_media(array $file, string $kind): string
+{
+    check_upload($file, max_media_mb());
+    $ext = sniff_media((string)$file['tmp_name'], $kind);
+    if ($ext === '') {
+        throw new RuntimeException($kind === 'video' ? 'Bitte eine Videodatei hochladen (MP4 oder WebM).' : 'Bitte eine Audiodatei hochladen (MP3, M4A, OGG oder WAV).');
+    }
+    $name = unique_upload_name(upload_slug((string)($file['name'] ?? '')), $ext);
+    if (!move_uploaded_file($file['tmp_name'], upload_dir() . '/' . $name)) {
+        throw new RuntimeException('Datei konnte nicht gespeichert werden.');
+    }
+    @chmod(upload_dir() . '/' . $name, 0644);
     return $name;
 }
 

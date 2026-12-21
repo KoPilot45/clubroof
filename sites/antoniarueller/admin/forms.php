@@ -239,6 +239,15 @@ function render_field_inner(array $f, mixed $val, array $vals = []): void
                 echo '<small class="hint">JPG, PNG, WebP oder AVIF, höchstens ' . (int)cfg('max_upload_mb', 8) . ' MB. Wird automatisch verkleinert und optimiert.</small>';
             }
             break;
+        case 'mfile':
+            $isV = ($f['kind'] ?? 'video') === 'video';
+            $hasM = $val !== '' && upload_url((string)$val) !== '';
+            if ($hasM) {
+                echo '<div class="pdfbox"><span class="pdf-ic" aria-hidden="true">' . aicon('doc', 22) . '</span><a href="' . e(upload_url((string)$val)) . '" target="_blank" rel="noopener">Aktuelle Datei öffnen (' . e((string)$val) . ')</a><label class="mrm"><input type="checkbox" name="_remove_' . e($k) . '" value="1"> Entfernen</label></div>';
+            }
+            echo '<input type="file" id="' . $id . '" name="' . e($k) . '" accept="' . ($isV ? 'video/mp4,video/webm,.mp4,.webm' : 'audio/mpeg,audio/mp4,audio/ogg,audio/wav,.mp3,.m4a,.ogg,.wav') . '"' . $desc . '>';
+            echo '<small class="hint">' . ($isV ? 'MP4 (H.264) oder WebM' : 'MP3, M4A, OGG oder WAV') . ', höchstens ' . max_media_mb() . ' MB (der Server erlaubt ' . e((string)ini_get('upload_max_filesize')) . '). Die Datei wird beim Speichern hochgeladen; auf der Seite erscheint sie nach „Veröffentlichen“. Längere Videos besser extern hosten und verlinken.</small>';
+            break;
         case 'pdf':
             $hasPdf = $val !== '' && upload_url((string)$val) !== '';
             echo '<div class="pdfbox"' . ($hasPdf ? '' : ' hidden') . '><span class="pdf-ic" aria-hidden="true">' . aicon('doc', 22) . '</span><a href="' . ($hasPdf ? e(upload_url((string)$val)) : '#') . '" target="_blank" rel="noopener">Aktuelles PDF öffnen</a><button type="button" class="btn small danger-o" data-pdf-remove="' . e($k) . '">Entfernen</button></div>';

@@ -153,10 +153,15 @@ foreach ($clips as $i => $c) {
     $c['outlet'] = $oo ? (string)$oo['name'] : (ctype_digit($ov) ? '' : $ov);
     // Beitrag selbst gehostet: Bilder (Lightbox) oder PDF (neuer Tab)
     $c['gallery'] = array_values(array_filter((array)$c['gallery'], fn($g) => !str_ends_with((string)($g['f'] ?? ''), '.pdf')));
-    $c['_hosted'] = $c['link_mode'] === 'hosted' && $c['hosted_kind'] !== 'pdf' && $c['gallery'];
-    $c['_pdf'] = $c['link_mode'] === 'hosted' && $c['hosted_kind'] === 'pdf' ? upload_url((string)$c['pdf_file']) : '';
-    $c['_href'] = $c['link_mode'] === 'hosted' ? $c['_pdf'] : safe_url($c['url']);
-    $c['_blank'] = $c['_pdf'] !== '' || $c['new_tab'];
+    $hk = (string)$c['hosted_kind'];
+    $c['_hosted'] = $c['link_mode'] === 'hosted' && $hk === 'images' && $c['gallery'];
+    $c['_pdf'] = $c['link_mode'] === 'hosted' && $hk === 'pdf' ? upload_url((string)$c['pdf_file']) : '';
+    $c['_video'] = $c['link_mode'] === 'hosted' && $hk === 'video' ? upload_url((string)$c['video_file']) : '';
+    $c['_audio'] = $c['link_mode'] === 'hosted' && $hk === 'audio' ? upload_url((string)$c['audio_file']) : '';
+    // Art der Vorschau: video, audio, pdf, gallery (Bilder) oder link (externer Link)
+    $c['_kind'] = $c['_video'] !== '' ? 'video' : ($c['_audio'] !== '' ? 'audio' : ($c['_pdf'] !== '' ? 'pdf' : ($c['_hosted'] ? 'gallery' : 'link')));
+    $c['_href'] = $c['link_mode'] === 'hosted' ? ($c['_pdf'] ?: ($c['_video'] ?: $c['_audio'])) : safe_url($c['url']);
+    $c['_blank'] = $c['_pdf'] !== '' || $c['_video'] !== '' || $c['_audio'] !== '' || $c['new_tab'];
     $c['_cta'] = $c['link_mode'] === 'hosted' ? ($c['gallery_text'] ?: 'Beitrag ansehen') : ($c['link_text'] ?: 'Zum Beitrag');
     $c['_no'] = sprintf('%02d', $i + 1);
     $c['_date'] = clip_date_label($c);
@@ -175,6 +180,20 @@ foreach ($clips as $c) {
         break;
     }
 }
+// Slider „Ausgewählte Arbeiten“: das Featured zuerst, dann die markierten Beiträge, höchstens fünf.
+$slider = [];
+foreach ($clips as $c) {
+    if ($c['featured']) {
+        array_unshift($slider, $c);
+    } elseif ($c['slider']) {
+        $slider[] = $c;
+    }
+}
+$slider = array_slice($slider, 0, 5);
+$sliderIds = array_column($slider, '_id');
+// Liste „Zuletzt veröffentlicht“: alle übrigen Beiträge, neueste zuerst (ohne Datum ans Ende)
+$recent = array_values(array_filter($clips, fn($c) => !in_array($c['_id'], $sliderIds, true)));
+usort($recent, fn($a, $b) => strcmp((string)$b['date'] ?: '0000', (string)$a['date'] ?: '0000'));
 
 $cvGroups = cv_groups($cvRows);
 // Logoleiste unter dem Startbild: gewählte Redaktionen mit Logo, in der Reihenfolge der Redaktionen-Liste
@@ -192,7 +211,7 @@ $showCv = $cvGroups && $sec['on_cv'];
 // Sichtbare Abschnitte (verschiebbare, in der gewählten Reihenfolge) und Nummern der REC-Zeilen
 $visSec = [
     'questions' => (bool)($questions && $sec['on_questions']),
-    'arbeiten' => (bool)(($featured !== null && $sub['featured']) || ($clips && $sec['on_show'] && ($sub['editor'] || $sub['list'])) || ($episodes && $sub['podcast'])),
+    'arbeiten' => (bool)(($slider && $sub['featured']) || ($clips && $sec['on_show'] && (($recent && $sub['list']) || $sub['editor'])) || ($episodes && $sub['podcast'])),
     'about' => (bool)$sec['on_about'], 'cv' => (bool)$showCv, 'off' => (bool)($off && $sec['on_off']),
 ];
 $sectionOrder = array_values(array_filter(layout_order($layout), fn($id) => $visSec[$id]));
