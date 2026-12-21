@@ -146,7 +146,9 @@ Im Admin unter **SEO & Suche**: Titel, Beschreibung, Vorschaubild, noindex-Schal
 
 - Aufbau beim Laden in insgesamt 1 s, nur CSS (`@keyframes hNav/hIn/hRise/hCircle/hPhoto/hBand`, am Ende von `assets/site.css`), ohne JavaScript und ohne Aufblitzen: Navigationszeile (0,35 s), REC-Zeile, Name (steigt hinter einer unsichtbaren Linie nach oben), Einleitung, „Aktuell“, Kreis (wächst von 85 auf 100 %), Foto (gleitet 18 px nach oben, bleibt dabei sichtbar, damit die Ladezeit gleich bleibt) und Schnittband (zieht sich von links auf). Danach „atmet“ der Kreis (`hBreathe`, 9 s, ±3 %). Bei „Bewegung reduzieren“ entfällt alles.
 
-## Gestaltung (Stand v110)
+## Gestaltung (Stand v113)
+
+- **Festes Design nach Entwurf (v113):** Schrift Libre Caslon Text (Fließtext, Namen, Titel) und Libre Franklin (Menü, Abschnittstitel, Knöpfe), selbst gehostet (`assets/fonts/`, `lib/fonts.php`). Palette „Papier & Petrol“ fest (`lib/colors.php`, ein Eintrag). Im Backend gibt es keine Farb- und Schriftauswahl mehr, nur die Textgröße (Seite & Design → Schrift). Abschnittstitel klein, zentriert, mit Linie; Über mich als weißes Band mit schmaler Spalte und Initiale; Hero mit Text links vertikal mittig; Knöpfe eckig in Tinte.
 
 - **Ein fester Stil (v110):** Die Stil-Auswahl ist entfallen. Start: Querformat-Foto vollflächig mit Petrol-Schleier (`templates/sections/hero.php`), darunter die Logoleiste. Abschnitte ohne REC-/Nummernzeilen, getrennt durch eine Haarlinie (`.sdiv`); Navigation ohne Nummern. Beitragskacheln sind Petrol-Flächen mit Muster je Art (`clip_pattern()`) und Logo-Plakette (`outlet_plate()`, Klasse `lgp`); der hervorgehobene Beitrag zeigt ein großes Icon statt Bild. Über mich ohne Porträt, Kontakt mit Hochformat-Foto und Bildnachweis.
 - **Redaktionen:** Hauptmenüpunkt „Redaktionen“ (Liste `outlets`: Name + Logo). Referenzen, Lebenslauf-Stationen und die Logoleiste (Hero, Feld `logo_outlets`) wählen daraus. Migration `redaktionen_v1` legt sie aus den bisherigen Logos/Stationen an und kopiert die Fotos `hero-vollbild.webp` und `kontakt-foto.webp` aus `seed-assets/` nach `uploads/`.

@@ -238,18 +238,6 @@ function schema(): array
             f('text', 'menu_label', 'Titel im Handy-Menü', ['max' => 30, 'default' => 'AR / Menü', 'dict' => true]),
         ],
     ];
-    $s['groups']['colors'] = [
-        'label' => 'Farben',
-        'help' => 'Wähle eine fertige Farbpalette oder stelle eigene Farben zusammen. Aus fünf Grundfarben berechnet die Seite alle übrigen Töne und achtet auf gute Lesbarkeit.',
-        'fields' => [
-            f('palettepick', 'palette', 'Farbpalette', ['options' => palette_options(), 'default' => 'standard']),
-            f('color', 'c_paper', 'Hintergrund', ['default' => '#F3ECDF', 'show_if' => ['palette', 'custom']]),
-            f('color', 'c_ink', 'Text', ['default' => '#172526', 'show_if' => ['palette', 'custom']]),
-            f('color', 'c_accent', 'Akzentfarbe (Knöpfe, Zahlen, Hervorhebungen)', ['default' => '#0E5C62', 'show_if' => ['palette', 'custom']]),
-            f('color', 'c_teal', 'Dunkle Flächen (Podcast, Featured, Menü)', ['default' => '#0B3F44', 'show_if' => ['palette', 'custom']]),
-            f('color', 'c_rec', 'REC-Rot (blinkender Punkt)', ['default' => '#C42F24', 'show_if' => ['palette', 'custom']]),
-        ],
-    ];
     $s['groups']['layout'] = [
         'label' => 'Aufbau der Seite',
         'help' => 'Hier legst du fest, in welcher Reihenfolge die Abschnitte erscheinen und welche sichtbar sind, auch innerhalb eines Abschnitts. Die Menüpunkte oben folgen automatisch dieser Reihenfolge. Der Startbereich bleibt oben, Kontakt und Fußzeile unten.',
@@ -275,13 +263,8 @@ function schema(): array
     ];
     $s['groups']['typo'] = [
         'label' => 'Schrift',
-        'help' => 'Wähle je Verwendung eine Schrift (die jetzige oder eine von drei Alternativen) und eine Größe. Auf der Seite werden nur die gewählten Schriften geladen.',
+        'help' => 'Die Schriften sind fest (Libre Caslon Text und Libre Franklin, selbst gehostet). Hier stellst du nur die Größe der Texte ein.',
         'fields' => [
-            f('section', '', 'Schriften'),
-            f('fontpick', 'font_display', 'Große Überschriften (Großbuchstaben)', ['options' => font_options('display'), 'default' => font_default('display'), 'role' => 'display']),
-            f('fontpick', 'font_serif', 'Titel und Hervorhebungen (Serifenschrift)', ['options' => font_options('serif'), 'default' => font_default('serif'), 'role' => 'serif']),
-            f('fontpick', 'font_sans', 'Fließtext und Knöpfe', ['options' => font_options('sans'), 'default' => font_default('sans'), 'role' => 'sans']),
-            f('fontpick', 'font_mono', 'Beschriftungen (REC-Zeilen, Zeiträume)', ['options' => font_options('mono'), 'default' => font_default('mono'), 'role' => 'mono']),
             f('section', '', 'Schriftgröße'),
             f('switch', 'size_preset', 'Größe der Texte', ['options' => array_map(fn($p) => $p[0], size_presets()), 'default' => 'standard', 'hint' => 'Kompakt, Standard oder Groß: Das ändert Großschrift, Titel und Fließtext zugleich. Beschriftungen bleiben bei mindestens 12 Pixel.']),
         ],
@@ -483,11 +466,10 @@ function admin_nav(): array
             ['g', 'contact', 'Kontakt & Fußzeile', 'E-Mail, Texte, Foto und Fußzeile.'],
             ['c', 'social', 'Social-Media-Profile', 'Links zu LinkedIn, Instagram usw.'],
         ]],
-        'design' => ['Seite & Design', 'palette', 'Farben, Kopfzeile und Menü.', [
+        'design' => ['Seite & Design', 'palette', 'Aufbau, Kopfzeile und Menü.', [
             ['g', 'layout', 'Aufbau der Seite', 'Reihenfolge und Sichtbarkeit der Abschnitte und ihrer Unterabschnitte.'],
-            ['g', 'colors', 'Farben', 'Fertige Farbpaletten oder eigene Farben mit Lesbarkeits-Prüfung.'],
             ['g', 'site', 'Kopfzeile', 'Text links oben und Titel im Handy-Menü.'],
-            ['g', 'typo', 'Schrift', 'Schriften und Textgrößen: je Verwendung drei Alternativen.'],
+            ['g', 'typo', 'Schrift', 'Größe der Texte (die Schriften sind fest).'],
             ['c', 'nav', 'Menü der Webseite', 'Die Menüpunkte oben auf der Seite.'],
         ]],
         'englisch' => ['Englisch', 'globe', 'Die englische Fassung der Seite.', [

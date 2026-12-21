@@ -1,7 +1,7 @@
 /* Antonia Rüller – öffentliche Seite. Farben mit CSS-Variablen; --accent und --rec kommen aus dem Admin. */
 :root{
-  --accent:#0E5C62;--rec:#C42F24;
-  --ink:#172526;--paper:#F3ECDF;--teal:#0B3F44;--mute:#52605E;--line:#CDBBA3;--mint:#C9DEDA;
+  --accent:#0E5A5C;--rec:#C42F24;
+  --ink:#121212;--paper:#FBFAF8;--teal:#3A5F58;--mute:#6B6B6B;--line:#D6D3CC;--mint:#C9D2CE;
   --card:#FBF6EE;--acc-lt:#8FCFCB;--acc-mid:#6FB9B4;--tint1:#E4F0EE;--tint2:#D5E7E4;--tint3:#BFE0DB;--teal-2:#1F5A60;--ink-2:#4A5B5C;--sand-d:#E3D6BF;--sand:#E8DDCB;--sand2:#EFE6D6;--body:#34403F;--mono:'JetBrains Mono',monospace;--serif:'Instrument Serif',serif;--anton:'Anton',sans-serif;--sans:'Inter Tight',system-ui,sans-serif;--fs-d:1;--fs-t:1;--fs-b:1;
   color-scheme:light;
 }
@@ -722,4 +722,77 @@ a.top-l.on>span:last-child{color:var(--accent);border-bottom-color:var(--accent)
   .about-grid.has-lang{grid-template-columns:1fr;gap:28px}
   .kg.has-ph{grid-template-columns:1fr;gap:28px}
   .kg-ph img{max-width:320px}
+}
+
+/* ===== v113: Gestaltung nach dem Entwurf (Libre Caslon Text + Libre Franklin, Papier, Haarlinien) ===== */
+:root{--wrap:1240px;--gut:24px}
+body{font-family:var(--sans)}
+.ar-root main>section,.top,.logobar,.sdiv,.hero-in{max-width:var(--wrap)}
+.ar-root main>section{padding-left:var(--gut);padding-right:var(--gut)}
+.top,.logobar,.sdiv{padding-left:var(--gut);padding-right:var(--gut)}
+.hero-in{padding-left:var(--gut);padding-right:var(--gut)}
+/* Kopfzeile */
+.top{padding-top:18px;padding-bottom:18px;font-size:13px;font-weight:600;letter-spacing:.1em}
+.top-l .ar-rec,.top-l .rec,.pl{display:none}
+.ar-nav{gap:6px 26px}
+.ar-nav a{border-bottom-width:1px}
+.top-wrap.scrolled{border-bottom-color:var(--line)}
+/* Abschnittstitel: klein, zentriert, Linie darunter */
+.big-h,.pod-h{margin:0 0 32px}
+.big-h{text-align:center;padding-bottom:18px;border-bottom:1px solid var(--ink);font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;line-height:1.3}
+.big-h .bh1,.big-h .oh1,.big-h .oh2{font-family:var(--mono);font-size:inherit;font-weight:700;text-transform:uppercase;letter-spacing:inherit;color:var(--ink);display:inline}
+.big-h .the{margin-right:0;display:inline}
+.big-h .strike{display:none}
+.pod-h{font-weight:400}
+.pod-h .ph1{font-family:var(--serif);font-size:calc(clamp(40px,5vw,68px) * var(--fs-t,1));line-height:1.05;letter-spacing:-.01em;text-transform:none}
+.q-no{font-family:var(--serif);font-weight:400}
+.mk-c{font-family:var(--mono);font-weight:700;font-size:.62em;letter-spacing:.06em;vertical-align:.12em}
+/* Hero: Text links, vertikal mittig */
+.ar-hero{min-height:560px}
+.hero-in{min-height:560px;align-items:center;padding-top:48px;padding-bottom:48px}
+.hero-tx{max-width:520px;display:flex;flex-direction:column;gap:clamp(14px,1.7vw,24px)}
+.ar-hero h1{margin:0;line-height:.95;text-shadow:none}
+.ar-hero .h1-first,.ar-hero .h1-last{font-family:var(--serif);font-size:calc(clamp(52px,6.4vw,104px) * var(--fs-d,1));letter-spacing:-.02em;line-height:.95;font-style:normal}
+.ar-hero .hero-copy{display:contents}
+.ar-hero .hero-lead{order:1;font-family:var(--serif);font-size:calc(clamp(20px,1.9vw,27px) * var(--fs-t,1));line-height:1.35;max-width:none}
+.hero-role{order:2;margin:0;font-family:var(--sans);font-weight:400;font-size:17px;line-height:1.55;letter-spacing:0;text-transform:none;color:color-mix(in srgb,var(--paper) 88%,transparent)}
+.ar-hero .hero-now{order:3;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--paper) 35%,transparent);font-family:var(--sans);font-size:16px;letter-spacing:0;text-transform:none;gap:2px}
+.ar-hero.has-ph:before{background:linear-gradient(90deg,color-mix(in srgb,var(--teal) 55%,transparent) 0,color-mix(in srgb,var(--teal) 28%,transparent) 40%,color-mix(in srgb,var(--teal) 0%,transparent) 60%)}
+/* Logoleiste */
+.logobar ul{padding:26px 0;border-bottom:0;border-top:1px solid var(--line)}
+/* Über mich: weißes Band, schmale Spalte, Initiale */
+.ar-root main>section#ueber{max-width:none;margin-top:96px;padding:0;background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.sdiv:has(+ #ueber),#ueber + .sdiv{display:none}
+#ueber .about{max-width:var(--wrap);margin:0 auto;padding:72px var(--gut)}
+#ueber .about-h{max-width:720px;margin:0 auto 28px;text-align:center;font-size:calc(clamp(28px,3.2vw,40px) * var(--fs-t,1));line-height:1.2}
+#ueber .about-grid,#ueber .about-grid.has-lang{display:block;max-width:720px;margin:0 auto}
+#ueber .about-cols{gap:22px}
+#ueber .about-cols p{font-size:calc(20px * var(--fs-b,1));line-height:1.7;color:var(--ink)}
+#ueber .about-cols p:first-child::first-letter{float:left;font-size:78px;line-height:.85;padding:6px 10px 0 0}
+#ueber .about-grid .about-block{margin-top:26px;padding:0;border:0;align-items:center;text-align:center}
+#ueber .about-grid .langs{font-family:var(--mono);font-size:15px;line-height:1.6;color:var(--ink-2)}
+#ueber .about-grid .langs .note{color:var(--mute);font-style:normal}
+#ueber .about-grid .about-block .lab{display:none}
+#ueber .about>.about-block{max-width:var(--wrap);margin-top:48px}
+/* Arbeiten, Podcast, Lebenslauf, Off the record */
+.ar-root main>section{padding-top:72px}
+.sdiv{margin-top:72px}
+.cross-h{font-family:var(--mono);font-size:15px;font-weight:700;letter-spacing:.04em}
+/* Buttons: Tinte, eckig, Franklin */
+.btn-ghost,.btn-solid{border-radius:2px;font-family:var(--mono);font-size:15px;font-weight:600;letter-spacing:.02em;text-transform:none;min-height:50px}
+.btn-solid{background:var(--ink);font-weight:600;min-height:50px}
+.btn-solid,.btn-solid:hover{color:var(--paper)}
+.btn-solid:hover{background:var(--accent)}
+.btn-ghost:hover{background:var(--ink);color:var(--paper)}
+.btn-nav{min-height:40px;font-size:13px}
+/* Kontakt */
+.k-h,.ar-schreib{font-family:var(--serif);font-weight:400}
+.foot{font-family:var(--mono);text-transform:none;letter-spacing:.02em;font-size:13px}
+@media (max-width:860px){
+  :root{--gut:20px}
+  .ar-hero{min-height:0}
+  .hero-in{min-height:0;padding:30px var(--gut) 40px;display:block}
+  .hero-tx{max-width:none}
+  #ueber .about{padding:48px var(--gut)}
+  .ar-root main>section#ueber{margin-top:56px}
 }

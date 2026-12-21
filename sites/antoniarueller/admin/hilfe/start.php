@@ -119,7 +119,7 @@ return [
     ],
     [
         'id' => 'hero', 'title' => 'Hero-Bereich & Abschnitte', 'icon' => 'palette',
-        'intro' => 'Das Erste auf der Seite, Leitfragen, Menü, Farben und das Ein- und Ausblenden ganzer Abschnitte.',
+        'intro' => 'Das Erste auf der Seite, Leitfragen, Menü, Textgröße und das Ein- und Ausblenden ganzer Abschnitte.',
         'articles' => [
             [
                 'id' => 'hero-bereich', 'title' => 'Hero-Bereich: Startbild, Einleitung und Logoleiste', 'shot' => 'hero', 'alt' => 'Formular des Hero-Bereichs',
@@ -171,27 +171,11 @@ return [
                 'open' => ['Aufbau der Seite öffnen', 'p=group&g=layout'],
             ],
             [
-                'id' => 'farbpaletten', 'title' => 'Farben und Paletten', 'shot' => 'farben', 'alt' => 'Auswahl der Farbpaletten',
-                'lead' => 'Wähle eine fertige Farbpalette oder stelle eigene Farben zusammen.',
-                'legend' => ['Fertige Palette: Klick wählt sie, fünf Farbfelder zeigen Hintergrund, Text, Akzent, dunkle Fläche und REC-Rot', 'Eigene Farben: fünf Grundfarben selbst festlegen', 'Prüfung der Lesbarkeit mit Kontrastwerten'],
-                'steps' => [
-                    'Öffne **Seite & Design → Farben**.',
-                    'Klicke eine **Palette** an. Daraus berechnet die Seite alle übrigen Töne (Linien, Karten, helle Töne auf dunklem Grund).',
-                    'Für eigene Farben wähle **Eigene Farben** und stelle fünf Farben ein. Die Prüfung darunter zeigt, ob Text, Knöpfe und dunkle Flächen gut lesbar bleiben (mindestens 4,5 : 1).',
-                    '**Veröffentlichen**.',
-                ],
-                'tips' => ['Bei „Kontrast prüfen“ oder „zu schwach“ lieber eine hellere oder dunklere Farbe wählen, damit die Seite gut lesbar bleibt.'],
-                'open' => ['Farben öffnen', 'p=group&g=colors'],
-            ],
-            [
-                'id' => 'schrift', 'title' => 'Schrift und Schriftgröße', 'shot' => 'schrift', 'alt' => 'Auswahl der Schriften',
-                'lead' => 'Für jede Verwendung gibt es die jetzige Schrift und drei Alternativen, dazu drei Größenstufen.',
-                'legend' => ['Große Überschriften in Großbuchstaben', 'Titel und Hervorhebungen (Serifenschrift)', 'Größe: Kompakt, Standard oder Groß'],
+                'id' => 'schrift', 'title' => 'Textgröße', 'lead' => 'Farben und Schriften der Seite sind fest (Libre Caslon Text und Libre Franklin auf Papier mit Petrol). Einstellbar ist die Größe der Texte.',
                 'steps' => [
                     'Öffne **Seite & Design → Schrift**.',
-                    'Klicke bei jeder Verwendung eine Schrift an. Das Beispiel zeigt sie sofort in der jeweiligen Schrift.',
-                    'Wähle unten die **Größe der Texte**. Sie ändert Großschrift, Titel und Fließtext zugleich; Beschriftungen bleiben bei mindestens 12 Pixel.',
-                    '**Veröffentlichen**. Auf der Seite werden nur die gewählten Schriften geladen, die Seite bleibt also schnell.',
+                    'Wähle die **Größe der Texte**: Kompakt, Standard oder Groß. Sie ändert Überschriften und Fließtext zugleich; Beschriftungen bleiben bei mindestens 12 Pixel.',
+                    '**Veröffentlichen**.',
                 ],
                 'open' => ['Schrift öffnen', 'p=group&g=typo'],
             ],

@@ -14,30 +14,10 @@ const FONT_LATIN_EXT = 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-0
 function font_catalog(): array
 {
     return [
-        'display' => [
-            'anton' => ['Anton', 'Anton', 'sans-serif', 'Kräftig, schmal, sehr präsent (jetzt)', [[400, 'normal', 'anton']]],
-            'bebas-neue' => ['Bebas Neue', 'Bebas Neue', 'sans-serif', 'Schlank und klar, wie eine Schlagzeile', [[400, 'normal', 'bebas-neue']]],
-            'league-gothic' => ['League Gothic', 'League Gothic', 'sans-serif', 'Sehr schmal, zeitungsartig', [[400, 'normal', 'league-gothic']]],
-            'oswald' => ['Oswald', 'Oswald', 'sans-serif', 'Etwas breiter, gut lesbar', [[600, 'normal', 'oswald']]],
-        ],
-        'serif' => [
-            'instrument-serif' => ['Instrument Serif', 'Instrument Serif', 'serif', 'Schmal, elegant, redaktionell (jetzt)', [[400, 'normal', 'instrument-serif'], [400, 'italic', 'instrument-serif']]],
-            'playfair-display' => ['Playfair Display', 'Playfair Display', 'serif', 'Klassisch mit starkem Kontrast', [[400, 'normal', 'playfair-display'], [400, 'italic', 'playfair-display']]],
-            'cormorant-garamond' => ['Cormorant Garamond', 'Cormorant Garamond', 'serif', 'Zart und literarisch', [[400, 'normal', 'cormorant-garamond-500'], [400, 'italic', 'cormorant-garamond-500']]],
-            'dm-serif-display' => ['DM Serif Display', 'DM Serif Display', 'serif', 'Kräftig, modern-klassisch', [[400, 'normal', 'dm-serif-display'], [400, 'italic', 'dm-serif-display']]],
-        ],
-        'sans' => [
-            'inter-tight' => ['Inter Tight', 'Inter Tight', 'system-ui, sans-serif', 'Eng und sachlich (jetzt)', [[400, 'normal', 'inter-tight'], [500, 'normal', 'inter-tight'], [600, 'normal', 'inter-tight']]],
-            'inter' => ['Inter', 'Inter', 'system-ui, sans-serif', 'Etwas weiter, sehr gut lesbar', [[400, 'normal', 'inter'], [500, 'normal', 'inter'], [600, 'normal', 'inter']]],
-            'dm-sans' => ['DM Sans', 'DM Sans', 'system-ui, sans-serif', 'Rund und freundlich', [[400, 'normal', 'dm-sans'], [500, 'normal', 'dm-sans'], [600, 'normal', 'dm-sans']]],
-            'source-sans-3' => ['Source Sans 3', 'Source Sans 3', 'system-ui, sans-serif', 'Schmal, menschlich, ruhig', [[400, 'normal', 'source-sans-3'], [500, 'normal', 'source-sans-3'], [600, 'normal', 'source-sans-3']]],
-        ],
-        'mono' => [
-            'jetbrains-mono' => ['JetBrains Mono', 'JetBrains Mono', 'monospace', 'Technisch, ruhig (jetzt)', [[400, 'normal', 'jetbrains-mono'], [600, 'normal', 'jetbrains-mono']]],
-            'ibm-plex-mono' => ['IBM Plex Mono', 'IBM Plex Mono', 'monospace', 'Nüchtern wie ein Protokoll', [[400, 'normal', 'ibm-plex-mono'], [600, 'normal', 'ibm-plex-mono']]],
-            'space-mono' => ['Space Mono', 'Space Mono', 'monospace', 'Eigenwillig, auffällig', [[400, 'normal', 'space-mono'], [600, 'normal', 'space-mono-700']]],
-            'dm-mono' => ['DM Mono', 'DM Mono', 'monospace', 'Weich und leicht', [[400, 'normal', 'dm-mono'], [600, 'normal', 'dm-mono-500']]],
-        ],
+        'display' => ['franklin' => ['Libre Franklin', 'Libre Franklin', 'system-ui, sans-serif', 'Grotesk für Abschnittstitel und große Beschriftungen', [['300 800', 'normal', 'libre-franklin']]]],
+        'serif' => ['caslon' => ['Libre Caslon Text', 'Libre Caslon Text', 'Georgia, serif', 'Klassische Serife für Namen, Titel und Fließtext', [[400, 'normal', 'libre-caslon-text'], [400, 'italic', 'libre-caslon-text'], [700, 'normal', 'libre-caslon-text']]]],
+        'sans' => ['caslon' => ['Libre Caslon Text', 'Libre Caslon Text', 'Georgia, serif', 'Fließtext', [[400, 'normal', 'libre-caslon-text'], [400, 'italic', 'libre-caslon-text'], [700, 'normal', 'libre-caslon-text']]]],
+        'mono' => ['franklin' => ['Libre Franklin', 'Libre Franklin', 'system-ui, sans-serif', 'Beschriftungen, Knöpfe, Zeiträume', [['300 800', 'normal', 'libre-franklin']]]],
     ];
 }
 
@@ -78,16 +58,18 @@ function font_faces_css(array $keys, string $base = 'fonts'): string
 {
     $cat = font_catalog();
     $css = '';
+    $done = [];
     foreach ($keys as $role => $key) {
         $f = $cat[$role][$key] ?? null;
-        if (!$f) {
+        if (!$f || isset($done[$f[1]])) {
             continue;
         }
+        $done[$f[1]] = true;
         foreach ($f[4] as $face) {
             [$w, $st, $file] = $face;
             foreach (['latin' => FONT_LATIN, 'latin-ext' => FONT_LATIN_EXT] as $sub => $range) {
                 // „cormorant-garamond-500“: der Dateiname trägt die tatsächliche Dicke, die Datei heißt …-latin-500-…
-                $name = preg_match('~^(.+)-(\d{3})$~', $file, $m) ? $m[1] . '-' . $sub . '-' . $m[2] . '-' . $st : $file . '-' . $sub . '-' . $w . '-' . $st;
+                $name = preg_match('~^(.+)-(\d{3})$~', $file, $m) ? $m[1] . '-' . $sub . '-' . $m[2] . '-' . $st : $file . '-' . $sub . '-' . (is_string($w) ? 'wght' : $w) . '-' . $st;
                 $css .= "@font-face{font-family:'" . $f[1] . "';font-style:" . $st . ';font-weight:' . $w . ';font-display:swap;src:url(' . $base . '/' . $name . '.woff2) format(\'woff2\');unicode-range:' . $range . "}\n";
             }
         }
@@ -114,12 +96,16 @@ function font_head(array $typo): string
     $base = AR_BASE . '/assets/fonts';
     $out = '';
     // Vorab laden: Großschrift, Serif (kursiv, falls vorhanden) und Fließtext, jeweils der lateinische Schnitt
-    foreach (['display' => 0, 'serif' => 1, 'sans' => 0] as $role => $idx) {
+    $seen = [];
+    foreach (['display' => 0, 'sans' => 0] as $role => $idx) {
         $faces = $cat[$role][$ch[$role]][4];
         $face = $faces[min($idx, count($faces) - 1)];
         [$w, $st, $file] = $face;
-        $name = preg_match('~^(.+)-(\d{3})$~', $file, $m) ? $m[1] . '-latin-' . $m[2] . '-' . $st : $file . '-latin-' . $w . '-' . $st;
-        $out .= '<link rel="preload" href="' . $base . '/' . $name . '.woff2" as="font" type="font/woff2" crossorigin>' . "\n";
+        $name = preg_match('~^(.+)-(\d{3})$~', $file, $m) ? $m[1] . '-latin-' . $m[2] . '-' . $st : $file . '-latin-' . (is_string($w) ? 'wght' : $w) . '-' . $st;
+        if (!isset($seen[$name])) {
+            $seen[$name] = true;
+            $out .= '<link rel="preload" href="' . $base . '/' . $name . '.woff2" as="font" type="font/woff2" crossorigin>' . "\n";
+        }
     }
     $vars = '';
     foreach (font_roles() as [$role, , $var]) {

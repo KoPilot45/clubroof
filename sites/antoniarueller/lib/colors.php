@@ -10,20 +10,7 @@ function palette_presets(): array
 {
     // Schlüssel => [Name, Beschreibung, Grundfarben]
     return [
-        'standard' => ['Petrol & Sand', 'Die jetzige Seite: ruhiges Petrol auf warmem Sand', ['paper' => '#F3ECDF', 'ink' => '#172526', 'accent' => '#0E5C62', 'teal' => '#0B3F44', 'rec' => '#C42F24']],
-        'wald' => ['Waldgrün & Creme', 'Natürlich und ruhig', ['paper' => '#F4EFE2', 'ink' => '#1B2A1F', 'accent' => '#2F6B3F', 'teal' => '#1D4A2B', 'rec' => '#B8432B']],
-        'bordeaux' => ['Bordeaux & Elfenbein', 'Klassisch, redaktionell', ['paper' => '#F6EFE6', 'ink' => '#2A1A1D', 'accent' => '#8A2538', 'teal' => '#551523', 'rec' => '#C42F24']],
-        'marine' => ['Marine & Hellgrau', 'Kühl und sachlich', ['paper' => '#EEF0F2', 'ink' => '#16202B', 'accent' => '#1F4E79', 'teal' => '#13304D', 'rec' => '#D6402F']],
-        'terrakotta' => ['Terrakotta & Sand', 'Warm und kräftig', ['paper' => '#F5EADB', 'ink' => '#2B1D16', 'accent' => '#A94A26', 'teal' => '#5E2A14', 'rec' => '#B82E22']],
-        'graphit' => ['Graphit & Papier', 'Neutral, fast schwarz-weiß', ['paper' => '#F4F2EE', 'ink' => '#191B1C', 'accent' => '#2F3A3D', 'teal' => '#1C2325', 'rec' => '#C42F24']],
-        'salbei' => ['Salbei & Leinen', 'Hell und natürlich, ruhiger als Waldgrün', ['paper' => '#F1F0E6', 'ink' => '#1F2A24', 'accent' => '#4A6B50', 'teal' => '#2B4536', 'rec' => '#B5432F']],
-        'aubergine' => ['Aubergine & Flieder', 'Kulturell, kräftiger Akzent', ['paper' => '#F4EFF3', 'ink' => '#231A2A', 'accent' => '#5B3A7A', 'teal' => '#3A2354', 'rec' => '#C23A4B']],
-        'senf' => ['Senf & Anthrazit', 'Warm und redaktionell', ['paper' => '#F6F0DC', 'ink' => '#20211F', 'accent' => '#7A5A00', 'teal' => '#2C2B25', 'rec' => '#C0392B']],
-        'eisblau' => ['Eisblau & Nebel', 'Kühl und klar', ['paper' => '#EDF2F4', 'ink' => '#12232E', 'accent' => '#1B6A8A', 'teal' => '#0F3A4D', 'rec' => '#D2452F']],
-        'kupfer' => ['Kupfer & Schiefer', 'Erdig, Kupferakzent auf Schiefer', ['paper' => '#F2EDE8', 'ink' => '#1E2326', 'accent' => '#A0552F', 'teal' => '#2B3A42', 'rec' => '#B8352A']],
-        'zeitung' => ['Zeitung (Creme, Schwarz, Rot)', 'Wie eine Zeitungsseite', ['paper' => '#F2EFE8', 'ink' => '#141414', 'accent' => '#B3261E', 'teal' => '#222222', 'rec' => '#B3261E']],
-        'altrosa' => ['Altrosa & Kohle', 'Weich, mit Kohle als Gegengewicht', ['paper' => '#F7EEEC', 'ink' => '#2A2224', 'accent' => '#9B4A5A', 'teal' => '#472A31', 'rec' => '#C23A2E']],
-        'oliv' => ['Oliv & Haferbrei', 'Gedämpft und erdig', ['paper' => '#F3EEE0', 'ink' => '#26261C', 'accent' => '#6B6A1F', 'teal' => '#3B3B1A', 'rec' => '#B8432B']],
+        'standard' => ['Papier & Petrol', 'Die feste Palette der Seite: warmes Papier, Petrol als Akzent, gedämpftes Grün für dunkle Flächen', ['paper' => '#FBFAF8', 'ink' => '#121212', 'accent' => '#0E5A5C', 'teal' => '#3A5F58', 'rec' => '#C42F24']],
     ];
 }
 
@@ -81,19 +68,10 @@ function color_ensure(string $fg, string $bg, float $min, string $toward): strin
 }
 
 /** Grundfarben der gewählten Palette (voreingestellt oder eigene). */
-function palette_base(array $colors): array
+function palette_base(array $colors = []): array
 {
-    $presets = palette_presets();
-    $key = (string)($colors['palette'] ?? 'standard');
-    if ($key !== 'custom' && isset($presets[$key])) {
-        return $presets[$key][2];
-    }
-    $d = $presets['standard'][2];
-    return [
-        'paper' => color_hex((string)($colors['c_paper'] ?? ''), $d['paper']), 'ink' => color_hex((string)($colors['c_ink'] ?? ''), $d['ink']),
-        'accent' => color_hex((string)($colors['c_accent'] ?? ''), $d['accent']), 'teal' => color_hex((string)($colors['c_teal'] ?? ''), $d['teal']),
-        'rec' => color_hex((string)($colors['c_rec'] ?? ''), $d['rec']),
-    ];
+    // Die Palette ist fest (kein Auswahlfeld mehr im Backend); der Parameter bleibt für ältere Aufrufe.
+    return palette_presets()['standard'][2];
 }
 
 /** Alle Farbwerte der Seite (CSS-Variable ohne „--“ => Hex). */
@@ -106,9 +84,9 @@ function palette_tokens(array $base): array
     $w = '#FFFFFF';
     if ($base === palette_presets()['standard'][2]) {
         // die jetzige Seite: genau die bisherigen Werte
-        return ['paper' => $P, 'ink' => $I, 'accent' => $A, 'teal' => $T, 'rec' => $base['rec'], 'mute' => '#52605E', 'line' => '#CDBBA3', 'mint' => '#C9DEDA',
-            'sand' => '#E8DDCB', 'sand2' => '#EFE6D6', 'sand-d' => '#E3D6BF', 'body' => '#34403F', 'card' => '#FBF6EE', 'acc-lt' => '#8FCFCB', 'acc-mid' => '#6FB9B4',
-            'tint1' => '#E4F0EE', 'tint2' => '#D5E7E4', 'tint3' => '#BFE0DB', 'teal-2' => '#1F5A60', 'ink-2' => '#4A5B5C'];
+        return ['paper' => $P, 'ink' => $I, 'accent' => $A, 'teal' => $T, 'rec' => $base['rec'], 'mute' => '#6B6B6B', 'line' => '#D6D3CC', 'mint' => '#C9D2CE',
+            'sand' => '#EFEDE8', 'sand2' => '#F4F2ED', 'sand-d' => '#E6E3DC', 'body' => '#2B2B2B', 'card' => '#FFFFFF', 'acc-lt' => '#B7DCD6', 'acc-mid' => '#6FB9B4',
+            'tint1' => '#E6EEEC', 'tint2' => '#D9E6E3', 'tint3' => '#C4DAD6', 'teal-2' => '#4A7068', 'ink-2' => '#4A4A4A'];
     }
     return [
         'paper' => $P, 'ink' => $I, 'accent' => $A, 'teal' => $T, 'rec' => $base['rec'],
@@ -147,7 +125,7 @@ function track_tone_from_hex(string $hex): string
     $std = palette_tokens(palette_presets()['standard'][2]);
     $best = 'custom';
     $bd = 70.0;
-    [$r, $g, $b] = color_rgb(color_hex($hex, '#0B3F44'));
+    [$r, $g, $b] = color_rgb(color_hex($hex, '#3A5F58'));
     foreach (array_keys(track_tones()) as $k) {
         if ($k === 'custom' || !isset($std[$k])) {
             continue;
@@ -172,7 +150,7 @@ function track_colors(array $t): array
         $fg = color_contrast($tok['paper'], $bg) >= color_contrast($tok['ink'], $bg) ? $tok['paper'] : $tok['ink'];
         return [$bg, $fg];
     }
-    return [css_color($t['bg'] ?? '', '#0B3F44'), css_color($t['fg'] ?? '', '#F3ECDF')];
+    return [css_color($t['bg'] ?? '', '#3A5F58'), css_color($t['fg'] ?? '', '#FBFAF8')];
 }
 
 /** Variablen der Palette als <style> für die Seite. */

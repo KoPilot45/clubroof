@@ -1368,7 +1368,7 @@ foreach (array_keys(texts_groups()) as $tg) {
 }
 q("DELETE FROM ar_settings WHERE grp = 'sections'");
 reset_content_cache();
-// Schrift: je Verwendung vier Schriften zur Wahl, auf der Seite werden nur die gewählten geladen
+// Schrift und Farben sind fest (Libre Caslon Text, Libre Franklin; Papier & Petrol), nur die Textgröße ist wählbar
 echo "Schrift\n";
 $allFilesOk = true;
 foreach (font_catalog() as $role => $fonts) {
@@ -1378,33 +1378,30 @@ foreach (font_catalog() as $role => $fonts) {
         foreach ($um[1] as $u) {
             $allFilesOk = $allFilesOk && is_file("$root/$u");
         }
-        $allFilesOk = $allFilesOk && count($fe[4]) >= 1 && count($fonts) === 4;
+        $allFilesOk = $allFilesOk && count($fe[4]) >= 1 && count($fonts) === 1;
     }
 }
-ok($allFilesOk, 'alle Schriften des Katalogs sind als Dateien vorhanden (je Verwendung vier)');
+ok($allFilesOk, 'alle Schriften des Katalogs sind als Dateien vorhanden (je Verwendung eine feste Schrift)');
 $pgF0 = req('GET', "$base/")['body'];
-ok(str_contains($pgF0, "--anton:'Anton',sans-serif") && str_contains($pgF0, "font-family:'Anton'") && !str_contains($pgF0, "font-family:'Bebas Neue'") && !str_contains($pgF0, "font-family:'Inter'") && str_contains($pgF0, '--fs-d:1;') && !str_contains($pgF0, 'assets/fonts.css'), 'Standard: nur Anton, Instrument Serif, Inter Tight und JetBrains Mono werden eingebunden');
-$tf = req('GET', "$base/admin/?p=group&g=typo")['body'];
-ok(substr_count($tf, 'class="fp"') === 16 && str_contains($tf, 'fonts-all.css') && str_contains($tf, 'name="size_preset"') && str_contains($tf, 'Kompakt') && str_contains($tf, 'Groß'), 'Schrift-Seite: vier Schriften je Verwendung mit Beispiel, drei Größen');
-$typoPost = ['_csrf' => $tok, 'action' => 'save_group', 'g' => 'typo', 'mode' => 'publish', 'font_display' => 'bebas-neue', 'font_serif' => 'playfair-display', 'font_sans' => 'dm-sans', 'font_mono' => 'space-mono', 'size_preset' => 'gross'];
-req('POST', "$base/admin/", $typoPost);
-$pgF1 = req('GET', "$base/")['body'];
-ok(str_contains($pgF1, "font-family:'Bebas Neue'") && str_contains($pgF1, "font-family:'Playfair Display'") && str_contains($pgF1, "font-family:'DM Sans'") && str_contains($pgF1, "font-family:'Space Mono'")
-    && !str_contains($pgF1, "font-family:'Anton'") && !str_contains($pgF1, "font-family:'Instrument Serif'") && !str_contains($pgF1, "font-family:'Inter Tight'") && !str_contains($pgF1, "font-family:'JetBrains Mono'"), 'gewählte Schriften werden eingebunden, die abgewählten nicht');
-ok(str_contains($pgF1, "--anton:'Bebas Neue',sans-serif") && str_contains($pgF1, '--fs-d:1.12;--fs-t:1.1;--fs-b:1.08;') && substr_count($pgF1, 'rel="preload"') === 3, 'Variablen für Schrift und Größe, drei Dateien werden vorab geladen');
-preg_match_all('~rel="preload" href="[^"]*/(assets/fonts/[^"]+)"~', $pgF1, $pm);
+ok(str_contains($pgF0, "--serif:'Libre Caslon Text',Georgia, serif") && str_contains($pgF0, "--mono:'Libre Franklin',system-ui, sans-serif") && substr_count($pgF0, "font-family:'Libre Franklin'") === 2 && !str_contains($pgF0, "font-family:'Anton'") && str_contains($pgF0, '--fs-d:1;') && !str_contains($pgF0, 'assets/fonts.css'), 'Standard: nur Libre Caslon Text und Libre Franklin werden eingebunden');
+ok(substr_count($pgF0, 'rel="preload"') === 2, 'zwei Schriftdateien werden vorab geladen');
+preg_match_all('~rel="preload" href="[^"]*/(assets/fonts/[^"]+)"~', $pgF0, $pm);
 $pre = true;
 foreach ($pm[1] as $pf) {
     $pre = $pre && is_file("$root/$pf");
 }
-ok($pre && count($pm[1]) === 3, 'vorab geladene Dateien existieren');
-ok(str_contains(req('GET', "$base/impressum/")['body'], "font-family:'Bebas Neue'"), 'Impressum und Datenschutz nutzen dieselben Schriften');
-req('POST', "$base/admin/", array_merge($typoPost, ['font_display' => 'gibt-es-nicht', 'size_preset' => 'riesig']));
-$pgF2 = req('GET', "$base/")['body'];
-ok(str_contains($pgF2, "font-family:'Anton'") && str_contains($pgF2, '--fs-d:1;'), 'ungültige Werte fallen auf die Standardschrift und -größe zurück');
-req('POST', "$base/admin/", array_merge($typoPost, ['font_display' => 'anton', 'font_serif' => 'instrument-serif', 'font_sans' => 'inter-tight', 'font_mono' => 'jetbrains-mono', 'size_preset' => 'standard']));
+ok($pre && count($pm[1]) === 2, 'vorab geladene Dateien existieren');
+$tf = req('GET', "$base/admin/?p=group&g=typo")['body'];
+ok(!str_contains($tf, 'class="fp"') && str_contains($tf, 'name="size_preset"') && str_contains($tf, 'Kompakt') && str_contains($tf, 'Groß'), 'Schrift-Seite: nur die Größe ist wählbar');
+$typoPost = ['_csrf' => $tok, 'action' => 'save_group', 'g' => 'typo', 'mode' => 'publish', 'size_preset' => 'gross'];
+req('POST', "$base/admin/", $typoPost);
+$pgF1 = req('GET', "$base/")['body'];
+ok(str_contains($pgF1, '--fs-d:1.12;--fs-t:1.1;--fs-b:1.08;'), 'Größe „Groß“ ändert die Faktoren');
+ok(str_contains(req('GET', "$base/impressum/")['body'], "font-family:'Libre Caslon Text'"), 'Impressum und Datenschutz nutzen dieselben Schriften');
+req('POST', "$base/admin/", array_merge($typoPost, ['size_preset' => 'riesig']));
+ok(str_contains(req('GET', "$base/")['body'], '--fs-d:1;'), 'ungültige Größe fällt auf Standard zurück');
+req('POST', "$base/admin/", array_merge($typoPost, ['size_preset' => 'standard']));
 ok(str_contains(req('GET', "$base/")['body'], '--fs-b:1;'), 'zurück auf Standard');
-// Farben: fertige Paletten oder eigene Farben, Lesbarkeit
 echo "Farben\n";
 $prOk = true;
 foreach (palette_presets() as $pk => $pv) {
@@ -1414,49 +1411,16 @@ foreach (palette_presets() as $pk => $pv) {
     }
     $prOk = $prOk && color_contrast($tk['mute'], $tk['paper']) >= 4.5 && color_contrast($tk['acc-lt'], $tk['teal']) >= 4.5 && count($tk) === 20;
 }
-ok($prOk && count(palette_presets()) === 14, 'alle fertigen Paletten bestehen die Lesbarkeits-Prüfung (14 Paletten)');
+ok($prOk && count(palette_presets()) === 1, 'die feste Palette besteht die Lesbarkeits-Prüfung');
 $bad = ['paper' => '#F3ECDF', 'ink' => '#C8C0B0', 'accent' => '#E0D8C8', 'teal' => '#D8D0C0', 'rec' => '#F0E8D8'];
 ok(count(array_filter(palette_checks($bad), fn($c) => $c[1] < $c[2])) >= 4, 'schlechte Farbkombination wird erkannt');
 $css0 = (string)file_get_contents("$root/assets/site.css");
 $cssBody = substr($css0, (int)strpos($css0, '*{box-sizing'));
 ok(!preg_match('~#[0-9A-Fa-f]{6}\b~', $cssBody), 'site.css enthält außerhalb der Variablen keine festen Farben mehr');
 $pgC0 = req('GET', "$base/")['body'];
-ok(str_contains($pgC0, '--accent:#0E5C62;') && str_contains($pgC0, '--card:#FBF6EE;') && str_contains($pgC0, '--acc-lt:#8FCFCB;') && str_contains($pgC0, 'name="theme-color" content="#F3ECDF"'), 'Standard: unveränderte Farben der Seite');
-$cfm = req('GET', "$base/admin/?p=group&g=colors")['body'];
-ok(substr_count($cfm, 'class="pp"') === 15 && str_contains($cfm, 'id="pp-checks"') && str_contains($cfm, 'name="c_accent"') && str_contains($cfm, 'data-showif="palette=custom"') && !str_contains(req('GET', "$base/admin/?p=group&g=site")['body'], 'name="accent"'), 'Farben-Seite: vierzehn Paletten plus „Eigene Farben“, Prüfung, eigene Farbfelder; Kopfzeile ohne Farben');
-$colPost = ['_csrf' => $tok, 'action' => 'save_group', 'g' => 'colors', 'mode' => 'publish', 'palette' => 'bordeaux'];
-req('POST', "$base/admin/", $colPost);
-$pgC1 = req('GET', "$base/")['body'];
-ok(str_contains($pgC1, '--accent:#8A2538;') && str_contains($pgC1, '--paper:#F6EFE6;') && str_contains($pgC1, '--teal:#551523;') && str_contains($pgC1, 'name="theme-color" content="#F6EFE6"') && !str_contains($pgC1, '--accent:#0E5C62;'), 'Palette „Bordeaux“ ändert Farben und Browserleiste');
-ok(str_contains(req('GET', "$base/impressum/")['body'], '--accent:#8A2538;'), 'Impressum und Datenschutz nutzen dieselben Farben');
-req('POST', "$base/admin/", array_merge($colPost, ['palette' => 'custom', 'c_paper' => '#EEEEEE', 'c_ink' => '#111111', 'c_accent' => '#224466', 'c_teal' => 'kein-hex', 'c_rec' => '#CC0000']));
-$pgC2 = req('GET', "$base/")['body'];
-ok(str_contains($pgC2, '--accent:#224466;') && str_contains($pgC2, '--paper:#EEEEEE;') && str_contains($pgC2, '--teal:#0B3F44;') && str_contains($pgC2, '--rec:#CC0000;'), 'Eigene Farben; ungültiger Hex-Wert fällt auf den Standard zurück');
-req('POST', "$base/admin/", array_merge($colPost, ['palette' => 'gibt-es-nicht']));
-ok(str_contains(req('GET', "$base/")['body'], '--accent:#0E5C62;'), 'ungültige Palette fällt auf Standard zurück');
-// Übernahme der alten Akzentfarbe (einmalige Migration)
-$siteRow = q("SELECT data FROM ar_settings WHERE grp = 'site'")->fetchColumn();
-$siteD = json_decode((string)$siteRow, true) ?: [];
-$colSaved = q("SELECT data FROM ar_settings WHERE grp = 'colors'")->fetchColumn();
-q("UPDATE ar_settings SET data = ? WHERE grp = 'site'", [json_encode($siteD + ['accent' => '#112233', 'rec' => '#C42F24'])]);
-$siteD2 = $siteD;
-$siteD2['accent'] = '#112233';
-$siteD2['rec'] = '#C42F24';
-q("UPDATE ar_settings SET data = ? WHERE grp = 'site'", [json_encode($siteD2)]);
-q("DELETE FROM ar_settings WHERE grp = 'colors'");
-$mjc = json_decode((string)q("SELECT data FROM ar_settings WHERE grp = '_migrations'")->fetchColumn(), true) ?: [];
-q("UPDATE ar_settings SET data = ? WHERE grp = '_migrations'", [json_encode(array_values(array_diff($mjc, ['colors_v1'])))]);
-req('GET', "$base/admin/");
-$cm = json_decode((string)q("SELECT data FROM ar_settings WHERE grp = 'colors'")->fetchColumn(), true) ?: [];
-ok(($cm['palette'] ?? '') === 'custom' && ($cm['c_accent'] ?? '') === '#112233' && ($cm['c_rec'] ?? '') === '#C42F24', 'Migration: abweichende Akzentfarbe wird als „Eigene Farben“ übernommen');
-q("UPDATE ar_settings SET data = ? WHERE grp = 'site'", [(string)$siteRow]);
-q("DELETE FROM ar_settings WHERE grp = 'colors'");
-if ($colSaved !== false) {
-    q("INSERT INTO ar_settings (grp, data, updated_at, updated_by) VALUES ('colors', ?, ?, 't')", [$colSaved, time()]);
-}
-req('POST', "$base/admin/", array_merge($colPost, ['palette' => 'standard']));
-reset_content_cache();
-ok(str_contains(req('GET', "$base/")['body'], '--accent:#0E5C62;'), 'zurück auf Standard');
+ok(str_contains($pgC0, '--accent:#0E5A5C;') && str_contains($pgC0, '--card:#FFFFFF;') && str_contains($pgC0, '--teal:#3A5F58;') && str_contains($pgC0, 'name="theme-color" content="#FBFAF8"'), 'Palette: Papier & Petrol');
+ok(str_contains(req('GET', "$base/impressum/")['body'], '--accent:#0E5A5C;'), 'Impressum und Datenschutz nutzen dieselben Farben');
+ok(!str_contains(req('GET', "$base/admin/")['body'], 'g=colors'), 'keine Farbauswahl im Backend');
 // Aufbau der Seite: Reihenfolge und Sichtbarkeit der Abschnitte und Unterabschnitte
 echo "Aufbau der Seite\n";
 function save_layout(array $v = []): void
@@ -1587,9 +1551,8 @@ reset_content_cache();
 foreach (glob("$root/data/cache/*") ?: [] as $cf) {
     @unlink($cf);
 }
-$colPg = req('GET', "$base/admin/?p=group&g=colors")['body'];
 $typPg = req('GET', "$base/admin/?p=group&g=typo")['body'];
-ok(str_contains($colPg, 'id="lcFrame"') && str_contains($colPg, 'admin/vorschau.php?embed=1') && str_contains($typPg, 'id="lcFrame"') && str_contains($typPg, 'data-sizes='), 'Farben und Schrift: Live-Vorschau des Startbereichs eingebaut');
+ok(str_contains($typPg, 'id="lcFrame"') && str_contains($typPg, 'admin/vorschau.php?embed=1') && str_contains($typPg, 'data-sizes='), 'Schrift: Live-Vorschau des Startbereichs eingebaut');
 $embed = req('GET', "$base/admin/vorschau.php?embed=1")['body'];
 $plain = req('GET', "$base/admin/vorschau.php")['body'];
 ok(!str_contains($embed, 'Vorschau mit allen Entwürfen') && str_contains($embed, 'class="ar-hero') && str_contains($plain, 'Vorschau mit allen Entwürfen'), 'Vorschau zum Einbetten ohne gelbes Band');
@@ -1611,22 +1574,15 @@ reset_content_cache();
 
 // Spurfarben folgen der Palette
 echo "Spurfarben\n";
-ok(track_tone_from_hex('#0e5c62') === 'accent' && track_tone_from_hex('#0b3f44') === 'teal' && track_tone_from_hex('#c9deda') === 'mint' && track_tone_from_hex('#ff00ff') === 'custom', 'Spurfarbe aus altem Hex-Wert: nächster Palettenton, sonst „Eigene Farbe“');
+ok(track_tone_from_hex('#0e5a5c') === 'accent' && track_tone_from_hex('#3a5f58') === 'teal' && track_tone_from_hex('#c9deda') === 'mint' && track_tone_from_hex('#ff00ff') === 'custom', 'Spurfarbe aus altem Hex-Wert: nächster Palettenton, sonst „Eigene Farbe“');
 $trk = ['tone' => 'teal', 'bg' => '#123456', 'fg' => '#ffffff'];
-$colRow = json_decode((string)q('SELECT data FROM ar_settings WHERE grp = ?', ['colors'])->fetchColumn(), true) ?: [];
-q('UPDATE ar_settings SET data = ? WHERE grp = ?', [json_encode(['palette' => 'bordeaux'] + $colRow), 'colors']);
 reset_content_cache();
 [$tbg, $tfg] = track_colors($trk);
-ok(strtoupper($tbg) === '#551523' && color_contrast($tbg, $tfg) >= 4.5 && track_colors(['tone' => 'custom', 'bg' => '#123456', 'fg' => '#ffffff'])[0] === '#123456', 'Spur im Ton „Dunkel“ nimmt die Palettenfarbe (Bordeaux), Schrift bleibt lesbar; „Eigene Farbe“ bleibt unabhängig');
+ok(strtoupper($tbg) === '#3A5F58' && color_contrast($tbg, $tfg) >= 4.5 && track_colors(['tone' => 'custom', 'bg' => '#123456', 'fg' => '#ffffff'])[0] === '#123456', 'Spur im Ton „Dunkel“ nimmt die Palettenfarbe, Schrift bleibt lesbar; „Eigene Farbe“ bleibt unabhängig');
 foreach (glob(dirname(__DIR__) . '/data/cache/*') ?: [] as $cf) {
     @unlink($cf);
 }
-ok(str_contains(req('GET', "$base/")['body'], 'background:#551523') , 'Schnittplatz zeigt die Spurfarbe der Palette');
-q('UPDATE ar_settings SET data = ? WHERE grp = ?', [json_encode($colRow), 'colors']);
-reset_content_cache();
-foreach (glob(dirname(__DIR__) . '/data/cache/*') ?: [] as $cf) {
-    @unlink($cf);
-}
+ok(str_contains(req('GET', "$base/")['body'], 'background:#3A5F58'), 'Schnittplatz zeigt die Spurfarbe der Palette');
 $cssAll = (string)file_get_contents(dirname(__DIR__) . '/assets/site.css');
 ok(!preg_match('~rgba\((23,37,38|243,236,223|201,222,218|196,47,36|14,92,98|11,63,68),~', $cssAll), 'site.css: keine festen Palettenfarben als rgba mehr (alles über Variablen)');
 
