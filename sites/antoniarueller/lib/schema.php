@@ -88,7 +88,7 @@ function schema(): array
     // ---------- Listen ----------
     $s['collections']['clips'] = [
         'label' => 'Referenzen (Showreel)', 'singular' => 'Referenz', 'title' => 'title', 'sub' => ['date_label'], 'star' => 'featured',
-        'help' => 'Alle Arbeitsproben. Die Reihenfolge hier bestimmt die Nummerierung („01, 02 …“). Mit dem Schalter blendest du eine Referenz ein oder aus, mit dem Stern hebst du sie als „Featured“ ganz oben hervor (immer nur eine). Entfernte Referenzen landen zuerst im Papierkorb.',
+        'help' => 'Alle Arbeitsproben. Die Reihenfolge hier bestimmt die Nummerierung („01, 02 …“). Mit dem Schalter blendest du eine Referenz ein oder aus, mit dem Stern nimmst du sie in den Slider „Ausgewählte Arbeiten“ auf (beliebig viele; alle anderen stehen in der Liste darunter). Entfernte Referenzen landen zuerst im Papierkorb.',
         'fields' => [
             f('section', '', 'Inhalt'),
             f('text', 'title', 'Titel', ['required' => true, 'max' => 200]),
@@ -98,7 +98,6 @@ function schema(): array
             f('date', 'date', 'Datum (Veröffentlichung)', ['hint' => 'Bestimmt die Anzeige „MM/JJJJ“ und das Jahres-Fähnchen im Schnittplatz.']),
             f('text', 'date_label', 'Datumsanzeige überschreiben (optional)', ['max' => 40, 'tr' => 'opt', 'hint' => 'Nur nötig für Zeiträume wie „2024–2025“ oder wenn kein genaues Datum bekannt ist. Englisch nur bei Wörtern wie „Herbst 2026“ nötig.']),
             f('textarea', 'desc', 'Beschreibung', ['max' => 600]),
-            f('bool', 'slider', 'Oben bei „Ausgewählte Arbeiten“ zeigen', ['hint' => 'Höchstens fünf Beiträge erscheinen oben im Slider (das Featured zuerst), alle anderen darunter in der Liste „Zuletzt veröffentlicht“.']),
             f('section', '', 'Link zum Beitrag'),
             f('switch', 'link_mode', 'Wo liegt der Beitrag?', ['options' => ['external' => 'Externer Link', 'hosted' => 'Datei selbst hosten'], 'default' => 'external']),
             f('url', 'url', 'Link zum Beitrag', ['hint' => 'Bei „Externer Link“ der Hauptlink. Bei selbst gehosteten Dateien optional: erscheint zusätzlich als kleiner Textlink zum Beitrag (z. B. zur Seite der Redaktion).']),
@@ -111,7 +110,7 @@ function schema(): array
             f('mfile', 'audio_file', 'Audiodatei', ['kind' => 'audio', 'show_if' => ['link_mode', 'hosted'], 'show_if2' => ['hosted_kind', 'audio']]),
             f('pdf', 'pdf_file', 'PDF', ['show_if' => ['link_mode', 'hosted'], 'show_if2' => ['hosted_kind', 'pdf'], 'hint' => 'Das PDF öffnet sich beim Klick in einem neuen Tab.']),
             f('bool', 'published', 'Auf der Seite anzeigen', ['default' => true, 'hidden' => true]),
-            f('bool', 'featured', 'Featured', ['hidden' => true]),
+            f('bool', 'featured', 'Favorit (Slider)', ['hidden' => true]),
         ],
     ];
     $s['collections']['tracks'] = [
@@ -336,7 +335,7 @@ function schema(): array
         'label' => 'Abschnittstexte: Arbeiten',
         'help' => 'Namen, Überschriften und Beschriftungen der Abschnitte „Showreel“ und „Podcast“. Ein- und Ausblenden und die Reihenfolge stehen unter „Seite & Design → Aufbau der Seite“.',
         'fields' => [
-            f('section', '', 'Showreel', ['card' => true, 'note' => 'Welche Beiträge im Slider stehen, legst du in der Referenzen-Liste fest (Haken „Oben bei Ausgewählte Arbeiten zeigen“, das Featured zuerst). Ein- und Ausblenden und die Reihenfolge stehen unter „Aufbau der Seite“.', 'link' => ['c', 'clips']]),
+            f('section', '', 'Showreel', ['card' => true, 'note' => 'Welche Beiträge im Slider stehen, legst du in der Referenzen-Liste mit dem Stern fest, alle übrigen stehen in der Liste darunter. Ein- und Ausblenden und die Reihenfolge stehen unter „Aufbau der Seite“.', 'link' => ['c', 'clips']]),
             f('text', 'show_label', 'Abschnittsname (Menü, Screenreader)', ['max' => 40, 'default' => 'Showreel', 'dict' => true]),
             f('text', 'show_h1', 'Titel über dem Slider', ['max' => 40, 'default' => 'Ausgewählte Arbeiten', 'hint' => 'Leer = keine sichtbare Überschrift.']),
             f('section', '', 'Ausgewählte Arbeiten (Slider)', ['sub' => true]),
@@ -421,7 +420,6 @@ function schema(): array
             f('text', 'copyright', 'Copyright-Zeile', ['max' => 120, 'default' => '© 2026 Antonia Rüller']),
             f('text', 'photo_credit', 'Fotonachweis', ['max' => 120, 'hint' => 'z. B. „Foto: Name“ – erscheint unter dem Kontaktfoto. Leer = nichts anzeigen.']),
             f('url', 'photo_credit_url', 'Fotonachweis: Link (optional)', ['hint' => 'Der Fotonachweis in der Fußzeile wird dann zum Link, z. B. auf die Seite der Fotografin. Öffnet in einem neuen Tab.']),
-            f('text', 'end_note', 'Schlusszeile', ['max' => 60, 'default' => 'Stop — Ende Reel №1']),
         ],
     ];
     $s['groups']['legal'] = [
@@ -453,7 +451,7 @@ function admin_nav(): array
         ]],
         'arbeiten' => ['Arbeiten', 'film', 'Referenzen, Featured, Schnittplatz und Podcast.', [
             ['g', 'texts_arbeiten', 'Abschnittstexte', 'Namen, Überschriften und Beschriftungen von „Showreel“ und „Podcast“; Abschnitte ein- oder ausblenden.'],
-            ['c', 'clips', 'Referenzen', 'Alle Arbeitsproben, auch das Featured ganz oben.'],
+            ['c', 'clips', 'Referenzen', 'Alle Arbeitsproben; Beiträge mit Stern stehen im Slider.'],
             ['c', 'tracks', 'Kategorien', 'Video, Online, Radio …: jede Kategorie ist eine Spur im Schnittplatz.'],
             ['c', 'episodes', 'Podcast-Folgen', 'Jede Folge mit Titel, Wellenform und Plattform-Links.'],
         ]],

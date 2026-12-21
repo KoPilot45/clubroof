@@ -29,8 +29,8 @@ return [
                 'steps' => [
                     'Wähle im Beitrag **Wo liegt der Beitrag? → Datei selbst hosten** und dann **Video**, **Audio**, **PDF** oder **Bilder**.',
                     'Video (mp4, webm) und Audio (mp3, m4a, ogg, wav) erscheinen mit einer Vorschau in Petrol und einem Play-Knopf; ein Klick startet den Player. Ein PDF erscheint als Vorschau-Link, Bilder als Galerie.',
-                    'Setze den Haken **Oben bei „Ausgewählte Arbeiten“ zeigen**, damit der Beitrag im Slider steht (höchstens fünf, der Featured-Beitrag zuerst).',
-                    'Alle übrigen Beiträge stehen darunter in der Liste, neueste zuerst: fünf sind sichtbar, mit **Mehr laden** blendest du jeweils fünf weitere ein.',
+                    'Klicke in der Referenzen-Liste auf den **Stern**, damit der Beitrag im Slider steht (beliebig viele, neueste zuerst).',
+                    'Alle Beiträge ohne Stern stehen darunter in der Liste, neueste zuerst: fünf sind sichtbar, mit **Mehr laden** blendest du jeweils fünf weitere ein.',
                 ],
                 'tip' => 'Die größte erlaubte Datei steht beim Hochladen. Sie hängt auch von den Einstellungen des Servers ab (upload_max_filesize, post_max_size).',
             ],
@@ -61,15 +61,15 @@ return [
                 'open' => ['Kategorien öffnen', 'p=list&c=tracks'],
             ],
             [
-                'id' => 'featured', 'title' => 'Featured: eine Referenz hervorheben', 'shot' => 'featured', 'alt' => 'Stern neben dem Schieberegler in der Referenzliste',
-                'lead' => 'Eine Referenz kann ganz oben als farbige „Titelseite“ erscheinen.',
-                'legend' => ['Der **Stern**: einmal klicken = hervorgehoben, noch einmal = aufgehoben', 'Der Hinweis „Featured“ zeigt, welche Referenz gerade oben steht'],
+                'id' => 'featured', 'title' => 'Slider: Beiträge mit dem Stern auswählen', 'shot' => 'featured', 'alt' => 'Stern neben dem Schieberegler in der Referenzliste',
+                'lead' => 'Beiträge mit Stern erscheinen oben im Slider „Ausgewählte Arbeiten“.',
+                'legend' => ['Der **Stern**: einmal klicken = im Slider, noch einmal = entfernt', 'Der Hinweis „Im Slider“ zeigt, welche Beiträge oben stehen'],
                 'steps' => [
-                    'Klicke in der Referenzen-Liste auf den **Stern** der gewünschten Referenz. Es ist immer **nur eine** hervorgehoben: Ein Klick bei einer anderen nimmt den Stern der bisherigen weg.',
-                    'Ein zweiter Klick auf den aktiven Stern hebt das Featured auf, dann entfällt der Bereich auf der Seite.',
-                    'Das Featured zeigt Titel, Beschreibung, das Logo der Redaktion und das große Zeichen der Kategorie. Mit Knopf zum Beitrag.',
+                    'Klicke in der Referenzen-Liste auf den **Stern** der gewünschten Referenz. Du kannst **beliebig viele** Beiträge markieren.',
+                    'Ein zweiter Klick auf den aktiven Stern nimmt den Beitrag wieder aus dem Slider.',
+                    'Jede Folie zeigt Vorschau, Titel, Beschreibung, Datum und den Link zum Beitrag.',
                 ],
-                'tips' => ['Ist die hervorgehobene Referenz ausgeblendet, steht in der Liste „Featured – aktuell ausgeblendet“ und der Bereich fehlt auf der Seite.', 'Der Stern wirkt sofort, ohne Veröffentlichen.'],
+                'tips' => ['Ist ein Beitrag mit Stern ausgeblendet, steht in der Liste „Im Slider – aktuell ausgeblendet“ und er fehlt auf der Seite.', 'Der Stern wirkt sofort, ohne Veröffentlichen.'],
             ],
             [
                 'id' => 'beitrag-selbst', 'title' => 'Link zum Beitrag: extern oder selbst hosten', 'shot' => 'referenz-link', 'alt' => 'Abschnitt „Link zum Beitrag“ mit zwei Umschaltern',

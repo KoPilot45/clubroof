@@ -308,7 +308,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         case 'toggle_featured': {
-            // Stern in der Liste: immer höchstens ein Eintrag „Featured“; wirkt sofort, ohne andere Entwurfsänderungen zu veröffentlichen
+            // Stern in der Liste: Favoriten stehen im Slider „Ausgewählte Arbeiten“; wirkt sofort, ohne andere Entwurfsänderungen zu veröffentlichen
             $it = item((int)($_POST['id'] ?? 0));
             $key = $it ? (string)($s['collections'][$it['coll']]['star'] ?? '') : '';
             $ajax = ($_POST['ajax'] ?? '') === '1';
@@ -321,9 +321,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $back(AR_BASE . '/admin/', 'Eintrag nicht gefunden.', 'err');
             }
             $on = empty($it[$key]);
-            foreach (items($it['coll'], false, true) as $o) {
-                set_item_flags((int)$o['_id'], [$key => (int)$o['_id'] === (int)$it['_id'] ? $on : false]);
-            }
+            set_item_flags((int)$it['_id'], [$key => $on]);
             audit($who, $on ? 'feature_on' : 'feature_off', $it['coll'] . '#' . $it['_id']);
             if ($ajax) {
                 header('Content-Type: application/json');
@@ -331,7 +329,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 exit;
             }
             $tt = mb_strimwidth(trim((string)($it[$s['collections'][$it['coll']]['title']] ?? '')) ?: 'Eintrag', 0, 50, '…');
-            $back(list_url($it['coll']), $on ? '„' . $tt . '“ ist jetzt Featured.' : 'Featured aufgehoben.');
+            $back(list_url($it['coll']), $on ? '„' . $tt . '“ steht jetzt im Slider.' : 'Aus dem Slider genommen.');
         }
 
         case 'toggle_pub':

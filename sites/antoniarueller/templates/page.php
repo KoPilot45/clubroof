@@ -104,7 +104,6 @@ if ($parts && $sec['on_contact']) {
 <?php endif; ?>
 <footer class="foot">
 <span><?= e($contact['copyright']) ?><?php if (trim((string)$contact['photo_credit']) !== '' && ($sec['on_contact'] ? upload_url((string)$contact['photo']) === '' : true)): ?><?= trim((string)$contact['copyright']) !== '' ? ' · ' : '' ?><?php $pcu = safe_url((string)$contact['photo_credit_url']); if ($pcu !== ''): ?><a class="foot-credit" href="<?= e($pcu) ?>" target="_blank" rel="noopener noreferrer"><?= e($contact['photo_credit']) ?></a><?php else: ?><?= e($contact['photo_credit']) ?><?php endif; endif; ?></span>
-<span style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;background:var(--mute);display:inline-block"></span><?= e($contact['end_note']) ?></span>
 <span style="display:flex;gap:24px"><a href="<?= e(legal_url('impressum')) ?>"><?= e(tr($sec['foot_imprint'])) ?></a><a href="<?= e(legal_url('datenschutz')) ?>"><?= e(tr($sec['foot_privacy'])) ?></a></span>
 </footer>
 </section>

@@ -1043,13 +1043,14 @@ function photos_migrate(PDO $pdo): void
 }
 
 /**
- * Design nach Entwurf: Slider „Ausgewählte Arbeiten“ bekommt das Featured und die drei neuesten Beiträge,
+ * Design nach Entwurf: Slider „Ausgewählte Arbeiten“ zeigt die mit dem Stern markierten Beiträge (zunächst das Featured und die neuesten, insgesamt bis zu vier),
  * die Abschnittstitel heißen neu, der Schnittplatz (Zeitstrahl, Sendeplan) wird ausgeblendet (lässt sich im Aufbau wieder einschalten).
  */
 function slider_migrate(PDO $pdo): void
 {
     $rows = $pdo->query("SELECT id, data FROM ar_items WHERE coll = 'clips'")->fetchAll();
     $any = false;
+    $fl = [];
     $cand = [];
     foreach ($rows as $r) {
         $d = json_decode((string)$r['data'], true);
@@ -1058,12 +1059,18 @@ function slider_migrate(PDO $pdo): void
         }
         if (!empty($d['slider'])) {
             $any = true;
+            $fl[(int)$r['id']] = true;
+        }
+        if (!empty($d['featured'])) {
+            $fl[(int)$r['id']] = true;
         }
         if (!empty($d['published'])) {
             $cand[(int)$r['id']] = [!empty($d['featured']), (string)($d['date'] ?? '')];
         }
     }
-    if (!$any && $cand) {
+    if ($any) {
+        $pick = $fl;
+    } elseif ($cand) {
         $pick = [];
         $rest = [];
         foreach ($cand as $id => [$feat, $date]) {
@@ -1077,10 +1084,13 @@ function slider_migrate(PDO $pdo): void
         foreach (array_slice(array_keys($rest), 0, max(0, 4 - count($pick))) as $id) {
             $pick[$id] = true;
         }
+    }
+    if (isset($pick)) {
         foreach ($rows as $r) {
             $id = (int)$r['id'];
             migrate_json_cols($pdo, 'ar_items', 'id', $id, function (array $d) use ($pick, $id) {
-                $d['slider'] = isset($pick[$id]);
+                $d['featured'] = isset($pick[$id]);
+                unset($d['slider']);
                 return $d;
             });
         }

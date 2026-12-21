@@ -659,7 +659,7 @@ body{font-family:var(--sans)}
 /* Logoleiste */
 .logobar ul{padding:26px 0;border-bottom:0;border-top:1px solid var(--line)}
 /* Über mich: weißes Band, schmale Spalte, Initiale */
-.ar-root main>section#ueber{max-width:none;margin-top:96px;padding:0;background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.ar-root main>section#ueber{max-width:none;margin-top:48px;padding:0;background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .sdiv:has(+ #ueber),#ueber + .sdiv{display:none}
 #ueber .about{max-width:var(--wrap);margin:0 auto;padding:72px var(--gut)}
 #ueber .about-h{max-width:720px;margin:0 auto 28px;text-align:center;font-size:calc(clamp(28px,3.2vw,40px) * var(--fs-t,1));line-height:1.2}
@@ -692,7 +692,7 @@ body{font-family:var(--sans)}
   .hero-in{min-height:0;padding:30px var(--gut) 40px;display:block}
   .hero-tx{max-width:none}
   #ueber .about{padding:48px var(--gut)}
-  .ar-root main>section#ueber{margin-top:56px}
+  .ar-root main>section#ueber{margin-top:32px}
 }
 
 /* ===== v114: Ausgewählte Arbeiten (Slider) und Liste „Zuletzt veröffentlicht“ ===== */
@@ -787,3 +787,5 @@ div.rrow a.t:hover,div.rrow button.t:hover{color:var(--accent)}
 .slide .meta .go.ext{display:block;margin-top:10px;font-weight:500;font-size:13px;width:max-content;color:var(--mute)}
 .slide .meta .go.ext:hover{color:var(--accent)}
 @media (max-width:640px){.rrow .x{grid-column:1}}
+.rrow .ic{display:inline-block;margin-left:10px;font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--accent);white-space:nowrap;text-transform:uppercase;transition:transform .2s}
+a.rrow:hover .ic,div.rrow a.t:hover .ic,div.rrow button.t:hover .ic{transform:translate(2px,-2px)}

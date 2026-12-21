@@ -412,7 +412,7 @@
         if (typeof refreshFeat === 'function') refreshFeat();
       }).catch(function () { f.submit(); });
     });
-    // Stern „Featured“: immer nur eine Referenz, wirkt sofort
+    // Stern: Beitrag steht im Slider „Ausgewählte Arbeiten“, wirkt sofort
     function refreshFeat() {
       $$('li.row', rows).forEach(function (li) {
         $$('.pill.feat', li).forEach(function (p) { p.remove(); });
@@ -420,7 +420,7 @@
         if (!$('.star.on', li) || !line) return;
         var off = li.classList.contains('off'), p = document.createElement('span');
         p.className = 'pill feat ' + (off ? 'warn' : 'ok');
-        p.textContent = off ? 'Featured – aktuell ausgeblendet' : 'Featured';
+        p.textContent = off ? 'Im Slider – aktuell ausgeblendet' : 'Im Slider';
         line.appendChild(p);
       });
     }
@@ -431,11 +431,11 @@
       var fd = new FormData(f); fd.set('ajax', '1');
       fetch(f.getAttribute('action'), { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (j) {
         if (!j.ok) { f.submit(); return; }
-        $$('.star-f .star', rows).forEach(function (b) {
-          var li = b.closest('li.row'), on = !!j.active && parseInt(li.getAttribute('data-id'), 10) === j.active;
-          b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
-          b.title = on ? 'Featured – zum Aufheben klicken' : 'Als Featured hervorheben (immer nur eine Referenz)';
-        });
+        var sb = f.querySelector('.star'), on = !!j.active;
+        if (sb) {
+          sb.classList.toggle('on', on); sb.setAttribute('aria-pressed', on ? 'true' : 'false');
+          sb.title = on ? 'Im Slider „Ausgewählte Arbeiten“ – zum Entfernen klicken' : 'Im Slider „Ausgewählte Arbeiten“ zeigen';
+        }
         refreshFeat();
       }).catch(function () { f.submit(); });
     });

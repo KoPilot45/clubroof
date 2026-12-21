@@ -183,16 +183,9 @@ foreach ($clips as $c) {
         break;
     }
 }
-// Slider „Ausgewählte Arbeiten“: das Featured zuerst, dann die markierten Beiträge, höchstens fünf.
-$slider = [];
-foreach ($clips as $c) {
-    if ($c['featured']) {
-        array_unshift($slider, $c);
-    } elseif ($c['slider']) {
-        $slider[] = $c;
-    }
-}
-$slider = array_slice($slider, 0, 5);
+// Slider „Ausgewählte Arbeiten“: alle Beiträge mit Stern (Favorit), neueste zuerst
+$slider = array_values(array_filter($clips, fn($c) => $c['featured']));
+usort($slider, fn($a, $b) => strcmp((string)$b['date'] ?: '0000', (string)$a['date'] ?: '0000'));
 $sliderIds = array_column($slider, '_id');
 // Liste „Zuletzt veröffentlicht“: alle übrigen Beiträge, neueste zuerst (ohne Datum ans Ende)
 $recent = array_values(array_filter($clips, fn($c) => !in_array($c['_id'], $sliderIds, true)));

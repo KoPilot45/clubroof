@@ -453,7 +453,7 @@ function list_row(array $user, array $def, string $coll, array $r, int $i, int $
         echo '<span class="pill hid">Ausgeblendet</span>';
     }
     if (!empty($def['star']) && !empty($r[$def['star']])) {
-        echo '<span class="pill feat ' . ($hidden ? 'warn' : 'ok') . '">' . ($hidden ? 'Featured – aktuell ausgeblendet' : 'Featured') . '</span>';
+        echo '<span class="pill feat ' . ($hidden ? 'warn' : 'ok') . '">' . ($hidden ? 'Im Slider – aktuell ausgeblendet' : 'Im Slider') . '</span>';
     }
     if ($r['_updated_by'] !== '' && $r['_updated_by'] !== 'seed') {
         echo '<span class="muted2">' . e(who_name($r['_updated_by'])) . ', ' . e(date('d.m.Y', $r['_updated'])) . '</span>';
@@ -461,7 +461,7 @@ function list_row(array $user, array $def, string $coll, array $r, int $i, int $
     echo '</span></a><span class="r-act">';
     if (!empty($def['star'])) {
         $isStar = !empty($r[$def['star']]);
-        echo '<form method="post" action="' . a() . '" class="inline star-f">' . csrf_field($user) . '<input type="hidden" name="action" value="toggle_featured"><input type="hidden" name="id" value="' . $r['_id'] . '"><button class="star' . ($isStar ? ' on' : '') . '" aria-pressed="' . ($isStar ? 'true' : 'false') . '" aria-label="' . e($title) . ' als Featured hervorheben" title="' . ($isStar ? 'Featured – zum Aufheben klicken' : 'Als Featured hervorheben (immer nur eine Referenz)') . '">' . aicon('star', 18) . '</button></form>';
+        echo '<form method="post" action="' . a() . '" class="inline star-f">' . csrf_field($user) . '<input type="hidden" name="action" value="toggle_featured"><input type="hidden" name="id" value="' . $r['_id'] . '"><button class="star' . ($isStar ? ' on' : '') . '" aria-pressed="' . ($isStar ? 'true' : 'false') . '" aria-label="' . e($title) . ' als Featured hervorheben" title="' . ($isStar ? 'Im Slider „Ausgewählte Arbeiten“ – zum Entfernen klicken' : 'Im Slider „Ausgewählte Arbeiten“ zeigen') . '">' . aicon('star', 18) . '</button></form>';
     }
     if ($hasPub) {
         echo '<form method="post" action="' . a() . '" class="inline tgl-f">' . csrf_field($user) . '<input type="hidden" name="action" value="toggle_pub"><input type="hidden" name="id" value="' . $r['_id'] . '"><input type="hidden" name="to" value="' . ($hidden ? '1' : '0') . '"><button class="tgl' . ($hidden ? '' : ' on') . '" role="switch" aria-checked="' . ($hidden ? 'false' : 'true') . '" aria-label="' . e($title) . ' auf der Seite anzeigen" title="' . ($hidden ? 'Ausgeblendet – zum Einblenden klicken' : 'Sichtbar – zum Ausblenden klicken') . '"><span></span></button></form>';

@@ -660,13 +660,17 @@ req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'save_item', 'coll' =>
 $oid = (int)q("SELECT id FROM ar_items WHERE coll = 'outlets' AND data LIKE '%Testsender%'")->fetchColumn();
 ok($oid > 0, 'Redaktion gespeichert');
 foreach (['V1' => 'lines', 'A1' => 'arcs', 'T1' => 'dots'] as $trk => $pat) {
-    req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'save_item', 'coll' => 'clips', 'title' => 'Kachel-Test ' . $trk, 'tl_track' => $trk, 'outlet' => (string)$oid, 'published' => '1', 'slider' => '1', 'date' => '2031-0' . (['V1' => 1, 'A1' => 2, 'T1' => 3][$trk]) . '-01', 'new_tab' => '1', 'link_text' => 'x', 'mode' => 'publish']);
+    req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'save_item', 'coll' => 'clips', 'title' => 'Kachel-Test ' . $trk, 'tl_track' => $trk, 'outlet' => (string)$oid, 'published' => '1', 'date' => '2031-0' . (['V1' => 1, 'A1' => 2, 'T1' => 3][$trk]) . '-01', 'new_tab' => '1', 'link_text' => 'x', 'mode' => 'publish']);
 }
+foreach (q("SELECT id FROM ar_items WHERE coll = 'clips' AND data LIKE '%Kachel-Test %' AND deleted_at IS NULL")->fetchAll() as $kr) {
+    req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'toggle_featured', 'ajax' => '1', 'id' => (int)$kr['id']]);
+}
+reset_content_cache();
 $vp = req('GET', "$base/")['body'];
 ok(str_contains($vp, 'data-pat="lines"') && str_contains($vp, 'data-pat="arcs"') && str_contains($vp, 'data-pat="dots"'), 'Vorschau: Muster je Art (Video Linien, Radio Kreisbögen, Online Punkte)');
 ok(!str_contains($vp, 'class="cl-fig"') && !str_contains($vp, 'cl-cred'), 'keine Bildkacheln mehr');
 ok(preg_match('~<span class="lgp"><img src="[^"]*' . preg_quote((string)$ulo['name'], '~') . '[^"]*"[^>]*alt="Testsender &lt;b&gt;"~', $vp) === 1, 'Logo der Redaktion auf heller Plakette, Name maskiert');
-ok(substr_count($vp, 'class="slide"') >= 3 && substr_count($vp, 'class="slide"') <= 5, 'Slider zeigt höchstens fünf Beiträge');
+ok(substr_count($vp, 'class="slide"') >= 3, 'Slider zeigt die Beiträge mit Stern');
 // Editor-Hinweis zeigt das Logo
 ok(preg_match('~data-tip-title="Kachel-Test V1"[^>]*data-tip-outlet="Testsender &lt;b&gt;"[^>]*data-tip-img="[^"]*' . preg_quote((string)$ulo['name'], '~') . '~', $vp) === 1, 'Schnittplatz-Hinweis: Redaktion und Logo');
 // Logoleiste unter dem Startbild
@@ -1043,26 +1047,30 @@ ok(item($pid)['pdf_file'] === '' && !str_contains(req('GET', "$base/")['body'], 
 q("UPDATE ar_items SET deleted_at = " . time() . " WHERE id = $pid");
 reset_content_cache();
 
-// Stern: immer nur ein Featured
+// Stern: beliebig viele Favoriten im Slider
 $cl = array_map('intval', array_column(q("SELECT id FROM ar_items WHERE coll = 'clips' AND deleted_at IS NULL AND live = 1 ORDER BY sort")->fetchAll(), 'id'));
 $fa = $cl[0];
 $fb = $cl[1];
+foreach ($cl as $cid) {
+    set_item_flags($cid, ['featured' => false]);
+}
+reset_content_cache();
 $feat = fn(int $id) => json_decode(req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'toggle_featured', 'ajax' => '1', 'id' => $id])['body'], true);
 $j = $feat($fa);
 reset_content_cache();
 ok(($j['ok'] ?? false) && $j['active'] === $fa && !empty(item($fa)['featured']), 'Stern setzt Featured');
 $j = $feat($fb);
 reset_content_cache();
-ok($j['active'] === $fb && !empty(item($fb)['featured']) && empty(item($fa)['featured']), 'Stern bei einer anderen Referenz nimmt ihn der bisherigen');
+ok($j['active'] === $fb && !empty(item($fb)['featured']) && !empty(item($fa)['featured']), 'Stern bei einer weiteren Referenz lässt den ersten bestehen');
 $pub = req('GET', "$base/")['body'];
 ok(str_contains($pub, 'class="work"') && str_contains($pub, 'class="slide"') && !str_contains($pub, 'Hauptbeitrag'), 'Featured steht im Slider');
 $lst = req('GET', "$base/admin/?p=list&c=clips")['body'];
-ok(substr_count($lst, 'class="star on"') === 1 && str_contains($lst, 'class="pill feat ok">Featured<'), 'Liste: genau ein aktiver Stern und Hinweis „Featured“');
+ok(substr_count($lst, 'class="star on"') >= 2 && str_contains($lst, 'class="pill feat ok">Im Slider<'), 'Liste: mehrere aktive Sterne und Hinweis „Im Slider“');
 req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'toggle_pub', 'ajax' => '1', 'id' => $fb, 'to' => '0']);
 reset_content_cache();
 $lst = req('GET', "$base/admin/?p=list&c=clips")['body'];
-ok(str_contains($lst, 'Featured – aktuell ausgeblendet'), 'ausgeblendetes Featured: Hinweis in der Liste');
-ok(!str_contains(req('GET', "$base/")['body'], '<article class="fa"'), 'ausgeblendetes Featured: Bereich fällt weg');
+ok(str_contains($lst, 'Im Slider – aktuell ausgeblendet'), 'ausgeblendeter Favorit: Hinweis in der Liste');
+ok(!str_contains(req('GET', "$base/")['body'], 'id="clip-' . $fb . '"'), 'ausgeblendeter Favorit: fehlt auf der Seite');
 req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'toggle_pub', 'ajax' => '1', 'id' => $fb, 'to' => '1']);
 // Formular-Speichern ändert weder Sichtbarkeit noch Stern
 $fi = item($fb);
@@ -1071,7 +1079,8 @@ reset_content_cache();
 ok(!empty(item($fb)['featured']) && item($fb)['published'] === true, 'Speichern im Formular lässt Stern und Sichtbarkeit unverändert');
 $j = $feat($fb);
 reset_content_cache();
-ok($j['active'] === 0 && empty(item($fb)['featured']) && !str_contains(req('GET', "$base/")['body'], '<article class="fa"'), 'zweiter Klick hebt Featured auf, Bereich fällt weg');
+ok($j['active'] === 0 && empty(item($fb)['featured']) && !empty(item($fa)['featured']), 'zweiter Klick nimmt nur diesen Beitrag aus dem Slider');
+$feat($fa);
 
 // Bild entfernen (rotes X → Entwurf)
 req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'save_item', 'coll' => 'outlets', 'name' => 'Bildentfernen-Test', 'published' => '1', 'logo_pick' => $up1['name'], 'mode' => 'publish']);
@@ -1136,7 +1145,7 @@ ok(str_contains(req('GET', "$base/admin/?p=help&k=arbeiten&a=featured")['body'],
 $hm = req('GET', "$base/admin/")['body'];
 ok(strpos($hm, '>Hilfe') !== false && strpos($hm, '>Hilfe') < strpos($hm, '>System'), 'Hilfe ist ein eigener Hauptpunkt über „System“');
 ok(str_contains(req('GET', "$base/admin/?p=list&c=clips")['body'], 'p=help&amp;k=arbeiten&amp;a=referenz-anlegen'), 'Kontext-Hilfe: „?“ führt zum passenden Artikel');
-ok(str_contains($hm, '"Featured: eine Referenz hervorheben"') || str_contains($hm, 'Featured: eine Referenz hervorheben'), 'Hilfeartikel stehen in der Suche (Strg+K)');
+ok(str_contains($hm, '"Slider: Beiträge mit dem Stern auswählen"') || str_contains($hm, 'Slider: Beiträge mit dem Stern auswählen'), 'Hilfeartikel stehen in der Suche (Strg+K)');
 $ids = [];
 $bad = [];
 foreach (help_chapters() as $ch) {
@@ -1720,10 +1729,12 @@ $mp3 = tempnam(sys_get_temp_dir(), 'a') . '.mp3';
 file_put_contents($mp3, 'ID3' . str_repeat("\0", 64));
 $fake = tempnam(sys_get_temp_dir(), 'f') . '.mp4';
 file_put_contents($fake, '<?php echo 1; ?>' . str_repeat('x', 64));
-$vpost = ['_csrf' => $tok, 'action' => 'save_item', 'coll' => 'clips', 'title' => 'Video-Beitrag', 'tl_track' => 'V1', 'link_mode' => 'hosted', 'hosted_kind' => 'video', 'slider' => '1', 'date' => '2032-01-01', 'published' => '1', 'mode' => 'publish'];
+$vpost = ['_csrf' => $tok, 'action' => 'save_item', 'coll' => 'clips', 'title' => 'Video-Beitrag', 'tl_track' => 'V1', 'link_mode' => 'hosted', 'hosted_kind' => 'video', 'date' => '2032-01-01', 'published' => '1', 'mode' => 'publish'];
 req('POST', "$base/admin/", $vpost + ['video_file' => new CURLFile($mp4, 'video/mp4', 'film.mp4')], true);
 reset_content_cache();
 $vid = (int)q("SELECT id FROM ar_items WHERE coll = 'clips' AND data LIKE '%Video-Beitrag%' AND deleted_at IS NULL ORDER BY id DESC LIMIT 1")->fetchColumn();
+req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'toggle_featured', 'ajax' => '1', 'id' => $vid]);
+reset_content_cache();
 $vf = (string)(item($vid)['video_file'] ?? '');
 ok($vf !== '' && str_ends_with($vf, '.mp4') && is_file("$root/uploads/$vf"), 'Videodatei gespeichert');
 $pg = req('GET', "$base/")['body'];
@@ -1734,16 +1745,18 @@ req('POST', "$base/admin/", array_merge($vpost, ['title' => 'Falsches Video', 'v
 reset_content_cache();
 $fid = (int)q("SELECT id FROM ar_items WHERE coll = 'clips' AND data LIKE '%Falsches Video%' AND deleted_at IS NULL ORDER BY id DESC LIMIT 1")->fetchColumn();
 ok($fid === 0 || (string)(item($fid)['video_file'] ?? '') === '', 'Datei mit falschem Inhalt wird als Video abgelehnt');
-req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'save_item', 'coll' => 'clips', 'title' => 'Audio-Beitrag', 'tl_track' => 'A1', 'link_mode' => 'hosted', 'hosted_kind' => 'audio', 'slider' => '1', 'date' => '2032-01-02', 'published' => '1', 'mode' => 'publish', 'audio_file' => new CURLFile($mp3, 'audio/mpeg', 'ton.mp3')], true);
+req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'save_item', 'coll' => 'clips', 'title' => 'Audio-Beitrag', 'tl_track' => 'A1', 'link_mode' => 'hosted', 'hosted_kind' => 'audio', 'date' => '2032-01-02', 'published' => '1', 'mode' => 'publish', 'audio_file' => new CURLFile($mp3, 'audio/mpeg', 'ton.mp3')], true);
 reset_content_cache();
 $aid = (int)q("SELECT id FROM ar_items WHERE coll = 'clips' AND data LIKE '%Audio-Beitrag%' AND deleted_at IS NULL ORDER BY id DESC LIMIT 1")->fetchColumn();
+req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'toggle_featured', 'ajax' => '1', 'id' => $aid]);
+reset_content_cache();
 $af = (string)(item($aid)['audio_file'] ?? '');
 ok($af !== '' && str_ends_with($af, '.mp3'), 'Audiodatei gespeichert');
 $pg = req('GET', "$base/")['body'];
 ok(str_contains($pg, 'class="pv pv-audio"') && str_contains($pg, '<audio class="pv-el"'), 'Audio: Petrol-Vorschau mit Player');
 $ml = req('GET', "$base/admin/?p=media")['body'];
 ok(str_contains($ml, $vf) && str_contains($ml, $af), 'Mediathek zeigt Video und Audio');
-ok(substr_count($pg, 'class="slide"') <= 5, 'Slider zeigt höchstens fünf Beiträge');
+ok(substr_count($pg, 'class="slide"') >= 1, 'Slider zeigt die Beiträge mit Stern');
 $rl = preg_match('~<div class="rlist".*?</div>\s*(<noscript>|<div class="more-wrap">|</div>)~s', $pg, $mr) ? $mr[0] : '';
 $nr = substr_count($rl, 'class="rrow"');
 $nh = substr_count($rl, ' hidden');
@@ -1760,7 +1773,7 @@ $pgx = req('GET', "$base/")['body'];
 ok(preg_match('~<div class="rrow" id="clip-' . $xid . '"[^>]*>.*?<a class="x" href="https://example.org/zusatz"[^>]*>Zur Redaktion ↗</a>~s', $pgx) === 1, 'Liste: selbst gehostete Datei mit zusätzlichem Textlink');
 req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'trash', 'id' => $xid]);
 req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'purge', 'id' => $xid]);
-ok(str_contains($ed, 'name="video_file"') && str_contains($ed, 'name="audio_file"') && str_contains($ed, 'name="slider"'), 'Formular: Video, Audio und Slider-Haken');
+ok(str_contains($ed, 'name="video_file"') && str_contains($ed, 'name="audio_file"') && !str_contains($ed, 'name="slider"'), 'Formular: Video und Audio, kein eigener Slider-Haken');
 ok(str_contains(upload_url('x.mp4') ?? '', 'x.mp4') && str_contains(upload_url('x.mp3') ?? '', 'x.mp3') && upload_url('x.php') === '', 'upload_url kennt die neuen Endungen');
 foreach ([$vid, $aid] as $did) {
     req('POST', "$base/admin/", ['_csrf' => $tok, 'action' => 'trash', 'id' => $did]);
