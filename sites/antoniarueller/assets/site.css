@@ -789,3 +789,4 @@ div.rrow a.t:hover,div.rrow button.t:hover{color:var(--accent)}
 @media (max-width:640px){.rrow .x{grid-column:1}}
 .rrow .ic{display:inline-block;margin-left:10px;font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--accent);white-space:nowrap;text-transform:uppercase;transition:transform .2s}
 a.rrow:hover .ic,div.rrow a.t:hover .ic,div.rrow button.t:hover .ic{transform:translate(2px,-2px)}
+#ueber .about-cols p{text-align:justify;hyphens:auto;-webkit-hyphens:auto}
